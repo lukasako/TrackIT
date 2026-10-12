@@ -1,122 +1,145 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Route, Routes } from "react-router";
 
-function App() {
-  const [count, setCount] = useState(0)
+import { AppLayout } from "./layout/AppLayout";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ModulePlaceholder } from "./pages/ModulePlaceholder";
 
+export default function App() {
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<DashboardPage />} />
 
-      <div className="ticks"></div>
+        <Route
+          path="activos"
+          element={
+            <ModulePlaceholder
+              title="Gestión de activos"
+              description="Inventario corporativo, categorías, estados, condiciones y documentación de equipos."
+            />
+          }
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <Route
+          path="usuarios"
+          element={
+            <ModulePlaceholder
+              title="Gestión de usuarios"
+              description="Usuarios de la organización, responsables directos, estados y roles de acceso."
+            />
+          }
+        />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <Route
+          path="asignaciones"
+          element={
+            <ModulePlaceholder
+              title="Asignaciones"
+              description="Asignaciones actuales, devoluciones e historial de activos por persona."
+            />
+          }
+        />
+
+        <Route
+          path="ciclo-empleado"
+          element={
+            <ModulePlaceholder
+              title="Ingresos y egresos"
+              description="Seguimiento de incorporación y egreso de empleados, checklist y activos pendientes."
+            />
+          }
+        />
+
+        <Route
+          path="envios"
+          element={
+            <ModulePlaceholder
+              title="Envíos"
+              description="Preparación, seguimiento por estados, entregas y retiros por oficina."
+            />
+          }
+        />
+
+        <Route
+          path="solicitudes"
+          element={
+            <ModulePlaceholder
+              title="Solicitudes IT"
+              description="Solicitudes de soporte y activos, aprobaciones, comentarios e historial de estados."
+            />
+          }
+        />
+
+        <Route
+          path="notificaciones"
+          element={
+            <ModulePlaceholder
+              title="Notificaciones"
+              description="Avisos vinculados con solicitudes, envíos, activos y eventos del sistema."
+            />
+          }
+        />
+
+        <Route
+          path="alertas"
+          element={
+            <ModulePlaceholder
+              title="Alertas operativas"
+              description="Seguimiento de devoluciones pendientes, stock bajo, renovaciones y entregas demoradas."
+            />
+          }
+        />
+
+        <Route
+          path="mapa"
+          element={
+            <ModulePlaceholder
+              title="Mapa de ubicaciones"
+              description="Visualización geográfica de las ubicaciones registradas de usuarios y activos asignados."
+            />
+          }
+        />
+
+        <Route
+          path="reportes"
+          element={
+            <ModulePlaceholder
+              title="Reportes"
+              description="Consultas y exportación de inventario, asignaciones e indicadores operativos."
+            />
+          }
+        />
+
+        <Route
+          path="auditoria"
+          element={
+            <ModulePlaceholder
+              title="Trazabilidad y auditoría"
+              description="Historial de acciones relevantes, cambios realizados y eventos de las entidades."
+            />
+          }
+        />
+
+        <Route
+          path="configuracion"
+          element={
+            <ModulePlaceholder
+              title="Configuración"
+              description="Opciones generales de la plataforma y parámetros que correspondan al perfil autorizado."
+            />
+          }
+        />
+
+        <Route
+          path="*"
+          element={
+            <ModulePlaceholder
+              title="Página no encontrada"
+              description="La dirección ingresada no corresponde a una sección disponible."
+            />
+          }
+        />
+      </Route>
+    </Routes>
+  );
 }
-
-export default App

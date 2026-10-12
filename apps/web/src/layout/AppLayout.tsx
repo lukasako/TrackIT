@@ -1,13 +1,26 @@
 import { useState } from "react";
-import { Bell, Menu, Moon, Sun, X } from "lucide-react";
-import { NavLink, Outlet } from "react-router";
+import { Bell, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { NavLink, Outlet, useNavigate } from "react-router";
 
+import { useAuth } from "../auth/useAuth";
+import { ROLE_LABELS } from "../auth/roles";
 import { Sidebar } from "../components/navigation/Sidebar";
 import { useTheme } from "../hooks/useTheme";
 
 export function AppLayout() {
   const { theme, toggleTheme } = useTheme();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  function handleLogout() {
+    logout();
+    setSidebarOpen(false);
+    navigate("/iniciar-sesion", { replace: true });
+  }
+
+  const userInitial = user?.fullName.trim().charAt(0).toUpperCase() ?? "U";
+  const roleLabel = user?.roles.map((role) => ROLE_LABELS[role]).join(" · ") ?? "Usuario";
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#0b0d12] dark:text-slate-100">
@@ -37,11 +50,7 @@ export function AppLayout() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              aria-label={
-                sidebarOpen
-                  ? "Cerrar menú de navegación"
-                  : "Abrir menú de navegación"
-              }
+              aria-label={sidebarOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
               aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen((open) => !open)}
               className="flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-white/10 lg:hidden"
@@ -63,23 +72,11 @@ export function AppLayout() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={
-                theme === "dark"
-                  ? "Cambiar a modo claro"
-                  : "Cambiar a modo oscuro"
-              }
-              title={
-                theme === "dark"
-                  ? "Cambiar a modo claro"
-                  : "Cambiar a modo oscuro"
-              }
+              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
               className="flex size-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/10"
             >
-              {theme === "dark" ? (
-                <Sun size={18} aria-hidden="true" />
-              ) : (
-                <Moon size={18} aria-hidden="true" />
-              )}
+              {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             </button>
 
             <NavLink
@@ -99,20 +96,30 @@ export function AppLayout() {
               <Bell size={18} aria-hidden="true" />
             </NavLink>
 
-            <div className="ml-1 hidden items-center gap-3 border-l border-slate-200 pl-4 dark:border-white/10 sm:flex">
-              <div className="flex size-9 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-                D
+            <div className="ml-1 hidden min-w-0 items-center gap-3 border-l border-slate-200 pl-3 dark:border-white/10 sm:flex sm:pl-4">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                {userInitial}
               </div>
 
-              <div className="hidden xl:block">
-                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
-                  Demo local
+              <div className="hidden min-w-0 xl:block">
+                <p className="max-w-40 truncate text-sm font-medium text-slate-800 dark:text-slate-200">
+                  {user?.fullName ?? "Usuario"}
                 </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Vista de prototipo
+                <p className="max-w-40 truncate text-xs text-slate-500 dark:text-slate-400">
+                  {roleLabel}
                 </p>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Cerrar sesión"
+              title="Cerrar sesión"
+              className="flex size-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-rose-300"
+            >
+              <LogOut size={18} aria-hidden="true" />
+            </button>
           </div>
         </header>
 

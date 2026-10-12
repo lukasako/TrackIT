@@ -14,14 +14,17 @@ import {
   Workflow,
   type LucideIcon,
 } from "lucide-react";
-
 import { NavLink } from "react-router";
+
+import { useAuth } from "../../auth/useAuth";
+import { hasAnyRole, type Role } from "../../auth/roles";
 
 type NavigationItem = {
   label: string;
   to: string;
   icon: LucideIcon;
   end?: boolean;
+  allowedRoles: Role[];
 };
 
 type NavigationGroup = {
@@ -42,50 +45,111 @@ const navigationGroups: NavigationGroup[] = [
         to: "/",
         icon: Activity,
         end: true,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "MANAGER"],
       },
     ],
   },
   {
     label: "Gestión",
     items: [
-      { label: "Activos", to: "/activos", icon: Package },
-      { label: "Usuarios", to: "/usuarios", icon: Users },
+      {
+        label: "Activos",
+        to: "/activos",
+        icon: Package,
+        allowedRoles: ["ADMIN", "IT_SUPPORT"],
+      },
+      {
+        label: "Usuarios",
+        to: "/usuarios",
+        icon: Users,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR"],
+      },
       {
         label: "Asignaciones",
         to: "/asignaciones",
         icon: ClipboardList,
+        allowedRoles: ["ADMIN", "IT_SUPPORT"],
       },
       {
         label: "Ingresos y egresos",
         to: "/ciclo-empleado",
         icon: UserRoundCog,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR"],
       },
     ],
   },
   {
     label: "Operaciones",
     items: [
-      { label: "Envíos", to: "/envios", icon: Truck },
-      { label: "Solicitudes", to: "/solicitudes", icon: Workflow },
-      { label: "Notificaciones", to: "/notificaciones", icon: Bell },
-      { label: "Mapa de ubicaciones", to: "/mapa", icon: MapPinned },
+      {
+        label: "Envíos",
+        to: "/envios",
+        icon: Truck,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"],
+      },
+      {
+        label: "Solicitudes",
+        to: "/solicitudes",
+        icon: Workflow,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"],
+      },
+      {
+        label: "Notificaciones",
+        to: "/notificaciones",
+        icon: Bell,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"],
+      },
+      {
+        label: "Mapa de ubicaciones",
+        to: "/mapa",
+        icon: MapPinned,
+        allowedRoles: ["ADMIN", "IT_SUPPORT"],
+      },
     ],
   },
   {
     label: "Control",
     items: [
-      { label: "Reportes", to: "/reportes", icon: FileBarChart },
-      { label: "Auditoría", to: "/auditoria", icon: History },
+      {
+        label: "Alertas",
+        to: "/alertas",
+        icon: Activity,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "MANAGER"],
+      },
+      {
+        label: "Reportes",
+        to: "/reportes",
+        icon: FileBarChart,
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "MANAGER"],
+      },
+      {
+        label: "Auditoría",
+        to: "/auditoria",
+        icon: History,
+        allowedRoles: ["ADMIN", "IT_SUPPORT"],
+      },
       {
         label: "Configuración",
         to: "/configuracion",
         icon: Settings,
+        allowedRoles: ["ADMIN"],
       },
     ],
   },
 ];
 
 export function Sidebar({ onNavigate }: SidebarProps) {
+  const { user } = useAuth();
+
+  const visibleGroups = navigationGroups
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) => user && hasAnyRole(user.roles, item.allowedRoles),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <div className="flex h-full flex-col bg-white dark:bg-[#11141b]">
       <div className="flex h-20 items-center gap-3 border-b border-slate-200 px-5 dark:border-white/10">
@@ -107,7 +171,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         aria-label="Navegación principal"
         className="flex-1 space-y-7 overflow-y-auto px-3 py-6"
       >
-        {navigationGroups.map((group) => (
+        {visibleGroups.map((group) => (
           <section key={group.label}>
             <h2 className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
               {group.label}
@@ -159,7 +223,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-500">
-            Base de interfaz · v0.1.0
+            Sesión de demostración
           </p>
         </div>
       </div>

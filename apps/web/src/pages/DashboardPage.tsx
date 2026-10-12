@@ -2,16 +2,19 @@ import {
   Activity,
   ArrowDownRight,
   ArrowUpRight,
+  AlertTriangle,
   ClipboardList,
+  Clock3,
+  FileBarChart,
   Package,
   Truck,
   Users,
-  AlertTriangle,
-  Clock3,
 } from "lucide-react";
-
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
+
+import { useAuth } from "../auth/useAuth";
+import { hasAnyRole } from "../auth/roles";
 
 type Metric = {
   label: string;
@@ -59,7 +62,15 @@ const metrics: Metric[] = [
 
 type AlertStyle = "amber" | "indigo" | "rose";
 
-const alerts = [
+type DashboardAlert = {
+  title: string;
+  description: string;
+  detail: string;
+  icon: LucideIcon;
+  style: AlertStyle;
+};
+
+const alerts: DashboardAlert[] = [
   {
     title: "Devoluciones pendientes",
     description: "Hay activos que requieren seguimiento de devolución.",
@@ -84,6 +95,15 @@ const alerts = [
 ];
 
 export function DashboardPage() {
+  const { user } = useAuth();
+  const canOpenInventory = user
+    ? hasAnyRole(user.roles, ["ADMIN", "IT_SUPPORT"])
+    : false;
+  const primaryAction = canOpenInventory
+    ? { href: "/activos", label: "Ver inventario", icon: Package }
+    : { href: "/reportes", label: "Ver reportes", icon: FileBarChart };
+  const PrimaryActionIcon = primaryAction.icon;
+
   return (
     <div className="space-y-8">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -104,11 +124,11 @@ export function DashboardPage() {
         </div>
 
         <Link
-          to="/activos"
+          to={primaryAction.href}
           className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0d12] sm:self-auto"
         >
-          <Package size={16} aria-hidden="true" />
-          Ver inventario
+          <PrimaryActionIcon size={16} aria-hidden="true" />
+          {primaryAction.label}
         </Link>
       </section>
 
@@ -149,7 +169,6 @@ export function DashboardPage() {
                     <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
                       {metric.label}
                     </p>
-
                     <p className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
                       {metric.value}
                     </p>
@@ -164,7 +183,6 @@ export function DashboardPage() {
                   <span className="text-xs text-slate-500 dark:text-slate-500">
                     {metric.description}
                   </span>
-
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 dark:text-slate-400">
                     <VariationIcon size={14} aria-hidden="true" />
                     {metric.variation}
@@ -198,7 +216,6 @@ export function DashboardPage() {
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
           {alerts.map((alert) => {
             const Icon = alert.icon;
-
             const iconStyle = {
               amber:
                 "bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300",

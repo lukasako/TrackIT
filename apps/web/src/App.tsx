@@ -7,6 +7,7 @@ import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ModulePlaceholder } from "./pages/ModulePlaceholder";
+import AssetsPage from "./pages/AssetsPage";
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
@@ -34,10 +35,7 @@ export default function App() {
             path="activos"
             element={
               <RoleGuard allowedRoles={SUPPORT_ROLES}>
-                <ModulePlaceholder
-                  title="Gestión de activos"
-                  description="Inventario corporativo, categorías, estados, condiciones y documentación de equipos."
-                />
+                <AssetsPage />
               </RoleGuard>
             }
           />

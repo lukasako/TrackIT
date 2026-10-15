@@ -16,11 +16,14 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "../auth/useAuth";
+import { hasAnyRole } from "../auth/roles";
+import { loadUsers } from "../features/users/userStore";
 import { AssetDetailsModal } from "../features/assets/components/AssetDetailsModal";
 import { loadAssetCategories } from "../features/assets/assetCategories";
 import { AssetFormModal } from "../features/assets/components/AssetFormModal";
 import { AssetConditionBadge, AssetStatusBadge } from "../features/assets/components/AssetStatusBadge";
-import { INITIAL_DEMO_ASSETS, loadDemoAssets, persistDemoAssets } from "../features/assets/mockAssets";
+import { INITIAL_DEMO_ASSETS, getAssetAssignedUserId, loadDemoAssets, persistDemoAssets } from "../features/assets/mockAssets";
 import {
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
@@ -86,7 +89,9 @@ function MetricCard({
 const selectClass = "min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-[#11141b] dark:text-slate-200 dark:focus:border-indigo-400";
 
 export default function AssetsPage() {
+  const { user: authenticatedUser } = useAuth();
   const [assets, setAssets] = useState<Asset[]>(() => loadDemoAssets());
+  const [directoryUsers] = useState(() => loadUsers());
   const [assetCategories] = useState(() => loadAssetCategories().filter((category) => category.active).map((category) => category.name));
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<AssetCategory | "ALL">("ALL");
@@ -97,17 +102,39 @@ export default function AssetsPage() {
   const [editingAsset, setEditingAsset] = useState<Asset | null>(null);
   const [detailsAsset, setDetailsAsset] = useState<Asset | null>(null);
   const [notice, setNotice] = useState<{ type: "success" | "warning"; text: string } | null>(null);
+  const userRoles = authenticatedUser?.roles ?? [];
+  const canManageAssets = hasAnyRole(userRoles, ["ADMIN", "IT_SUPPORT"]);
+  const isHrReadOnly = !canManageAssets && userRoles.includes("HR");
+  const isManagerScoped = !canManageAssets && !isHrReadOnly && userRoles.includes("MANAGER");
+  const subordinateIds = useMemo(
+    () => new Set(directoryUsers.filter((item) => item.managerId === authenticatedUser?.id).map((item) => item.id)),
+    [directoryUsers, authenticatedUser?.id],
+  );
+  const userNamesById = useMemo(
+    () => new Map<string, string>(directoryUsers.map((item) => [item.id, item.fullName] as const)),
+    [directoryUsers],
+  );
+  const accessibleAssets = useMemo(() => {
+    if (canManageAssets || isHrReadOnly) return assets;
+    if (isManagerScoped) {
+      return assets.filter((asset) => {
+        const assignedUserId = getAssetAssignedUserId(asset);
+        return assignedUserId !== null && subordinateIds.has(assignedUserId);
+      });
+    }
+    return [];
+  }, [assets, canManageAssets, isHrReadOnly, isManagerScoped, subordinateIds]);
 
   const counts = useMemo(() => ({
-    total: assets.length,
-    active: assets.filter((asset) => asset.status === "ACTIVE").length,
-    review: assets.filter((asset) => asset.condition === "FAIR" || asset.condition === "POOR" || asset.status === "LOST").length,
-  }), [assets]);
+    total: accessibleAssets.length,
+    active: accessibleAssets.filter((asset) => asset.status === "ACTIVE").length,
+    review: accessibleAssets.filter((asset) => asset.condition === "FAIR" || asset.condition === "POOR" || asset.status === "LOST").length,
+  }), [accessibleAssets]);
 
   const filteredAssets = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("es-AR");
 
-    return assets.filter((asset) => {
+    return accessibleAssets.filter((asset) => {
       const matchesQuery = !normalizedQuery || [
         asset.code,
         asset.name,
@@ -122,7 +149,7 @@ export default function AssetsPage() {
       const matchesCondition = conditionFilter === "ALL" || asset.condition === conditionFilter;
       return matchesQuery && matchesCategory && matchesStatus && matchesCondition;
     }).sort((a, b) => a.code.localeCompare(b.code, "es", { numeric: true }));
-  }, [assets, categoryFilter, conditionFilter, query, statusFilter]);
+  }, [accessibleAssets, categoryFilter, conditionFilter, query, statusFilter]);
 
   const hasActiveFilters = Boolean(query.trim()) || categoryFilter !== "ALL" || statusFilter !== "ALL" || conditionFilter !== "ALL";
   const newCode = useMemo(() => nextAssetCode(assets), [assets]);
@@ -139,6 +166,7 @@ export default function AssetsPage() {
   }
 
   function handleSave(values: AssetFormValues) {
+    if (!canManageAssets) return;
     const now = new Date().toISOString();
 
     if (editingAsset) {
@@ -163,11 +191,13 @@ export default function AssetsPage() {
   }
 
   function openCreateForm() {
+    if (!canManageAssets) return;
     setEditingAsset(null);
     setFormOpen(true);
   }
 
   function openEditForm(asset: Asset) {
+    if (!canManageAssets) return;
     setDetailsAsset(null);
     setEditingAsset(asset);
     setFormOpen(true);
@@ -181,6 +211,7 @@ export default function AssetsPage() {
   }
 
   function resetDemoData() {
+    if (!canManageAssets) return;
     const confirmed = window.confirm("¿Querés restaurar el inventario de demostración? Se perderán las altas y modificaciones locales de este prototipo.");
     if (!confirmed) return;
     const restored = INITIAL_DEMO_ASSETS;
@@ -198,9 +229,9 @@ export default function AssetsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">Gestión de activos</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">Registrá y consultá los equipos de la organización, su ubicación base, condición física y estado operativo.</p>
         </div>
-        <button type="button" onClick={openCreateForm} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0d12] sm:self-auto">
+        {canManageAssets && <button type="button" onClick={openCreateForm} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0d12] sm:self-auto">
           <Plus size={17} aria-hidden="true" /> Registrar activo
-        </button>
+        </button>}
       </section>
 
       <div role="note" className="flex items-start gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-3 dark:border-indigo-400/20 dark:bg-indigo-500/[0.07]">
@@ -210,6 +241,16 @@ export default function AssetsPage() {
           <p className="mt-0.5 text-indigo-800/90 dark:text-indigo-200/80">Los datos son ilustrativos y se guardan solo en este navegador. Todavía no se sincronizan con el backend ni generan auditoría real.</p>
         </div>
       </div>
+
+      {!canManageAssets && (
+        <div role="note" className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
+          <Eye size={17} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" />
+          <div>
+            <p className="font-semibold text-slate-800 dark:text-slate-100">Vista de solo lectura</p>
+            <p className="mt-0.5">{isManagerScoped ? "Se muestran únicamente los activos asignados a tus subordinados directos." : "Podés consultar todos los activos de la organización, sin modificarlos."}</p>
+          </div>
+        </div>
+      )}
 
       {notice && (
         <div role={notice.type === "warning" ? "alert" : "status"} className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${notice.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200" : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200"}`}>
@@ -287,7 +328,7 @@ export default function AssetsPage() {
               <table className="w-full min-w-[900px] border-collapse text-left">
                 <thead className="bg-slate-50 dark:bg-white/[0.025]">
                   <tr className="border-b border-slate-200 dark:border-white/10">
-                    { ["Activo", "Modelo / serie", "Ubicación base", "Condición", "Estado", "Acciones"].map((heading) => <th key={heading} scope="col" className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{heading}</th>) }
+                    { ["Activo", "Modelo / serie", "Ubicación base", "Asignado a", "Condición", "Estado", canManageAssets ? "Acciones" : "Detalle"].map((heading) => <th key={heading} scope="col" className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{heading}</th>) }
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
@@ -309,12 +350,13 @@ export default function AssetsPage() {
                       <td className="px-5 py-4">
                         <span className="inline-flex max-w-[190px] items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300"><MapPin size={14} className="shrink-0 text-slate-400" aria-hidden="true" /><span className="truncate">{asset.location}</span></span>
                       </td>
+                      <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{userNamesById.get(getAssetAssignedUserId(asset) ?? "") ?? "Sin asignar"}</td>
                       <td className="px-5 py-4"><AssetConditionBadge condition={asset.condition} /></td>
                       <td className="px-5 py-4"><AssetStatusBadge status={asset.status} /></td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-1">
                           <button type="button" onClick={() => setDetailsAsset(asset)} aria-label={`Ver detalle de ${asset.code}`} title="Ver detalle" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"><Eye size={17} aria-hidden="true" /></button>
-                          <button type="button" onClick={() => openEditForm(asset)} aria-label={`Editar ${asset.code}`} title="Editar activo" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-indigo-300"><Pencil size={16} aria-hidden="true" /></button>
+                          {canManageAssets && <button type="button" onClick={() => openEditForm(asset)} aria-label={`Editar ${asset.code}`} title="Editar activo" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-indigo-300"><Pencil size={16} aria-hidden="true" /></button>}
                         </div>
                       </td>
                     </tr>
@@ -333,11 +375,12 @@ export default function AssetsPage() {
                       <h3 className="mt-2 break-words text-sm font-semibold text-slate-950 dark:text-white">{asset.name}</h3>
                       <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-400">{asset.model}</p>
                       <div className="mt-3 flex flex-wrap items-center gap-2"><AssetConditionBadge condition={asset.condition} /><span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"><MapPin size={13} aria-hidden="true" />{asset.location}</span></div>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Asignado a: {userNamesById.get(getAssetAssignedUserId(asset) ?? "") ?? "Sin asignar"}</p>
                     </div>
                   </div>
                   <div className="mt-3 flex justify-end gap-2">
                     <button type="button" onClick={() => setDetailsAsset(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Eye size={14} aria-hidden="true" /> Ver detalle</button>
-                    <button type="button" onClick={() => openEditForm(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Pencil size={14} aria-hidden="true" /> Editar</button>
+                    {canManageAssets && <button type="button" onClick={() => openEditForm(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Pencil size={14} aria-hidden="true" /> Editar</button>}
                   </div>
                 </article>
               ))}
@@ -346,22 +389,24 @@ export default function AssetsPage() {
         )}
 
         <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-white/10 dark:bg-white/[0.02]">
-          <p className="text-xs text-slate-500 dark:text-slate-500">Mostrando {filteredAssets.length} de {assets.length} activos · Ordenados por identificador</p>
+          <p className="text-xs text-slate-500 dark:text-slate-500">Mostrando {filteredAssets.length} de {accessibleAssets.length} activos · Ordenados por identificador</p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={resetDemoData} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"><RotateCcw size={13} aria-hidden="true" /> Restaurar datos demo</button>
-            <span className="hidden text-slate-300 dark:text-slate-700 sm:inline">|</span>
+            {canManageAssets && <>
+              <button type="button" onClick={resetDemoData} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"><RotateCcw size={13} aria-hidden="true" /> Restaurar datos demo</button>
+              <span className="hidden text-slate-300 dark:text-slate-700 sm:inline">|</span>
+            </>}
             <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500"><Filter size={13} aria-hidden="true" /> Filtros locales</span>
           </div>
         </footer>
       </section>
 
-      <div className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-500">
+      {canManageAssets && <div className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-500">
         <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-        No se ofrece eliminación física de activos: los registros deberán conservarse para mantener la trazabilidad. La asignación a empleados se abordará en el módulo de asignaciones.
-      </div>
+        No se ofrece eliminación física de activos: los registros deberán conservarse para mantener la trazabilidad.
+      </div>}
 
-      {formOpen && <AssetFormModal key={editingAsset?.id ?? "new-asset"} asset={editingAsset} nextCode={newCode} existingSerialNumbers={assets.filter((item) => item.id !== editingAsset?.id).map((item) => item.serialNumber).filter(Boolean)} onClose={() => { setFormOpen(false); setEditingAsset(null); }} onSave={handleSave} />}
-      {detailsAsset && <AssetDetailsModal asset={detailsAsset} onClose={() => setDetailsAsset(null)} onEdit={openEditForm} />}
+      {canManageAssets && formOpen && <AssetFormModal key={editingAsset?.id ?? "new-asset"} asset={editingAsset} nextCode={newCode} existingSerialNumbers={assets.filter((item) => item.id !== editingAsset?.id).map((item) => item.serialNumber).filter(Boolean)} onClose={() => { setFormOpen(false); setEditingAsset(null); }} onSave={handleSave} />}
+      {detailsAsset && <AssetDetailsModal asset={detailsAsset} assignedUserName={userNamesById.get(getAssetAssignedUserId(detailsAsset) ?? "") ?? "Sin asignar"} readOnly={!canManageAssets} onClose={() => setDetailsAsset(null)} onEdit={openEditForm} />}
     </div>
   );
 }

@@ -7,6 +7,8 @@ import { AssetConditionBadge, AssetStatusBadge } from "./AssetStatusBadge";
 
 type AssetDetailsModalProps = {
   asset: Asset;
+  assignedUserName?: string;
+  readOnly?: boolean;
   onClose: () => void;
   onEdit: (asset: Asset) => void;
 };
@@ -20,7 +22,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function AssetDetailsModal({ asset, onClose, onEdit }: AssetDetailsModalProps) {
+export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, onClose, onEdit }: AssetDetailsModalProps) {
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -67,6 +69,7 @@ export function AssetDetailsModal({ asset, onClose, onEdit }: AssetDetailsModalP
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Detail label="Número de serie" value={asset.serialNumber} />
               <Detail label="Categoría" value={asset.category} />
+              <Detail label="Usuario asignado" value={assignedUserName ?? "Sin asignar"} />
               <Detail label="Memoria RAM" value={asset.ram} />
               <Detail label="Almacenamiento" value={asset.storage} />
               <div className="sm:col-span-2">
@@ -109,7 +112,7 @@ export function AssetDetailsModal({ asset, onClose, onEdit }: AssetDetailsModalP
 
         <footer className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:justify-between sm:px-6 dark:border-white/10 dark:bg-white/[0.02]">
           <button type="button" onClick={onClose} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]">Cerrar</button>
-          <button type="button" onClick={() => onEdit(asset)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11141b]"><Pencil size={16} aria-hidden="true" /> Editar activo</button>
+          {!readOnly && <button type="button" onClick={() => onEdit(asset)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11141b]"><Pencil size={16} aria-hidden="true" /> Editar activo</button>}
         </footer>
       </section>
     </div>

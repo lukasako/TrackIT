@@ -9,11 +9,13 @@ import { LoginPage } from "./pages/LoginPage";
 import { ModulePlaceholder } from "./pages/ModulePlaceholder";
 import AssetsPage from "./pages/AssetsPage";
 import AssetCategoriesPage from "./pages/AssetCategoriesPage";
+import UsersPage from "./pages/UsersPage";
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
 const SUPPORT_ROLES: Role[] = ["ADMIN", "IT_SUPPORT"];
 const USER_ADMIN_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR"];
+const ASSET_VIEW_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"];
 
 export default function App() {
   return (
@@ -35,7 +37,7 @@ export default function App() {
           <Route
             path="activos"
             element={
-              <RoleGuard allowedRoles={SUPPORT_ROLES}>
+              <RoleGuard allowedRoles={ASSET_VIEW_ROLES}>
                 <AssetsPage />
               </RoleGuard>
             }
@@ -54,10 +56,7 @@ export default function App() {
             path="usuarios"
             element={
               <RoleGuard allowedRoles={USER_ADMIN_ROLES}>
-                <ModulePlaceholder
-                  title="Gestión de usuarios"
-                  description="Usuarios de la organización, responsables directos, estados y roles de acceso."
-                />
+                <UsersPage />
               </RoleGuard>
             }
           />

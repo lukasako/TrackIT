@@ -4,6 +4,7 @@ import type { Asset } from "./types";
 export const INITIAL_DEMO_ASSETS: Asset[] = [
   {
     id: "demo-asset-001",
+    assignedUserId: "demo-employee",
     code: "AST-0001",
     name: "Notebook corporativa",
     model: "ThinkPad T14 Gen 4",
@@ -20,6 +21,7 @@ export const INITIAL_DEMO_ASSETS: Asset[] = [
   },
   {
     id: "demo-asset-002",
+    assignedUserId: "demo-support",
     code: "AST-0002",
     name: "Notebook corporativa",
     model: "Dell Latitude 5440",
@@ -36,6 +38,7 @@ export const INITIAL_DEMO_ASSETS: Asset[] = [
   },
   {
     id: "demo-asset-003",
+    assignedUserId: "demo-employee",
     code: "AST-0003",
     name: "Monitor",
     model: "Dell P2422H 24 pulgadas",
@@ -52,6 +55,7 @@ export const INITIAL_DEMO_ASSETS: Asset[] = [
   },
   {
     id: "demo-asset-004",
+    assignedUserId: "demo-employee",
     code: "AST-0004",
     name: "Teclado y mouse",
     model: "Logitech MK540",
@@ -68,6 +72,7 @@ export const INITIAL_DEMO_ASSETS: Asset[] = [
   },
   {
     id: "demo-asset-005",
+    assignedUserId: "demo-support",
     code: "AST-0005",
     name: "Celular corporativo",
     model: "Samsung Galaxy A54",
@@ -100,6 +105,7 @@ export const INITIAL_DEMO_ASSETS: Asset[] = [
   },
   {
     id: "demo-asset-007",
+    assignedUserId: "demo-employee",
     code: "AST-0007",
     name: "Notebook corporativa",
     model: "HP ProBook 440 G9",
@@ -131,6 +137,23 @@ export const INITIAL_DEMO_ASSETS: Asset[] = [
     updatedAt: "2026-09-29T12:00:00.000Z",
   },
 ];
+
+
+const DEMO_ASSET_ASSIGNEES: Record<string, string> = {
+  "demo-asset-001": "demo-employee",
+  "demo-asset-002": "demo-support",
+  "demo-asset-003": "demo-employee",
+  "demo-asset-004": "demo-employee",
+  "demo-asset-005": "demo-support",
+  "demo-asset-007": "demo-employee",
+};
+
+export function getAssetAssignedUserId(asset: Asset): string | null {
+  if (typeof asset.assignedUserId === "string" && asset.assignedUserId.length > 0) {
+    return asset.assignedUserId;
+  }
+  return DEMO_ASSET_ASSIGNEES[asset.id] ?? null;
+}
 
 export const ASSETS_STORAGE_KEY = "track-it-assets-demo-v1";
 

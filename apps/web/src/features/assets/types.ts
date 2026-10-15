@@ -26,6 +26,7 @@ export type Asset = {
   storage: string;
   condition: AssetCondition;
   status: AssetStatus;
+  assignedUserId?: string | null;
   location: string;
   notes: string;
   createdAt: string;

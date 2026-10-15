@@ -8,6 +8,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { ModulePlaceholder } from "./pages/ModulePlaceholder";
 import AssetsPage from "./pages/AssetsPage";
+import AssetCategoriesPage from "./pages/AssetCategoriesPage";
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
@@ -36,6 +37,15 @@ export default function App() {
             element={
               <RoleGuard allowedRoles={SUPPORT_ROLES}>
                 <AssetsPage />
+              </RoleGuard>
+            }
+          />
+
+          <Route
+            path="categorias-activos"
+            element={
+              <RoleGuard allowedRoles={SUPPORT_ROLES}>
+                <AssetCategoriesPage />
               </RoleGuard>
             }
           />

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Check, MapPin, Package, X } from "lucide-react";
 
+import { loadAssetCategories } from "../assetCategories";
 import {
-  ASSET_CATEGORIES,
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
   ASSET_STATUS_LABELS,
@@ -45,6 +45,7 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
       : { ...EMPTY_ASSET_FORM },
   );
   const [error, setError] = useState("");
+  const activeCategories = loadAssetCategories().filter((category) => category.active || category.name === asset?.category);
 
   function updateField<K extends keyof AssetFormValues>(key: K, value: AssetFormValues[K]) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -134,7 +135,7 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
               <label className={labelClassName}>
                 Categoría <span className="text-rose-600">*</span>
                 <select className={fieldClassName} value={form.category} onChange={(event) => updateField("category", event.target.value as AssetCategory)} required>
-                  {ASSET_CATEGORIES.map((category) => <option value={category} key={category}>{category}</option>)}
+                  {activeCategories.map((category) => <option value={category.name} key={category.id}>{category.name}{category.active ? "" : " (inactiva)"}</option>)}
                 </select>
               </label>
 

@@ -7,7 +7,7 @@ export const ASSET_CATEGORIES = [
   "Otro",
 ] as const;
 
-export type AssetCategory = (typeof ASSET_CATEGORIES)[number];
+export type AssetCategory = string;
 
 export const ASSET_STATUSES = ["ACTIVE", "INACTIVE", "LOST"] as const;
 export type AssetStatus = (typeof ASSET_STATUSES)[number];
@@ -32,10 +32,7 @@ export type Asset = {
   updatedAt: string;
 };
 
-export type AssetFormValues = Omit<
-  Asset,
-  "id" | "code" | "createdAt" | "updatedAt"
->;
+export type AssetFormValues = Omit<Asset, "id" | "code" | "createdAt" | "updatedAt">;
 
 export const ASSET_STATUS_LABELS: Record<AssetStatus, string> = {
   ACTIVE: "Activo",

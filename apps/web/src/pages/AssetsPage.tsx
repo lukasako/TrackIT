@@ -17,11 +17,11 @@ import {
 } from "lucide-react";
 
 import { AssetDetailsModal } from "../features/assets/components/AssetDetailsModal";
+import { loadAssetCategories } from "../features/assets/assetCategories";
 import { AssetFormModal } from "../features/assets/components/AssetFormModal";
 import { AssetConditionBadge, AssetStatusBadge } from "../features/assets/components/AssetStatusBadge";
 import { INITIAL_DEMO_ASSETS, loadDemoAssets, persistDemoAssets } from "../features/assets/mockAssets";
 import {
-  ASSET_CATEGORIES,
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
   ASSET_STATUS_LABELS,
@@ -87,6 +87,7 @@ const selectClass = "min-h-10 w-full rounded-lg border border-slate-200 bg-white
 
 export default function AssetsPage() {
   const [assets, setAssets] = useState<Asset[]>(() => loadDemoAssets());
+  const [assetCategories] = useState(() => loadAssetCategories().filter((category) => category.active).map((category) => category.name));
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<AssetCategory | "ALL">("ALL");
   const [statusFilter, setStatusFilter] = useState<AssetStatus | "ALL">("ALL");
@@ -249,7 +250,7 @@ export default function AssetsPage() {
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Categoría
                 <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value as AssetCategory | "ALL")} className={`${selectClass} mt-1.5`}>
                   <option value="ALL">Todas las categorías</option>
-                  {ASSET_CATEGORIES.map((category) => <option value={category} key={category}>{category}</option>)}
+                  {assetCategories.map((category) => <option value={category} key={category}>{category}</option>)}
                 </select>
               </label>
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Estado operativo

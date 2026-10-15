@@ -8,6 +8,7 @@ import {
   MapPinned,
   Package,
   Settings,
+  Tags,
   Truck,
   Users,
   UserRoundCog,
@@ -56,6 +57,12 @@ const navigationGroups: NavigationGroup[] = [
         label: "Activos",
         to: "/activos",
         icon: Package,
+        allowedRoles: ["ADMIN", "IT_SUPPORT"],
+      },
+      {
+        label: "Categorías de activos",
+        to: "/categorias-activos",
+        icon: Tags,
         allowedRoles: ["ADMIN", "IT_SUPPORT"],
       },
       {

@@ -10,6 +10,7 @@ import { ModulePlaceholder } from "./pages/ModulePlaceholder";
 import AssetsPage from "./pages/AssetsPage";
 import AssetCategoriesPage from "./pages/AssetCategoriesPage";
 import UsersPage from "./pages/UsersPage";
+import AssignmentsPage from "./pages/AssignmentsPage";
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
@@ -65,10 +66,7 @@ export default function App() {
             path="asignaciones"
             element={
               <RoleGuard allowedRoles={SUPPORT_ROLES}>
-                <ModulePlaceholder
-                  title="Asignaciones"
-                  description="Asignaciones actuales, devoluciones e historial de activos por persona."
-                />
+                <AssignmentsPage />
               </RoleGuard>
             }
           />

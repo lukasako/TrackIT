@@ -12,6 +12,7 @@ import AssetCategoriesPage from "./pages/AssetCategoriesPage";
 import UsersPage from "./pages/UsersPage";
 import AssignmentsPage from "./pages/AssignmentsPage";
 import EmployeeLifecyclePage from "./pages/EmployeeLifecyclePage";
+import ShipmentsPage from "./pages/ShipmentsPage";
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
@@ -85,10 +86,7 @@ export default function App() {
             path="envios"
             element={
               <RoleGuard allowedRoles={ALL_ROLES}>
-                <ModulePlaceholder
-                  title="Envíos"
-                  description="Preparación, seguimiento por estados, entregas y retiros por oficina. La información detallada deberá filtrarse según el usuario autenticado."
-                />
+                <ShipmentsPage />
               </RoleGuard>
             }
           />

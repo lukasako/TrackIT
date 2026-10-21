@@ -6,6 +6,7 @@ import { useAuth } from "../auth/useAuth";
 import { ROLE_LABELS } from "../auth/roles";
 import { Sidebar } from "../components/navigation/Sidebar";
 import { useTheme } from "../hooks/useTheme";
+import { NotificationIndicator } from "../features/notifications/NotificationIndicator";
 
 export function AppLayout() {
   const { theme, toggleTheme } = useTheme();
@@ -94,6 +95,7 @@ export function AppLayout() {
               }
             >
               <Bell size={18} aria-hidden="true" />
+              <NotificationIndicator />
             </NavLink>
 
             <div className="ml-1 hidden min-w-0 items-center gap-3 border-l border-slate-200 pl-3 dark:border-white/10 sm:flex sm:pl-4">

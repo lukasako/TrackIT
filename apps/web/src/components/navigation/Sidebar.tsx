@@ -18,6 +18,7 @@ import { NavLink } from "react-router";
 
 import { useAuth } from "../../auth/useAuth";
 import { hasAnyRole, type Role } from "../../auth/roles";
+import { NotificationIndicator } from "../../features/notifications/NotificationIndicator";
 
 type NavigationItem = {
   label: string;
@@ -199,12 +200,15 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                       ].join(" ")
                     }
                   >
-                    <Icon
-                      size={18}
-                      strokeWidth={1.9}
-                      className="shrink-0"
-                      aria-hidden="true"
-                    />
+                    <span className="relative shrink-0">
+                      <Icon
+                        size={18}
+                        strokeWidth={1.9}
+                        className="shrink-0"
+                        aria-hidden="true"
+                      />
+                      {item.to === "/notificaciones" && <NotificationIndicator />}
+                    </span>
                     <span>{item.label}</span>
                   </NavLink>
                 );

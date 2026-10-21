@@ -5,7 +5,6 @@ import {
   ClipboardList,
   FileBarChart,
   FolderCog,
-  History,
   MapPinned,
   Package,
   Settings,
@@ -128,12 +127,6 @@ const navigationGroups: NavigationGroup[] = [
         to: "/reportes",
         icon: FileBarChart,
         allowedRoles: ["ADMIN", "IT_SUPPORT", "MANAGER"],
-      },
-      {
-        label: "Auditoría",
-        to: "/auditoria",
-        icon: History,
-        allowedRoles: ["ADMIN", "IT_SUPPORT"],
       },
       {
         label: "Configuración",

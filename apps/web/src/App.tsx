@@ -17,12 +17,14 @@ const EmployeeLifecyclePage = lazy(() => import("./pages/EmployeeLifecyclePage")
 const ShipmentsPage = lazy(() => import("./pages/ShipmentsPage"));
 const RequestsPage = lazy(() => import("./pages/RequestsPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const MapLocationsPage = lazy(() => import("./pages/MapLocationsPage"));
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
 const SUPPORT_ROLES: Role[] = ["ADMIN", "IT_SUPPORT"];
 const USER_ADMIN_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR"];
 const ASSET_VIEW_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"];
+const MAP_VIEW_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"];
 
 function LoadingPage() {
   return (
@@ -53,9 +55,9 @@ export default function App() {
             <Route path="envios" element={<RoleGuard allowedRoles={ALL_ROLES}><ShipmentsPage /></RoleGuard>} />
             <Route path="solicitudes" element={<RoleGuard allowedRoles={ALL_ROLES}><RequestsPage /></RoleGuard>} />
             <Route path="notificaciones" element={<RoleGuard allowedRoles={ALL_ROLES}><NotificationsPage /></RoleGuard>} />
-            <Route path="alertas" element={<RoleGuard allowedRoles={OPERATIONS_ROLES}><ModulePlaceholder title="Alertas operativas" description="Seguimiento de devoluciones pendientes, stock bajo, renovaciones y entregas demoradas." /></RoleGuard>} />
-            <Route path="mapa" element={<RoleGuard allowedRoles={SUPPORT_ROLES}><ModulePlaceholder title="Mapa de ubicaciones" description="Visualización geográfica de las ubicaciones registradas de usuarios y activos asignados." /></RoleGuard>} />
-            <Route path="reportes" element={<RoleGuard allowedRoles={OPERATIONS_ROLES}><ModulePlaceholder title="Reportes" description="Consultas y exportación de inventario, asignaciones e indicadores operativos." /></RoleGuard>} />
+            <Route path="alertas" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><ModulePlaceholder title="Alertas operativas" description="Seguimiento de devoluciones pendientes, stock bajo, renovaciones y entregas demoradas." /></RoleGuard>} />
+            <Route path="mapa" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><MapLocationsPage /></RoleGuard>} />
+            <Route path="reportes" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><ModulePlaceholder title="Reportes" description="Consultas y exportación de inventario, asignaciones e indicadores operativos." /></RoleGuard>} />
             <Route path="configuracion" element={<RoleGuard allowedRoles={["ADMIN"]}><ModulePlaceholder title="Configuración" description="Opciones generales de la plataforma y parámetros que correspondan al perfil autorizado." /></RoleGuard>} />
             <Route path="*" element={<ModulePlaceholder title="Página no encontrada" description="La dirección ingresada no corresponde a una sección disponible." />} />
           </Route>

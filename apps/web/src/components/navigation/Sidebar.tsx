@@ -17,8 +17,8 @@ import {
 import { NavLink } from "react-router";
 
 import { useAuth } from "../../auth/useAuth";
-import { hasAnyRole, type Role } from "../../auth/roles";
 import { NotificationIndicator } from "../../features/notifications/NotificationIndicator";
+import { hasAnyRole, type Role } from "../../auth/roles";
 
 type NavigationItem = {
   label: string;
@@ -133,7 +133,7 @@ const navigationGroups: NavigationGroup[] = [
         label: "Configuración",
         to: "/configuracion",
         icon: Settings,
-        allowedRoles: ["ADMIN"],
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"],
       },
     ],
   },

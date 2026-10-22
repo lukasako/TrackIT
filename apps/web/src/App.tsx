@@ -20,6 +20,7 @@ const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const MapLocationsPage = lazy(() => import("./pages/MapLocationsPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 const AlertsPage = lazy(() => import("./pages/AlertsPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
@@ -60,7 +61,7 @@ export default function App() {
             <Route path="alertas" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><AlertsPage /></RoleGuard>} />
             <Route path="mapa" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><MapLocationsPage /></RoleGuard>} />
             <Route path="reportes" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><ReportsPage /></RoleGuard>} />
-            <Route path="configuracion" element={<RoleGuard allowedRoles={["ADMIN"]}><ModulePlaceholder title="Configuración" description="Opciones generales de la plataforma y parámetros que correspondan al perfil autorizado." /></RoleGuard>} />
+            <Route path="configuracion" element={<RoleGuard allowedRoles={ALL_ROLES}><SettingsPage /></RoleGuard>} />
             <Route path="*" element={<ModulePlaceholder title="Página no encontrada" description="La dirección ingresada no corresponde a una sección disponible." />} />
           </Route>
         </Route>

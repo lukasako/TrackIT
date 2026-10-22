@@ -19,6 +19,7 @@ const RequestsPage = lazy(() => import("./pages/RequestsPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const MapLocationsPage = lazy(() => import("./pages/MapLocationsPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const AlertsPage = lazy(() => import("./pages/AlertsPage"));
 
 const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
 const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
@@ -56,7 +57,7 @@ export default function App() {
             <Route path="envios" element={<RoleGuard allowedRoles={ALL_ROLES}><ShipmentsPage /></RoleGuard>} />
             <Route path="solicitudes" element={<RoleGuard allowedRoles={ALL_ROLES}><RequestsPage /></RoleGuard>} />
             <Route path="notificaciones" element={<RoleGuard allowedRoles={ALL_ROLES}><NotificationsPage /></RoleGuard>} />
-            <Route path="alertas" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><ModulePlaceholder title="Alertas operativas" description="Seguimiento de devoluciones pendientes, stock bajo, renovaciones y entregas demoradas." /></RoleGuard>} />
+            <Route path="alertas" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><AlertsPage /></RoleGuard>} />
             <Route path="mapa" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><MapLocationsPage /></RoleGuard>} />
             <Route path="reportes" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><ReportsPage /></RoleGuard>} />
             <Route path="configuracion" element={<RoleGuard allowedRoles={["ADMIN"]}><ModulePlaceholder title="Configuración" description="Opciones generales de la plataforma y parámetros que correspondan al perfil autorizado." /></RoleGuard>} />

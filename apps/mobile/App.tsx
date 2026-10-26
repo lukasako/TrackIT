@@ -7,6 +7,7 @@ import { AssetsScreen } from './src/screens/AssetsScreen';
 import { DashboardScreen } from './src/screens/DashboardScreen';
 import { LoginScreen } from './src/screens/LoginScreen';
 import { PlaceholderScreen } from './src/screens/PlaceholderScreen';
+import { RequestsScreen } from './src/screens/RequestsScreen';
 import { C, styles } from './src/theme';
 import type { Screen, Tab } from './src/types';
 
@@ -21,7 +22,8 @@ export default function App() {
 
   const content = screen === 'home' ? <DashboardScreen onNavigate={navigate} />
     : screen === 'assets' ? <AssetsScreen />
-    : <PlaceholderScreen title={{ requests: 'Solicitudes', notifications: 'Notificaciones', profile: 'Mi perfil', home: '', assets: '', login: '' }[screen]} subtitle={{ requests: 'En el próximo commit vas a poder consultar tus solicitudes de soporte.', notifications: 'En el próximo commit vas a poder consultar y marcar avisos como leídos.', profile: `Sesión demostrativa iniciada como ${email}.`, home: '', assets: '', login: '' }[screen]} />;
+    : screen === 'requests' ? <RequestsScreen />
+    : <PlaceholderScreen title={{ notifications: 'Notificaciones', profile: 'Mi perfil', home: '', assets: '', requests: '', login: '' }[screen]} subtitle={{ notifications: 'En el próximo commit vas a poder consultar y marcar avisos como leídos.', profile: `Sesión demostrativa iniciada como ${email}.`, home: '', assets: '', requests: '', login: '' }[screen]} />;
 
   return <View style={styles.root}><StatusBar style="dark" /><View style={styles.appShell}><TopBar onProfile={() => setScreen('profile')} onNotifications={() => navigate('notifications')} unreadCount={unreadCount} /><ScrollView style={styles.pageScroll} contentContainerStyle={styles.pageContent} showsVerticalScrollIndicator={false}>{content}<View style={styles.bottomSpacer} /></ScrollView><BottomNavigation active={activeTab} onNavigate={navigate} unreadCount={unreadCount} /></View></View>;
 }

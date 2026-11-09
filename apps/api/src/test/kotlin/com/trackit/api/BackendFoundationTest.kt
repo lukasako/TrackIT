@@ -89,7 +89,7 @@ class BackendFoundationTest {
     fun `business and management routes remain closed without authentication`() {
         for (path in listOf("/api/v1/users", "/api/v1/assets", "/actuator/env", "/actuator/health/db")) {
             val response = get(path)
-            assertThat(response.statusCode()).isEqualTo(403)
+            assertThat(response.statusCode()).isEqualTo(401)
             assertThat(response.headers().firstValue("location")).isEmpty()
             assertThat(response.body()).doesNotContain("Exception", "jdbc:", "password", "stackTrace")
         }

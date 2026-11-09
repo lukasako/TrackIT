@@ -25,6 +25,9 @@ services:
       target: test
     environment:
       DB_URL: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit
+      JWT_SECRET_BASE64: dGVzdC1vbmx5LWp3dC1rZXktbmV2ZXItZm9yLXByb2R1Y3Rpb24=
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+      AUTH_COOKIE_SECURE: "false"
       DB_APP_PASSWORD: test-only-app
       DB_MIGRATOR_PASSWORD: test-only-migrator
     depends_on:

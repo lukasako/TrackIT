@@ -1,6 +1,6 @@
 # Track IT API
 
-Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT y autorización de consultas personales, sesiones y catálogo de roles. Los demás endpoints de negocio se incorporarán por módulos.
+Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios y roles. Los demás endpoints de negocio se incorporarán por módulos.
 
 ## Versiones
 
@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -69,7 +69,7 @@ docker compose -f compose.test.yaml up --build --abort-on-container-exit --exit-
 docker compose -f compose.test.yaml down
 ```
 
-Las pruebas verifican persistencia e integridad, JWT, renovación y reutilización de tokens, cierre de sesión, contraseña, permisos de los cinco roles, acceso a sesiones propias, CORS y protección CSRF web. Los datos de prueba son sintéticos, viven solo en la base temporal y no se cargan en desarrollo. Una ejecución que falla devuelve código distinto de cero; revisar la salida antes de bajar los contenedores. No se utiliza H2.
+Las pruebas verifican persistencia e integridad, JWT, renovación y reutilización de tokens, cierre de sesión, contraseña, permisos de los cinco roles, acceso a sesiones propias, CORS y protección CSRF web. También verifican gestión de usuarios, permisos por recurso, consultas limitadas al equipo, cambios concurrentes de administradores, duplicados, trazabilidad y conservación de asignaciones y ubicaciones compartidas. Los datos de prueba son sintéticos, viven solo en la base temporal y no se cargan en desarrollo. Una ejecución que falla devuelve código distinto de cero; revisar la salida antes de bajar los contenedores. No se utiliza H2.
 
 Con JDK 21 y PostgreSQL ya disponibles también se puede usar `./gradlew test`, definiendo DB_URL, DB_APP_PASSWORD, DB_MIGRATOR_PASSWORD, JWT_SECRET_BASE64 y CORS_ALLOWED_ORIGINS para el origen local de pruebas. Usar una base exclusiva de pruebas, inicializada con el mismo esquema y cuentas; no apuntar las pruebas a una instalación con datos reales. Compose de pruebas ya configura ese aislamiento.
 
@@ -144,6 +144,36 @@ Logout invalida acceso de inmediato; cambiar contraseña o estado de actividad r
 Los errores de autenticación tienen código y mensaje seguros, sin credenciales ni detalles internos. Existe un límite de intentos de login por dirección y cuenta, con 429 y Retry-After. Es un límite en memoria por instancia; su estado se reinicia al reiniciar el proceso. Antes de un despliegue con múltiples réplicas deberá complementarse con control compartido o del proxy.
 
 Las respuestas de autenticación no se cachean. La clave JWT está fuera de Git; cambiarla invalida los JWT firmados con la clave anterior. Los tokens de renovación se almacenan solo como hashes y conservan sus marcas de consumo para detectar reutilización.
+
+## Gestión de usuarios y roles
+
+Todas las rutas requieren Bearer JWT. Los permisos se comprueban nuevamente en el servidor según el rol actual.
+
+| Método y ruta | Uso y permisos |
+|---|---|
+| GET /api/v1/users | Directorio paginado: ADMIN, IT_SUPPORT y HR; MANAGER solo su cuenta y colaboradores directos |
+| GET /api/v1/users/{id} | Detalle con el mismo alcance; fuera del equipo del Manager responde 404 |
+| POST /api/v1/users | Alta por ADMIN o IT_SUPPORT; responde 201 y Location |
+| PUT /api/v1/users/{id} | Reemplazo de datos personales/laborales por ADMIN o IT_SUPPORT |
+| PUT /api/v1/users/{id}/status | Estado ACTIVE o INACTIVE por ADMIN o IT_SUPPORT |
+| PUT /api/v1/users/{id}/role | Reemplazo del único rol por ADMIN o IT_SUPPORT |
+| GET /api/v1/users/{id}/history | Trazabilidad del usuario seleccionado, solo ADMIN e IT_SUPPORT |
+
+ADMIN puede gestionar todos los roles. IT_SUPPORT solo puede crear o modificar cuentas HR, MANAGER y EMPLOYEE y asignar esos roles. No puede editar, inactivar ni cambiar roles de cuentas ADMIN/IT_SUPPORT. HR y MANAGER tienen consulta; EMPLOYEE utiliza `/api/v1/me`. El catálogo `/api/v1/roles` incluye `assignable` según el operador; la API verifica el permiso aunque el cliente ignore ese indicador.
+
+El alta recibe firstName, lastName, email, password y role; admite phone, employeeId, department, position, managerId y ubicación opcionales. El correo se normaliza y debe ser único. La contraseña aplica la política de autenticación, se guarda con BCrypt y nunca se devuelve. La cuenta nace ACTIVE con exactamente un vínculo de rol. No existe registro público.
+
+El PUT de perfil requiere firstName, lastName y email. Los demás campos editables omitidos quedan vacíos: enviar los que se quieran conservar. Rol, estado y contraseña usan sus operaciones específicas; incluirlos en este cuerpo responde 400. Las respuestas contienen role y roles con exactamente un elemento para adaptar ambos clientes. No se exponen entidades JPA ni credenciales.
+
+Para ubicación, enviar locationId existente o un objeto location con country, province, city y address; no ambos. El objeto admite name, type (por defecto HOME), postalCode y coordenadas completas opcionales. Un cambio de dirección crea otra ubicación sin modificar registros compartidos por usuarios o activos. Repetir los mismos datos conserva la ubicación. Sin locationId ni location se quita la referencia del usuario.
+
+Un responsable nuevo debe ser un usuario activo con rol MANAGER. Se rechazan autorreferencias y ciclos; antes de quitar el rol MANAGER se deben reasignar sus colaboradores. No se permite inactivar la propia cuenta ni dejar al sistema sin un ADMIN activo, también ante cambios concurrentes.
+
+La inactivación revoca las sesiones; la reactivación requiere un nuevo login. Cambiar el rol actualiza los permisos incluso para JWT ya emitidos. Inactivar una cuenta conserva sus asignaciones e historial: la devolución de equipos y el egreso corresponden a los módulos siguientes. No se expone borrado físico ni se reasignan colaboradores automáticamente.
+
+El directorio admite q, status, role, page (desde 0), size (1–100), sort y direction (asc/desc). sort permite fullName, email, createdAt, status, department y position. Devuelve items, page, size, totalElements y totalPages; los filtros y totales respetan el alcance autorizado antes de paginar. El historial usa el mismo formato con page y size y orden cronológico.
+
+El alta, edición, cambio de rol y estado registran actor, fecha, recurso y acción en la misma transacción. La edición conserva nombres de campos modificados y referencias técnicas; no duplica datos personales ni contraseñas en esos eventos. Repetir un cambio de rol o estado ya aplicado no agrega eventos. La consulta de historial pertenece al recurso; no hay un módulo independiente de auditoría.
 
 ## Referencias de compatibilidad
 

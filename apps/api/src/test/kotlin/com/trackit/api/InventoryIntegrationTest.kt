@@ -94,13 +94,14 @@ class InventoryIntegrationTest {
         val actor = fixture(RoleName.valueOf(role))
         val category = category(admin)
         val asset = UUID.fromString(json(createAsset(admin, category))["id"] as String)
-        assertThat(request("GET", "/api/v1/assets", actor = actor).statusCode()).isEqualTo(403)
-        assertThat(request("GET", "/api/v1/assets/$asset", actor = actor).statusCode()).isEqualTo(403)
+        assertThat(request("GET", "/api/v1/assets", actor = actor).statusCode()).isEqualTo(if (role == "EMPLOYEE") 403 else 200)
+        assertThat(request("GET", "/api/v1/assets/$asset", actor = actor).statusCode()).isEqualTo(when (role) { "HR" -> 200; "MANAGER" -> 404; else -> 403 })
         assertThat(request("GET", "/api/v1/asset-categories", actor = actor).statusCode()).isEqualTo(403)
         assertThat(request("POST", "/api/v1/assets", input(category), actor).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/assets/$asset", input(category), actor).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/assets/$asset/state", mapOf("condition" to "POOR"), actor).statusCode()).isEqualTo(403)
         assertThat(request("POST", "/api/v1/asset-categories", mapOf("name" to "Denied"), actor).statusCode()).isEqualTo(403)
+        assertThat(request("PUT", "/api/v1/asset-categories/$category/status", mapOf("active" to false), actor).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/asset-categories/$category", mapOf("name" to "Denied"), actor).statusCode()).isEqualTo(403)
         assertThat(request("GET", "/api/v1/assets/$asset/history", actor = actor).statusCode()).isEqualTo(403)
         assertThat(request("GET", "/api/v1/asset-categories/$category/history", actor = actor).statusCode()).isEqualTo(403)
@@ -277,6 +278,104 @@ class InventoryIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from trackit.locations", Long::class.java)).isEqualTo(beforeLocations + 1)
         assertThat(jdbc.queryForObject("select count(*) from trackit.assets where serial_number = ?", Long::class.java, serial)).isEqualTo(1)
         assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where entity_type = 'ASSET' and entity_id = ?", Long::class.java, assets.single())).isEqualTo(1)
+    }
+
+    @Test
+    fun `HR can read global assets including unassigned stock without write access`() {
+        val admin = fixture(RoleName.ADMIN)
+        val hr = fixture(RoleName.HR)
+        val category = category(admin)
+        val stock = UUID.fromString(json(createAsset(admin, category))["id"] as String)
+        val other = fixture(RoleName.EMPLOYEE)
+        val assigned = UUID.fromString(json(createAsset(admin, category))["id"] as String)
+        assign(assigned, other, admin)
+        val page = request("GET", "/api/v1/assets?categoryId=$category&size=1", actor = hr)
+        assertThat(json(page)["totalElements"]).isEqualTo(2)
+        assertThat(json(page)["totalPages"]).isEqualTo(2)
+        assertThat(request("GET", "/api/v1/assets/$stock", actor = hr).statusCode()).isEqualTo(200)
+        assertThat(request("GET", "/api/v1/assets/$assigned", actor = hr).statusCode()).isEqualTo(200)
+        assertThat(items(request("GET", "/api/v1/assets?assigned=false&categoryId=$category", actor = hr)).single()["id"]).isEqualTo(stock.toString())
+    }
+
+    @Test
+    fun `manager scope applies before filters counts pages and detail and follows current team`() {
+        val admin = fixture(RoleName.ADMIN)
+        val manager = fixture(RoleName.MANAGER)
+        val report = fixture(RoleName.EMPLOYEE, manager.id)
+        val otherManager = fixture(RoleName.MANAGER)
+        val otherReport = fixture(RoleName.EMPLOYEE, otherManager.id)
+        val subordinateManager = fixture(RoleName.MANAGER, manager.id)
+        val indirectReport = fixture(RoleName.EMPLOYEE, subordinateManager.id)
+        val category = category(admin)
+        fun assetFor(user: Person?): UUID {
+            val id = UUID.fromString(json(createAsset(admin, category))["id"] as String)
+            if (user != null) assign(id, user, admin)
+            return id
+        }
+        val visible = listOf(assetFor(report), assetFor(report))
+        val forbidden = listOf(assetFor(manager), assetFor(otherReport), assetFor(indirectReport), assetFor(null))
+        val historical = assetFor(report)
+        returnAsset(historical, admin)
+        val page = request("GET", "/api/v1/assets?categoryId=$category&size=1", actor = manager)
+        assertThat(page.statusCode()).isEqualTo(200)
+        assertThat(json(page)["totalElements"]).isEqualTo(2)
+        assertThat(json(page)["totalPages"]).isEqualTo(2)
+        assertThat(items(page).single()["assignedUserId"]).isEqualTo(report.id.toString())
+        visible.forEach { assertThat(request("GET", "/api/v1/assets/$it", actor = manager).statusCode()).isEqualTo(200) }
+        (forbidden + historical).forEach { assertThat(request("GET", "/api/v1/assets/$it", actor = manager).statusCode()).isEqualTo(404) }
+        val code = json(request("GET", "/api/v1/assets/${forbidden.first()}", actor = admin))["code"]
+        assertThat(json(request("GET", "/api/v1/assets?q=$code", actor = manager))["totalElements"]).isEqualTo(0)
+        assertThat(items(request("GET", "/api/v1/assets?assigned=false", actor = manager))).isEmpty()
+        assertThat(items(request("GET", "/api/v1/assets?assigned=true&status=ACTIVE&condition=GOOD&categoryId=$category", actor = manager)).size).isEqualTo(2)
+        assertThat(items(request("GET", "/api/v1/me/assets", actor = manager)).single()["id"]).isEqualTo(forbidden.first().toString())
+        jdbc.update("update trackit.users set manager_id = ? where id = ?", otherManager.id, report.id)
+        assertThat(items(request("GET", "/api/v1/assets", actor = manager))).isEmpty()
+        assertThat(request("GET", "/api/v1/assets/${visible.first()}", actor = manager).statusCode()).isEqualTo(404)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["ADMIN", "IT_SUPPORT"])
+    fun `category deactivation preserves assets blocks new links and reactivation restores selection`(role: String) {
+        val actor = fixture(RoleName.valueOf(role))
+        val category = category(actor)
+        val created = json(request("GET", "/api/v1/asset-categories/$category", actor = actor))
+        assertThat(created["active"]).isEqualTo(true)
+        assertThat(java.time.Instant.parse(created["updatedAt"] as String)).isAfterOrEqualTo(java.time.Instant.parse(created["createdAt"] as String))
+        val asset = json(createAsset(actor, category))
+        val id = asset["id"] as String
+        val deactivated = request("PUT", "/api/v1/asset-categories/$category/status", mapOf("active" to false), actor)
+        assertThat(deactivated.statusCode()).isEqualTo(200)
+        assertThat(json(deactivated)["active"]).isEqualTo(false)
+        val updatedAt = jdbc.queryForObject("select updated_at from trackit.asset_categories where id = ?", java.time.OffsetDateTime::class.java, category)
+        assertThat(request("PUT", "/api/v1/asset-categories/$category/status", mapOf("active" to false), actor).statusCode()).isEqualTo(200)
+        assertThat(jdbc.queryForObject("select updated_at from trackit.asset_categories where id = ?", java.time.OffsetDateTime::class.java, category)).isEqualTo(updatedAt)
+        val before = items(request("GET", "/api/v1/asset-categories/$category/history", actor = actor)).size
+        assertThat(before).isEqualTo(2)
+        assertThat(createAsset(actor, category).statusCode()).isEqualTo(400)
+        val otherCategory = category(actor)
+        val otherAsset = json(createAsset(actor, otherCategory))
+        assertThat(request("PUT", "/api/v1/assets/${otherAsset["id"]}", input(category), actor).statusCode()).isEqualTo(400)
+        assertThat(request("PUT", "/api/v1/assets/$id", input(category) + ("name" to "Existing link retained"), actor).statusCode()).isEqualTo(200)
+        assertThat(json(request("GET", "/api/v1/assets/$id", actor = actor))["categoryId"]).isEqualTo(category.toString())
+        assertThat(items(request("GET", "/api/v1/asset-categories?active=false", actor = actor)).single()["id"]).isEqualTo(category.toString())
+        assertThat(items(request("GET", "/api/v1/asset-categories?active=true", actor = actor)).map { it["id"] }).doesNotContain(category.toString())
+        val activated = request("PUT", "/api/v1/asset-categories/$category/status", mapOf("active" to true), actor)
+        assertThat(json(activated)["active"]).isEqualTo(true)
+        assertThat(createAsset(actor, category).statusCode()).isEqualTo(201)
+        assertThat(items(request("GET", "/api/v1/asset-categories/$category/history", actor = actor)).map { it["action"] })
+            .containsExactly("CATEGORY_CREATED", "CATEGORY_STATUS_CHANGED", "CATEGORY_STATUS_CHANGED")
+    }
+
+    @Test
+    fun `category status requires a boolean and profile update cannot bypass status operation`() {
+        val admin = fixture(RoleName.ADMIN)
+        val category = category(admin)
+        listOf(emptyMap<String, Any?>(), mapOf("active" to null), mapOf("active" to "invalid")).forEach {
+            assertThat(request("PUT", "/api/v1/asset-categories/$category/status", it, admin).statusCode()).isEqualTo(400)
+        }
+        assertThat(request("PUT", "/api/v1/asset-categories/$category", mapOf("name" to "Test category", "active" to false), admin).statusCode()).isEqualTo(400)
+        assertThat(request("GET", "/api/v1/asset-categories?active=invalid", actor = admin).statusCode()).isEqualTo(400)
+        assertThat(json(request("GET", "/api/v1/asset-categories/$category", actor = admin))["active"]).isEqualTo(true)
     }
 
     private fun fixture(role: RoleName, managerId: UUID? = null): Person {

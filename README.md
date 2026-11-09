@@ -52,11 +52,14 @@ npm run dev
 
 La base de backend vive en `apps/api`, dentro del mismo repositorio Git. Para configuración, ejecución y pruebas consultar [README de la API](apps/api/README.md).
 
+Preparar la configuración local sin mostrar secretos y arrancar los servicios:
+
 ```sh
+node apps/api/scripts/configure-local-env.mjs
 docker compose up --build -d --wait
 ```
 
-Requiere configurar previamente `.env` desde `.env.example`. Web y mobile siguen ejecutándose fuera de Docker y todavía usan sus datos demostrativos.
+El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile siguen ejecutándose fuera de Docker y todavía usan sus datos demostrativos.
 
 ## Ejecutar la aplicación mobile
 
@@ -68,7 +71,7 @@ npm ci
 npm start
 ```
 
-Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. La integración de autenticación y datos reales se incorporará por módulos; actualmente los clientes conservan sus datos demostrativos.
+Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. La API ya dispone de autenticación real; su integración en los clientes se incorporará por módulos. Actualmente web y mobile conservan sus datos demostrativos.
 
 ## Configuración y datos privados
 

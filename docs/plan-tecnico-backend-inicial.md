@@ -1,6 +1,6 @@
 # Track IT — Plan técnico y conciliación documental
 
-Revisión del 9 de noviembre de 2026. Estado: diseño previo a implementación, actualizado con las decisiones finales y los adjuntos recibidos.
+Revisión del 9 de noviembre de 2026. Estado: plan aprobado para comenzar por módulos; primera entrega en implementación. Ver `avance-backend.md` para resultados comprobados.
 
 Este documento incorpora las decisiones del usuario sobre rol único, ampliación de persistencia y registro contextual de acciones. No constituye implementación ni modifica los PDF, Google Docs o frontends. Las decisiones finales de permisos se registran en el apartado 6. Las diferencias materiales todavía presentes en los archivos se distinguen de esas decisiones; no se considera que todo el diseño físico haya sido aprobado por recibir versiones actualizadas.
 
@@ -11,7 +11,7 @@ Este documento incorpora las decisiones del usuario sobre rol único, ampliació
 - RF-36 permanece incluido como registro de acciones del sistema. Se elimina la pantalla independiente de auditoría, pero se conserva AuditLog para registrar y consultar acciones desde cada recurso conforme CU-34. Se conservan también las operaciones e historiales de negocio, como AssetAssignment y constancias de recepción. Esta aclaración reemplaza la propuesta anterior de eliminar la tabla.
 - Web y mobile son maquetas funcionales: sus credenciales, stores, permisos y validaciones no acreditan cumplimiento de seguridad real.
 - Todos los participantes usarán los mismos tipos y estados internos: DER, clases, backend, contratos, web y mobile. Las etiquetas en español y los íconos son presentación.
-- No se inicia backend ni se cambian frontends hasta aprobar el plan y los contratos. Esta revisión solo modifica documentación técnica local.
+- El usuario autorizó comenzar el backend siguiendo el plan. La primera entrega configura backend, Compose y persistencia inicial; los frontends se mantienen sin cambios. Los contratos de cada módulo se concretan antes de su integración.
 
 ## 2. Estado técnico conservado del análisis inicial
 
@@ -25,7 +25,7 @@ Versiones de lockfile detectadas en el análisis inicial: web React/React DOM 19
 
 La propuesta arquitectónica sigue siendo un monolito modular Kotlin/Spring Boot MVC, JPA/Hibernate y PostgreSQL, una API compartida /api/v1, DTOs separados de entidades y Flyway. Módulos: identidad, inventario, asignaciones, ciclo del empleado, solicitudes, envíos, notificaciones, ubicaciones y reportes; cada uno separa controller/service/domain/repository/dto/mapper según necesidad. Sin segundo backend mobile, microservicios ni motor configurable de alertas.
 
-Stack candidato del análisis inicial, todavía no utilizado: JDK 21, Spring Boot 4.1.2, Kotlin 2.3.21, Gradle Wrapper 8.14.3, PostgreSQL 17.11 y springdoc 3.2.0. Se debe volver a comprobar disponibilidad/compatibilidad y fijar imágenes/checksums al implementar. Spring Security, Hibernate y Flyway se alinean con el BOM de Boot, sin overrides innecesarios.
+Stack adoptado en la primera entrega del backend: JDK 21, Spring Boot 4.1.2, Kotlin 2.3.21, Gradle Wrapper 8.14.3, PostgreSQL 17.11 y springdoc 3.2.0. Las comprobaciones de build, versiones de imágenes y pruebas se registran en `avance-backend.md`; el checksum de la distribución Gradle queda fijado en el Wrapper. Spring Security, Hibernate y Flyway se alinean con el BOM de Boot, sin overrides innecesarios.
 
 ## 3. Texto para RF-08 y modelo de roles
 

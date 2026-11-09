@@ -1,6 +1,6 @@
 # Track IT API
 
-Base Kotlin/Spring Boot compartida por web y mobile. Esta primera entrega configura contenedores, persistencia, migraciones y el catálogo de roles; todavía no implementa login JWT ni endpoints de negocio.
+Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Todavía no implementa login JWT ni endpoints de negocio.
 
 ## Versiones
 
@@ -52,7 +52,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway ejecuta `V1__create_role_catalog.sql` antes de iniciar JPA. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles y V2 incorpora usuarios, rol único, ubicaciones, categorías, activos, asignaciones, documentos y eventos de trazabilidad. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -67,7 +67,7 @@ docker compose -f compose.test.yaml up --build --abort-on-container-exit --exit-
 docker compose -f compose.test.yaml down
 ```
 
-Las pruebas verifican catálogo persistido vía JPA, migraciones repetibles sin cambios, restricciones de roles, privilegios mínimos, salud HTTP y cierre de rutas privadas. Una ejecución que falla devuelve código distinto de cero; revisar la salida antes de bajar los contenedores. No se utiliza H2.
+Las pruebas verifican persistencia JPA, migraciones, rol único, asignaciones concurrentes, devolución y reasignación con historial, unicidad de datos, privilegios mínimos, salud HTTP y cierre de rutas privadas. Los datos de prueba son sintéticos, viven solo en la base temporal y no se cargan en desarrollo. Una ejecución que falla devuelve código distinto de cero; revisar la salida antes de bajar los contenedores. No se utiliza H2.
 
 Con JDK 21 y PostgreSQL ya disponibles también se puede usar `./gradlew test`, definiendo DB_URL, DB_APP_PASSWORD y DB_MIGRATOR_PASSWORD. La base debe estar inicializada con el mismo esquema y cuentas.
 
@@ -79,9 +79,17 @@ No se agregan IPs al código frontend. Las futuras integraciones usarán VITE_AP
 
 ## Estructura
 
-`src/main/kotlin/com/trackit/api` contiene el arranque, configuración de seguridad y la primera entidad/repositorio del módulo identity. `src/main/resources/db/migration` conserva las migraciones. Las futuras entidades y reglas se incorporan por módulos según el DER y las decisiones de `docs`.
+`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
 
-AuditLog se conserva para CU-34, sin pantalla independiente. Esta entrega todavía no crea usuarios, activos, asignaciones, checklists, solicitudes, envíos ni sus tablas; no se consideran requisitos de esos módulos cumplidos por tener esta base funcionando.
+AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Checklists, solicitudes, envíos y notificaciones se incorporarán en migraciones posteriores. La persistencia no acredita todavía los flujos de negocio ni su autorización.
+
+## Actualizar una instalación local
+
+```sh
+docker compose up --build -d --wait
+```
+
+El mismo comando aplica migraciones nuevas sin borrar el volumen existente. No editar V1/V2 después de aplicadas. Conservar las credenciales actuales del entorno. Para una evaluación desde cero, seguir Arranque local y ejecutar los clientes con las instrucciones del README raíz. No versionar datos personales, archivos privados ni credenciales para facilitar la evaluación.
 
 ## Referencias de compatibilidad
 

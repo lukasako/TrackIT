@@ -32,13 +32,19 @@ orientada a pequeñas y medianas empresas.
 - `apps/mobile`: aplicación móvil.
 - `apps/api`: API backend.
 
+## Requisitos de ejecución
+
+- Node.js 24.22.1 y npm 11.19.1, versiones utilizadas en el proyecto.
+- Docker con Docker Compose para API y PostgreSQL.
+- Java se incluye en los contenedores; no hace falta instalarlo para ese modo de ejecución.
+
 ## Ejecutar la aplicación web
 
 Desde la raíz del repositorio:
 
 ```bash
 cd apps/web
-npm install
+npm ci
 npm run dev
 ```
 
@@ -51,3 +57,19 @@ docker compose up --build -d --wait
 ```
 
 Requiere configurar previamente `.env` desde `.env.example`. Web y mobile siguen ejecutándose fuera de Docker y todavía usan sus datos demostrativos.
+
+## Ejecutar la aplicación mobile
+
+En otra terminal, desde la raíz:
+
+```sh
+cd apps/mobile
+npm ci
+npm start
+```
+
+Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. La integración de autenticación y datos reales se incorporará por módulos; actualmente los clientes conservan sus datos demostrativos.
+
+## Configuración y datos privados
+
+Cada entorno debe crear su propio `.env` a partir de `.env.example`, sin sobrescribir una configuración existente. No incluir contraseñas, datos personales ni archivos privados en Git. Las pruebas del backend utilizan una base temporal separada y datos sintéticos; no se necesita compartir una base con datos reales para ejecutarlas.

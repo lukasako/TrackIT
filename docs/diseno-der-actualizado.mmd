@@ -1,0 +1,256 @@
+erDiagram
+    Request {
+        UUID id PK
+        string title
+        string description
+        enum type "SUPPORT, ASSET_CHANGE, NEW_ASSET, ACCESS_REQUEST"
+        enum status "SUBMITTED, PENDING_APPROVAL, APPROVED, REJECTED, IN_PROGRESS, WAITING_USER, RESOLVED, CLOSED, CANCELLED"
+        UUID requested_by_user_id FK
+        UUID approved_by_user_id FK "nullable"
+        UUID assigned_to_user_id FK "nullable"
+        timestamp approval_date "nullable"
+        timestamp resolved_at "nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    RequestComment {
+        UUID id PK
+        UUID request_id FK
+        UUID user_id FK
+        string message
+        timestamp created_at
+    }
+    AssetCategory {
+        UUID id PK
+        string name "UNIQUE, NOT NULL"
+        string description
+        timestamp created_at
+    }
+    UserRole {
+        UUID id PK
+        UUID user_id FK "UNIQUE"
+        UUID role_id FK
+        timestamp created_at
+    }
+    ShipmentAsset {
+        UUID id PK
+        UUID shipment_id FK "UNIQUE compuesto con asset_id; UNIQUE compuesto con id"
+        UUID asset_id FK
+        timestamp created_at
+    }
+    AssetAssignment {
+        UUID id PK
+        UUID asset_id FK "UNIQUE parcial cuando returned_at es NULL"
+        UUID user_id FK
+        UUID assigned_by_user_id FK
+        timestamp assigned_at
+        enum assigned_condition "NEW, GOOD, FAIR, POOR; NOT NULL"
+        timestamp returned_at "nullable"
+        enum returned_condition "NEW, GOOD, FAIR, POOR; nullable"
+        UUID returned_by_user_id FK "nullable"
+        string return_comments "nullable"
+        string comments
+        timestamp created_at
+    }
+    RequestAsset {
+        UUID id PK
+        UUID request_id FK
+        UUID asset_id FK
+        timestamp created_at
+    }
+    Location {
+        UUID id PK
+        string name
+        enum type "OFFICE, WAREHOUSE, HOME"
+        string country
+        string province
+        string city
+        string address
+        string postal_code
+        float latitude
+        float longitude
+        string status
+        timestamp created_at
+    }
+    User {
+        UUID id PK
+        string first_name
+        string last_name
+        string email "UNIQUE, NOT NULL"
+        string password_hash
+        string phone
+        string employee_id
+        enum status "ACTIVE, INACTIVE"
+        UUID manager_id FK "nullable"
+        UUID location_id FK "nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    Notification {
+        UUID id PK
+        UUID user_id FK
+        string title
+        string message
+        enum type "REQUEST, SHIPMENT, ASSET, SYSTEM"
+        boolean is_read
+        timestamp created_at
+        timestamp read_at "nullable"
+    }
+    Role {
+        UUID id PK
+        string name "UNIQUE, NOT NULL"
+        string description
+    }
+    Shipment {
+        UUID id PK
+        enum delivery_method "SHIPMENT, OFFICE_PICKUP"
+        enum status "PENDING, APPROVED, PREPARING, IN_TRANSIT, PARTIALLY_DELIVERED, DELIVERED, CANCELLED"
+        enum direction "OUTBOUND, RETURN"
+        UUID user_id FK
+        UUID created_by_user_id FK
+        string tracking_number "nullable"
+        date expected_delivery_date "nullable"
+        timestamp delivered_at "nullable"
+        string comments
+        timestamp created_at
+        timestamp updated_at
+        enum purpose "ONBOARDING, ASSET_CHANGE, NEW_ASSET, EXTRA_ASSET, OFFBOARDING"
+    }
+    Asset {
+        UUID id PK
+        string asset_tag "UNIQUE"
+        string name
+        string model
+        string serial_number "nullable"
+        date renewal_date "nullable"
+        string ram
+        string storage
+        enum status "ACTIVE, INACTIVE, LOST"
+        enum condition "NEW, GOOD, FAIR, POOR"
+        string comments
+        UUID category_id FK
+        UUID location_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    AssetDocument {
+        UUID id PK
+        UUID asset_id FK
+        string file_name
+        string file_url
+        enum document_type "INVOICE, PHOTO, WARRANTY, OTHER"
+        UUID uploaded_by_user_id FK
+        timestamp created_at
+    }
+    AuditLog {
+        UUID id PK
+        UUID user_id FK
+        string entity_type "USER, ASSET, ASSET_CATEGORY, REQUEST, SHIPMENT, EMPLOYEE_LIFECYCLE"
+        UUID entity_id "Referencia logica; no FK fisica"
+        string action
+        string old_value "nullable"
+        string new_value "nullable"
+        string result "NOT NULL"
+        string description "nullable"
+        timestamp created_at
+    }
+
+    EmployeeLifecycle {
+        UUID id PK
+        UUID user_id FK "NOT NULL -> User.id"
+        string type "NOT NULL: ONBOARDING, OFFBOARDING"
+        string status "NOT NULL: IN_PROGRESS, COMPLETED, CANCELLED"
+        date start_date "NOT NULL"
+        date target_date "NOT NULL; mayor o igual a start_date"
+        string notes "nullable"
+        UUID created_by_user_id FK "NOT NULL -> User.id"
+        timestamp created_at "NOT NULL"
+        timestamp updated_at "NOT NULL"
+        timestamp completed_at "nullable"
+    }
+    LifecycleTask {
+        UUID id PK
+        UUID lifecycle_id FK "NOT NULL -> EmployeeLifecycle.id"
+        string code "UNIQUE compuesto con lifecycle_id"
+        string title "NOT NULL"
+        string description "nullable"
+        boolean required "NOT NULL"
+        boolean completed "NOT NULL, default false"
+        int position "NOT NULL; CHECK mayor o igual a cero"
+        UUID completed_by_user_id FK "nullable -> User.id"
+        timestamp completed_at "nullable"
+    }
+    LifecycleAssetRequirement {
+        UUID id PK
+        UUID lifecycle_id FK "NOT NULL -> EmployeeLifecycle.id"
+        UUID category_id FK "NOT NULL -> AssetCategory.id"
+        int quantity "NOT NULL; CHECK mayor que cero"
+        string description "nullable"
+    }
+    LifecycleAssignment {
+        UUID id PK
+        UUID lifecycle_id FK "NOT NULL -> EmployeeLifecycle.id"
+        UUID assignment_id FK "UNIQUE compuesto con lifecycle_id"
+    }
+    LifecycleShipment {
+        UUID id PK
+        UUID lifecycle_id FK "NOT NULL -> EmployeeLifecycle.id"
+        UUID shipment_id FK "UNIQUE compuesto con lifecycle_id"
+    }
+
+    ShipmentReceipt {
+        UUID id PK
+        UUID shipment_id FK "UNIQUE compuesto con id"
+        timestamp received_at "NOT NULL"
+        UUID recorded_by_user_id FK "NOT NULL -> User.id"
+        string notes "nullable"
+    }
+    ShipmentReceiptItem {
+        UUID id PK
+        UUID receipt_id FK "FK compuesta con shipment_id"
+        UUID shipment_id FK "NOT NULL -> Shipment.id, validacion compuesta"
+        UUID shipment_asset_id FK, UK "FK compuesta con shipment_id"
+        string condition "NOT NULL: NEW, GOOD, FAIR, POOR"
+        string notes "nullable"
+    }
+
+    User ||--|| UserRole : "tiene un rol vigente"
+    Role ||--o{ UserRole : "define rol"
+    User o|--o{ User : "manager de"
+    Location o|--o{ User : "ubicacion de usuario"
+    Location ||--o{ Asset : "ubicacion base de activo"
+    AssetCategory ||--o{ Asset : "clasifica"
+    Asset ||--o{ AssetAssignment : "historial de asignaciones"
+    User ||--o{ AssetAssignment : "recibe activo"
+    User ||--o{ AssetAssignment : "registra asignacion"
+    User o|--o{ AssetAssignment : "registra devolucion"
+    Asset ||--o{ AssetDocument : "tiene documentos"
+    User ||--o{ AssetDocument : "sube documento"
+    User ||--o{ Request : "solicita"
+    User o|--o{ Request : "aprueba"
+    User o|--o{ Request : "atiende"
+    Request ||--o{ RequestComment : "tiene comentarios"
+    User ||--o{ RequestComment : "comenta"
+    Request ||--o{ RequestAsset : "referencia activos"
+    Asset ||--o{ RequestAsset : "incluido en solicitud"
+    User ||--o{ Shipment : "usuario involucrado"
+    User ||--o{ Shipment : "crea envio"
+    Shipment ||--o{ ShipmentAsset : "incluye activos"
+    Asset ||--o{ ShipmentAsset : "incluido en envio"
+    Shipment ||--o{ ShipmentReceipt : "tiene recepciones"
+    User ||--o{ ShipmentReceipt : "registra recepcion"
+    ShipmentReceipt ||--|{ ShipmentReceiptItem : "incluye recibidos"
+    ShipmentAsset ||--o| ShipmentReceiptItem : "recibido una vez"
+    Shipment ||--o{ ShipmentReceiptItem : "pertenece al mismo envio"
+    User ||--o{ EmployeeLifecycle : "empleado del proceso"
+    User ||--o{ EmployeeLifecycle : "inicia proceso"
+    EmployeeLifecycle ||--o{ LifecycleTask : "contiene tareas"
+    User o|--o{ LifecycleTask : "completa tarea"
+    EmployeeLifecycle ||--o{ LifecycleAssetRequirement : "requiere equipamiento"
+    AssetCategory ||--o{ LifecycleAssetRequirement : "categoria requerida"
+    EmployeeLifecycle ||--o{ LifecycleAssignment : "vincula asignaciones"
+    AssetAssignment ||--o{ LifecycleAssignment : "asignacion vinculada"
+    EmployeeLifecycle ||--o{ LifecycleShipment : "vincula envios"
+    Shipment ||--o{ LifecycleShipment : "envio vinculado"
+    User ||--o{ Notification : "recibe notificacion"
+    User ||--o{ AuditLog : "realiza accion"

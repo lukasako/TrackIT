@@ -30,7 +30,8 @@ class SecurityConfiguration {
                     .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                     .requestMatchers(HttpMethod.POST, *publicAuth.toTypedArray()).permitAll()
                     .requestMatchers("/api/v1/openapi", "/api/v1/openapi/**").hasAnyRole("ADMIN", "IT_SUPPORT")
-                    .requestMatchers("/api/v1/me", "/api/v1/me/**", "/api/v1/roles", "/api/v1/users", "/api/v1/users/**").authenticated()
+                    .requestMatchers("/api/v1/me", "/api/v1/me/**", "/api/v1/roles", "/api/v1/users", "/api/v1/users/**",
+                        "/api/v1/assets", "/api/v1/assets/**", "/api/v1/asset-categories", "/api/v1/asset-categories/**").authenticated()
                     .anyRequest().denyAll()
             }
             .oauth2ResourceServer { oauth ->

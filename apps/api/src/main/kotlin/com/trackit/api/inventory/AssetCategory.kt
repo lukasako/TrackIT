@@ -11,7 +11,7 @@ import java.util.UUID
 @Table(name = "asset_categories")
 class AssetCategory(
     @Id val id: UUID = UUID.randomUUID(),
-    @Column(nullable = false, length = 120) val name: String,
-    @Column(columnDefinition = "text") val description: String? = null,
+    @Column(nullable = false, length = 120) var name: String,
+    @Column(columnDefinition = "text") var description: String? = null,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now()
 )

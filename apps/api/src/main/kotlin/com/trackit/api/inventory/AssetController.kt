@@ -17,7 +17,7 @@ import java.util.UUID
 @RestController
 @RequestMapping("/api/v1/assets")
 @SecurityRequirement(name = "bearerAuth")
-@PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+@PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER')")
 class AssetController(private val service: AssetService) {
     @GetMapping
     fun list(@AuthenticationPrincipal jwt: Jwt,
@@ -35,20 +35,24 @@ class AssetController(private val service: AssetService) {
     @GetMapping("/{id}")
     fun detail(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): AssetResponse = service.detail(UUID.fromString(jwt.subject), id)
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
     @PostMapping(consumes = ["application/json"])
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody input: AssetInput): ResponseEntity<AssetResponse> {
         val response = service.create(UUID.fromString(jwt.subject), input)
         return ResponseEntity.created(URI.create("/api/v1/assets/${response.id}")).body(response)
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
     @PutMapping("/{id}", consumes = ["application/json"])
     fun update(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: AssetInput): AssetResponse =
         service.update(UUID.fromString(jwt.subject), id, input)
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
     @PutMapping("/{id}/state", consumes = ["application/json"])
     fun state(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: AssetStateInput): AssetResponse =
         service.state(UUID.fromString(jwt.subject), id, input)
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
     @GetMapping("/{id}/history")
     fun history(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,
         @RequestParam(defaultValue = "0") @Min(0) page: Int,

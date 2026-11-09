@@ -4,6 +4,8 @@ import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.assignments.AssetAssignmentRepository
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.identity.PageResponse
+import com.trackit.api.identity.RoleName
+import com.trackit.api.identity.User
 import com.trackit.api.locations.Location
 import com.trackit.api.locations.LocationRepository
 import com.trackit.api.traceability.AuditEntityType
@@ -22,16 +24,18 @@ import java.util.UUID
 class AssetService(private val assets: AssetRepository, private val categories: AssetCategoryRepository,
     private val locations: LocationRepository, private val assignments: AssetAssignmentRepository,
     private val access: InventoryAccess, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, q: String?, categoryId: UUID?, status: AssetStatus?, condition: AssetCondition?,
         assigned: Boolean?, page: Int, size: Int, sort: String, direction: String): PageResponse<AssetResponse> {
-        val actor = access.manager(actorId)
+        val actor = access.reader(actorId)
         val result = assets.findAll(spec(actor, false, q, categoryId, status, condition, assigned), page(page, size, sort, direction))
         val owners = currentAssignments(result.content)
         return PageResponse(result.content.map { AssetResponse(it, owners[it.id]?.user?.id) }, result.number, result.size, result.totalElements, result.totalPages)
     }
 
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun detail(actorId: UUID, id: UUID): AssetResponse {
-        val actor = access.manager(actorId)
+        val actor = access.reader(actorId)
         val asset = assets.findOne(spec(actor).and { root, _, cb -> cb.equal(root.get<UUID>("id"), id) }).orElseThrow { notFound() }
         return response(asset)
     }
@@ -73,7 +77,7 @@ class AssetService(private val assets: AssetRepository, private val categories: 
     fun update(actorId: UUID, id: UUID, input: AssetInput): AssetResponse {
         val actor = access.manager(actorId, true)
         val asset = assets.findLockedById(id) ?: throw notFound()
-        val category = category(input.categoryId)
+        val category = category(input.categoryId, asset.category.id)
         val serial = serial(input.serialNumber, id)
         val location = location(input.locationId, input.location, asset.location)
         val before = fields(asset)
@@ -128,14 +132,18 @@ class AssetService(private val assets: AssetRepository, private val categories: 
             if (categoryId != null) conditions.add(cb.equal(root.get<AssetCategory>("category").get<UUID>("id"), categoryId))
             if (status != null) conditions.add(cb.equal(root.get<AssetStatus>("status"), status))
             if (condition != null) conditions.add(cb.equal(root.get<AssetCondition>("condition"), condition))
-            if (own || assigned != null) {
+            val team = !own && actor.role == RoleName.MANAGER
+            fun openAssignment(scoped: Boolean): Predicate {
                 val sq = requireNotNull(query).subquery(UUID::class.java)
                 val assignment = sq.from(AssetAssignment::class.java)
                 val restrictions = mutableListOf(cb.equal(assignment.get<Asset>("asset").get<UUID>("id"), root.get<UUID>("id")), cb.isNull(assignment.get<Any>("returnedAt")))
-                if (own) restrictions.add(cb.equal(assignment.get<com.trackit.api.identity.User>("user").get<UUID>("id"), actor.user.id))
+                if (scoped && own) restrictions.add(cb.equal(assignment.get<User>("user").get<UUID>("id"), actor.user.id))
+                if (scoped && team) restrictions.add(cb.equal(assignment.get<User>("user").get<User>("manager").get<UUID>("id"), actor.user.id))
                 sq.select(assignment.get("id")).where(*restrictions.toTypedArray())
-                conditions.add(if (assigned == false && !own) cb.not(cb.exists(sq)) else cb.exists(sq))
+                return cb.exists(sq)
             }
+            if (own || team) conditions.add(openAssignment(true))
+            if (assigned != null) conditions.add(if (assigned) openAssignment(false) else cb.not(openAssignment(false)))
             if (term != null) {
                 val expressions = listOf("assetTag", "name", "model", "serialNumber").map { root.get<String>(it) } +
                     listOf(root.get<AssetCategory>("category").get<String>("name"), root.get<Location>("location").get<String>("name"))
@@ -145,8 +153,11 @@ class AssetService(private val assets: AssetRepository, private val categories: 
         }
     }
 
-    private fun category(id: UUID): AssetCategory = categories.findLockedById(id)
-        ?: throw ApiFailure(400, "INVALID_CATEGORY", "La categoría indicada no existe.")
+    private fun category(id: UUID, previousId: UUID? = null): AssetCategory {
+        val category = categories.findLockedById(id) ?: throw ApiFailure(400, "INVALID_CATEGORY", "La categoría indicada no existe.")
+        if (!category.active && category.id != previousId) throw ApiFailure(400, "INACTIVE_CATEGORY", "Seleccioná una categoría activa para nuevas vinculaciones.")
+        return category
+    }
 
     private fun serial(value: String?, id: UUID): String? = inventoryText(value)?.also {
         if (assets.existsSerial(it.lowercase(Locale.ROOT), id)) throw ApiFailure(409, "SERIAL_EXISTS", "Ese número de serie ya está registrado.")

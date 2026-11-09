@@ -21,6 +21,12 @@ class InventoryAccess(private val users: UserRepository, private val roles: User
         return Actor(user, role)
     }
 
+    fun reader(id: UUID): Actor = actor(id).also {
+        if (it.role !in setOf(RoleName.ADMIN, RoleName.IT_SUPPORT, RoleName.HR, RoleName.MANAGER)) {
+            throw ApiFailure(403, "FORBIDDEN", "No tenés permisos para consultar inventario.")
+        }
+    }
+
     fun manager(id: UUID, write: Boolean = false): Actor = actor(id, write).also {
         if (it.role !in setOf(RoleName.ADMIN, RoleName.IT_SUPPORT)) throw ApiFailure(403, "FORBIDDEN", "No tenés permisos para gestionar inventario.")
     }

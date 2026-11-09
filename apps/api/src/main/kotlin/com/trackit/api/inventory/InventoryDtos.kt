@@ -5,6 +5,7 @@ import jakarta.validation.Valid
 import jakarta.validation.constraints.DecimalMax
 import jakarta.validation.constraints.DecimalMin
 import jakarta.validation.constraints.NotBlank
+import jakarta.validation.constraints.NotNull
 import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.time.LocalDate
@@ -44,7 +45,11 @@ class AssetCategoryInput(
     @field:Size(max = 240) val description: String? = null
 )
 
+class AssetCategoryStatusInput(@field:NotNull val active: Boolean?)
+
 class AssetCategoryResponse(category: AssetCategory) {
+    val active: Boolean = category.active
+    val updatedAt: Instant = category.updatedAt
     val id: UUID = category.id
     val name: String = category.name
     val description: String? = category.description

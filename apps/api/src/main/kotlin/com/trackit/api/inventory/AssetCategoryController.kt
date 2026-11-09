@@ -22,9 +22,10 @@ class AssetCategoryController(private val service: AssetCategoryService) {
     @GetMapping
     fun list(@AuthenticationPrincipal jwt: Jwt,
         @RequestParam(required = false) @Size(max = 160) q: String?,
+        @RequestParam(required = false) active: Boolean?,
         @RequestParam(defaultValue = "0") @Min(0) page: Int,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) size: Int): PageResponse<AssetCategoryResponse> =
-        service.list(UUID.fromString(jwt.subject), q, page, size)
+        service.list(UUID.fromString(jwt.subject), q, active, page, size)
 
     @GetMapping("/{id}")
     fun detail(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): AssetCategoryResponse = service.detail(UUID.fromString(jwt.subject), id)
@@ -38,6 +39,10 @@ class AssetCategoryController(private val service: AssetCategoryService) {
     @PutMapping("/{id}", consumes = ["application/json"])
     fun update(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: AssetCategoryInput): AssetCategoryResponse =
         service.update(UUID.fromString(jwt.subject), id, input)
+
+    @PutMapping("/{id}/status", consumes = ["application/json"])
+    fun status(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: AssetCategoryStatusInput): AssetCategoryResponse =
+        service.status(UUID.fromString(jwt.subject), id, input)
 
     @GetMapping("/{id}/history")
     fun history(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,

@@ -14,12 +14,13 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class AssetCategoryService(private val categories: AssetCategoryRepository, private val access: InventoryAccess,
     private val trace: InventoryTrace, private val clock: Clock) {
-    fun list(actorId: UUID, q: String?, page: Int, size: Int): PageResponse<AssetCategoryResponse> {
+    fun list(actorId: UUID, q: String?, active: Boolean?, page: Int, size: Int): PageResponse<AssetCategoryResponse> {
         access.manager(actorId)
         val term = inventorySearch(q)
         val spec = Specification<AssetCategory> { root, _, cb ->
-            if (term == null) cb.conjunction() else cb.or(cb.like(cb.lower(root.get("name")), term, '\\'),
+            val search = if (term == null) cb.conjunction() else cb.or(cb.like(cb.lower(root.get("name")), term, '\\'),
                 cb.like(cb.lower(root.get("description")), term, '\\'))
+            if (active == null) search else cb.and(search, cb.equal(root.get<Boolean>("active"), active))
         }
         val result = categories.findAll(spec, inventoryPage(page, size, "name", "asc", mapOf("name" to "name")))
         return PageResponse(result.content.map(::AssetCategoryResponse), result.number, result.size, result.totalElements, result.totalPages)
@@ -51,7 +52,22 @@ class AssetCategoryService(private val categories: AssetCategoryRepository, priv
         if (fields.isNotEmpty()) {
             category.name = name
             category.description = description
+            category.updatedAt = maxOf(clock.instant(), category.createdAt)
             trace.record(actor, AuditEntityType.ASSET_CATEGORY, id, "CATEGORY_UPDATED", null, mapOf("fields" to fields))
+        }
+        return AssetCategoryResponse(category)
+    }
+
+    @Transactional
+    fun status(actorId: UUID, id: UUID, input: AssetCategoryStatusInput): AssetCategoryResponse {
+        val actor = access.manager(actorId, true)
+        val category = categories.findLockedById(id) ?: throw notFound()
+        val next = input.active ?: throw ApiFailure(400, "VALIDATION_ERROR", "Indicá si la categoría debe estar activa.")
+        if (category.active != next) {
+            val previous = category.active
+            category.active = next
+            category.updatedAt = maxOf(clock.instant(), category.createdAt)
+            trace.record(actor, AuditEntityType.ASSET_CATEGORY, id, "CATEGORY_STATUS_CHANGED", mapOf("active" to previous), mapOf("active" to category.active))
         }
         return AssetCategoryResponse(category)
     }

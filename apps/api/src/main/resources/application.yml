@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: trackit-api
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${DB_URL}
+    username: trackit_app
+    password: ${DB_APP_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: trackit
+        jdbc:
+          time_zone: UTC
+  flyway:
+    url: ${DB_URL}
+    user: trackit_migrator
+    password: ${DB_MIGRATOR_PASSWORD}
+    default-schema: trackit
+    schemas: trackit
+    create-schemas: false
+    clean-disabled: true
+    validate-migration-naming: true
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-binding-errors: never
+    include-stacktrace: never
+    include-exception: false
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db

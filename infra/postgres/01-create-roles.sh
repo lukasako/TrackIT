@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+psql --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" --set=ON_ERROR_STOP=1 \
+    --set=app_password="$DB_APP_PASSWORD" \
+    --set=migrator_password="$DB_MIGRATOR_PASSWORD" <<'SQL'
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE CONNECT, TEMPORARY ON DATABASE trackit FROM PUBLIC;
+CREATE ROLE trackit_migrator LOGIN PASSWORD :'migrator_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+CREATE ROLE trackit_app LOGIN PASSWORD :'app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+GRANT CONNECT ON DATABASE trackit TO trackit_migrator, trackit_app;
+CREATE SCHEMA trackit AUTHORIZATION trackit_migrator;
+GRANT USAGE ON SCHEMA trackit TO trackit_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE trackit_migrator IN SCHEMA trackit
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO trackit_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE trackit_migrator IN SCHEMA trackit
+    GRANT USAGE, SELECT ON SEQUENCES TO trackit_app;
+SQL

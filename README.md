@@ -31,7 +31,6 @@ orientada a pequeñas y medianas empresas.
 - `apps/web`: aplicación web responsive.
 - `apps/mobile`: aplicación móvil.
 - `apps/api`: API backend.
-- `docs`: documentación y definición del proyecto.
 
 ## Ejecutar la aplicación web
 
@@ -52,7 +51,3 @@ docker compose up --build -d --wait
 ```
 
 Requiere configurar previamente `.env` desde `.env.example`. Web y mobile siguen ejecutándose fuera de Docker y todavía usan sus datos demostrativos.
-
-## Diseño aprobado y seguimiento
-
-El diseño del dominio se conserva en [DER Mermaid](docs/diseno-der-actualizado.mmd), [ampliaciones acordadas](docs/ampliaciones-der-finales.md) y [plan técnico](docs/plan-tecnico-backend-inicial.md). El estado verificable de implementación se registra en [avance del backend](docs/avance-backend.md).

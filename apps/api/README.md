@@ -6,7 +6,7 @@ Base Kotlin/Spring Boot compartida por web y mobile. Esta primera entrega config
 
 - Java 21.0.13 mediante Eclipse Temurin, independiente del Java local.
 - Spring Boot 4.1.2; Kotlin 2.3.21.
-- Gradle Wrapper 8.14.3 con checksum de distribución. El JAR oficial del Wrapper fue verificado con SHA-256 `7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172`.
+- Gradle Wrapper 8.14.3 con checksum de distribución.
 - PostgreSQL 17.11, imagen bookworm.
 - Imágenes de JDK/JRE y PostgreSQL fijadas por digest, sin depender de etiquetas mutables.
 - Spring Security, Spring Data JPA, Hibernate, Flyway y JDBC administrados por el BOM de Spring Boot.

@@ -18,6 +18,6 @@ class UserRole(
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false, unique = true) val user: User,
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "role_id", nullable = false) val role: Role,
+    @JoinColumn(name = "role_id", nullable = false) var role: Role,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now()
 )

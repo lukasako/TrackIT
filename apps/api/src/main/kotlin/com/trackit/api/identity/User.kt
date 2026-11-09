@@ -20,16 +20,18 @@ enum class UserStatus { ACTIVE, INACTIVE }
 @Table(name = "users")
 class User(
     @Id val id: UUID = UUID.randomUUID(),
-    @Column(name = "first_name", nullable = false, length = 100) val firstName: String,
-    @Column(name = "last_name", nullable = false, length = 100) val lastName: String,
-    @Column(nullable = false, unique = true, length = 160) val email: String,
+    @Column(name = "first_name", nullable = false, length = 100) var firstName: String,
+    @Column(name = "last_name", nullable = false, length = 100) var lastName: String,
+    @Column(nullable = false, unique = true, length = 160) var email: String,
     @get:JsonIgnore
     @Column(name = "password_hash", nullable = false, length = 255) val passwordHash: String,
-    @Column(length = 40) val phone: String? = null,
-    @Column(name = "employee_id", length = 80) val employeeId: String? = null,
-    @Enumerated(EnumType.STRING) @Column(nullable = false, length = 32) val status: UserStatus = UserStatus.ACTIVE,
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "manager_id") val manager: User? = null,
-    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "location_id") val location: Location? = null,
+    @Column(length = 40) var phone: String? = null,
+    @Column(name = "employee_id", length = 80) var employeeId: String? = null,
+    @Column(length = 80) var department: String? = null,
+    @Column(length = 100) var position: String? = null,
+    @Enumerated(EnumType.STRING) @Column(nullable = false, length = 32) var status: UserStatus = UserStatus.ACTIVE,
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "manager_id") var manager: User? = null,
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "location_id") var location: Location? = null,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now(),
-    @Column(name = "updated_at", nullable = false) val updatedAt: Instant = createdAt
+    @Column(name = "updated_at", nullable = false) var updatedAt: Instant = createdAt
 )

@@ -1,6 +1,6 @@
 # Track IT API
 
-Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios y roles. Los demás endpoints de negocio se incorporarán por módulos.
+Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos y categorías, además de consultas de activos propios. Los demás endpoints de negocio se incorporarán por módulos.
 
 ## Versiones
 
@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -174,6 +174,42 @@ La inactivación revoca las sesiones; la reactivación requiere un nuevo login. 
 El directorio admite q, status, role, page (desde 0), size (1–100), sort y direction (asc/desc). sort permite fullName, email, createdAt, status, department y position. Devuelve items, page, size, totalElements y totalPages; los filtros y totales respetan el alcance autorizado antes de paginar. El historial usa el mismo formato con page y size y orden cronológico.
 
 El alta, edición, cambio de rol y estado registran actor, fecha, recurso y acción en la misma transacción. La edición conserva nombres de campos modificados y referencias técnicas; no duplica datos personales ni contraseñas en esos eventos. Repetir un cambio de rol o estado ya aplicado no agrega eventos. La consulta de historial pertenece al recurso; no hay un módulo independiente de auditoría.
+
+## Activos y categorías
+
+| Método y ruta | Uso y permisos |
+|---|---|
+| GET /api/v1/assets | Inventario paginado, ADMIN e IT_SUPPORT |
+| POST /api/v1/assets | Alta con código generado en servidor, ADMIN e IT_SUPPORT |
+| GET /api/v1/assets/{id} | Detalle administrativo, ADMIN e IT_SUPPORT |
+| PUT /api/v1/assets/{id} | Reemplazo de datos editables, ADMIN e IT_SUPPORT |
+| PUT /api/v1/assets/{id}/state | Cambio de estado y/o condición, ADMIN e IT_SUPPORT |
+| GET /api/v1/assets/{id}/history | Acciones del activo seleccionado, ADMIN e IT_SUPPORT |
+| GET /api/v1/asset-categories | Catálogo paginado, ADMIN e IT_SUPPORT |
+| POST /api/v1/asset-categories | Alta de categoría, ADMIN e IT_SUPPORT |
+| GET /api/v1/asset-categories/{id} | Detalle de categoría, ADMIN e IT_SUPPORT |
+| PUT /api/v1/asset-categories/{id} | Edición de categoría, ADMIN e IT_SUPPORT |
+| GET /api/v1/asset-categories/{id}/history | Acciones de la categoría seleccionada, ADMIN e IT_SUPPORT |
+| GET /api/v1/me/assets | Activos con asignación abierta al usuario autenticado, cualquier rol |
+| GET /api/v1/me/assets/{id} | Detalle de un activo propio actualmente asignado; 404 si no pertenece al usuario |
+
+Se aplica el alcance de CU-11 y CU-12 para el inventario administrativo. La maqueta web permite también consultas de HR/Manager; esa ampliación de permisos requiere resolver la diferencia documental. El DER actual no incluye active ni updated_at en categorías: este bloque conserva ese modelo y no expone desactivación ni borrado físico de categorías. Los activos se conservan mediante sus estados operativos; tampoco se expone borrado físico de activos. Los frontends mantienen sus datos demostrativos hasta su integración acordada.
+
+Alta y PUT de activo reciben name, model, categoryId, status y condition; admiten serialNumber, ram, storage, notes y renewalDate opcionales. El PUT reemplaza los campos editables: los opcionales omitidos quedan vacíos. No acepta id, code ni assignedUserId. La identidad UUID y el código AST-0001 generado por secuencia son inmutables, también ante solicitudes concurrentes. Los saltos de numeración son normales si una transacción se revierte. V5 inicia la secuencia después de los códigos numéricos existentes, sin renumerar activos.
+
+Se debe enviar locationId existente o un objeto location con name, country, province, city y address, nunca ambos. location admite type (por defecto OFFICE), postalCode y un par completo de coordenadas opcionales. Se puede registrar así la primera ubicación sin cargar datos de demostración. El detalle y listado administrativo devuelven locationId y el nombre de ubicación base; no domicilios de personas. Editar la ubicación mediante sus datos crea otra fila sin alterar ubicaciones compartidas; repetir los mismos datos conserva la referencia existente.
+
+Las categorías reciben name (2–60 caracteres) y description opcional (hasta 240). No se permiten duplicados de nombre ignorando espacios exteriores y mayúsculas. Se persiste la relación por categoryId: renombrar una categoría actualiza su nombre en las consultas de activos sin modificar identidades o asignaciones. El número de serie es opcional; vacío se guarda como null y, cuando existe, debe ser único ignorando mayúsculas y espacios exteriores.
+
+status utiliza ACTIVE, INACTIVE o LOST. condition utiliza NEW, GOOD, FAIR o POOR y se administra por separado. El cambio de estado recibe status y/o condition y exige al menos uno. No existe un estado operativo ASSIGNED: la asignación se deriva de una relación abierta y se devuelve como assignedUserId en las consultas administrativas. Actualizar un activo no asigna, devuelve ni reasigna equipos.
+
+PostgreSQL impide abrir una asignación de un activo INACTIVE o LOST y bloquea la fila del activo al comprobarlo para coordinarse con cambios concurrentes de estado. Un cambio de estado no cierra asignaciones existentes; se permite registrar su devolución. Los endpoints operativos de asignación y devolución se incorporarán en el bloque siguiente.
+
+El listado admite q, categoryId, status, condition, assigned, page, size, sort y direction. page empieza en 0 y size permite 1–100. sort admite code, name, createdAt, updatedAt, renewalDate, status y condition; direction es asc/desc. q busca en código, nombre, modelo, serie, categoría y nombre de ubicación. El orden por code es textual. Categorías admiten q, page y size; historiales y consultas propias admiten page y size. Todos devuelven items, page, size, totalElements y totalPages.
+
+Los cambios y sus eventos se confirman o revierten en una misma transacción. El historial incluye actor, acción, recurso, fecha y metadatos técnicos de estado, condición, categoría, ubicación y renovación, además de nombres de campos editados. No duplica comentarios internos ni domicilios en los eventos. Un PUT sin cambios no agrega eventos. Este historial de acciones no sustituye al historial específico de asignaciones ni al flujo de renovaciones que se completarán con sus módulos.
+
+Las consultas propias usan exclusivamente la identidad de la sesión y las asignaciones abiertas; no admiten un userId para elegir otra persona. Su detalle contiene identificación, características, estado, condición y fecha de asignación; excluye comentarios internos, ubicaciones y datos de otros usuarios. Los valores visuales de la maqueta mobile, como “Asignado”, deberán adaptarse a esta separación entre estado y asignación durante la integración. No se agrega seguimiento GPS ni almacenamiento de archivos en este bloque.
 
 ## Referencias de compatibilidad
 

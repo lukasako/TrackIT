@@ -1,6 +1,11 @@
 package com.trackit.api.exception
 
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.dao.ConcurrencyFailureException
+import org.springframework.web.method.annotation.HandlerMethodValidationException
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
+import org.springframework.web.HttpRequestMethodNotSupportedException
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.security.access.AccessDeniedException
@@ -32,6 +37,22 @@ class ApiExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException::class)
     fun invalidJson(): ResponseEntity<ApiError> = ResponseEntity.badRequest()
         .body(ApiError("INVALID_JSON", "El contenido de la solicitud es inválido."))
+
+    @ExceptionHandler(HandlerMethodValidationException::class, MethodArgumentTypeMismatchException::class)
+    fun invalidParameter(): ResponseEntity<ApiError> = ResponseEntity.badRequest()
+        .body(ApiError("INVALID_PARAMETER", "Revisá los filtros, identificadores y parámetros de paginación."))
+
+    @ExceptionHandler(DataIntegrityViolationException::class)
+    fun conflict(): ResponseEntity<ApiError> = ResponseEntity.status(409)
+        .body(ApiError("DATA_CONFLICT", "Los datos entran en conflicto con un registro o relación existente."))
+
+    @ExceptionHandler(ConcurrencyFailureException::class)
+    fun concurrentUpdate(): ResponseEntity<ApiError> = ResponseEntity.status(409)
+        .body(ApiError("CONCURRENT_UPDATE", "La operación no pudo completarse por un cambio concurrente. Volvé a consultar el registro."))
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException::class)
+    fun unsupportedMethod(): ResponseEntity<ApiError> = ResponseEntity.status(405)
+        .body(ApiError("METHOD_NOT_ALLOWED", "La operación solicitada no está disponible."))
 
     @ExceptionHandler(AccessDeniedException::class)
     fun forbidden(): ResponseEntity<ApiError> = ResponseEntity.status(403)

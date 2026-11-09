@@ -30,6 +30,8 @@ class ProfileResponse(user: User, val role: RoleName) {
     val email: String = user.email
     val phone: String? = user.phone
     val employeeId: String? = user.employeeId
+    val department: String? = user.department
+    val position: String? = user.position
     val managerId: UUID? = user.manager?.id
     val locationId: UUID? = user.location?.id
     val roles: List<RoleName> = listOf(role)

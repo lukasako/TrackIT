@@ -2,6 +2,7 @@ package com.trackit.api.lifecycle
 
 import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.assignments.AssetAssignmentRepository
+import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.identity.*
 import com.trackit.api.inventory.*
@@ -25,7 +26,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
     private val requirements: LifecycleAssetRequirementRepository, private val links: LifecycleAssignmentRepository,
     private val assignments: AssetAssignmentRepository, private val users: UserRepository, private val roles: UserRoleRepository,
     private val categories: AssetCategoryRepository, private val access: InventoryAccess, private val identityLock: IdentityWriteLock,
-    private val accountPolicy: UserAccountPolicy, private val trace: InventoryTrace, private val clock: Clock) {
+    private val accountPolicy: UserAccountPolicy, private val shipmentGuard: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
     private val coordinators = setOf(RoleName.ADMIN, RoleName.HR, RoleName.IT_SUPPORT)
     private val hrTasks = setOf("account", "orientation", "date", "documentation", "confirmation")
     private val supportTasks = setOf("access", "equipment", "delivery", "assets")
@@ -173,6 +174,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         val lifecycle = locked(actor, id)
         if (lifecycle.status == LifecycleStatus.COMPLETED) return response(lifecycle)
         inProgress(lifecycle)
+        shipmentGuard.requireNoOpenForLifecycle(id)
         val employee = users.findLockedById(lifecycle.user.id) ?: throw ApiFailure(409, "INVALID_EMPLOYEE", "La persona ya no está disponible.")
         eligible(employee, lifecycle.type)
         val checklist = tasks.findByLifecycle_IdOrderByPositionAscIdAsc(id)
@@ -200,6 +202,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         val lifecycle = locked(actor, id)
         if (lifecycle.status == LifecycleStatus.CANCELLED) return response(lifecycle)
         inProgress(lifecycle)
+        shipmentGuard.requireNoOpenForLifecycle(id)
         lifecycle.status = LifecycleStatus.CANCELLED
         lifecycle.updatedAt = changedAt(lifecycle)
         event(actor, lifecycle, "LIFECYCLE_CANCELLED", mapOf("status" to LifecycleStatus.IN_PROGRESS), mapOf("status" to lifecycle.status))
@@ -254,12 +257,14 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         fulfillment(lifecycle.id), if (lifecycle.type == LifecycleType.OFFBOARDING && lifecycle.status != LifecycleStatus.COMPLETED) assignments.countByUser_IdAndReturnedAtIsNull(lifecycle.user.id) else 0, links.countByLifecycle_Id(lifecycle.id))
     private fun fulfillment(id: UUID): Map<UUID, Long> = links.fulfillment(id, AssetStatus.ACTIVE).associate { it.categoryId to it.quantity }
     private fun ensureEquipped(lifecycle: EmployeeLifecycle) {
+        shipmentGuard.requireNoOpenForLifecycle(lifecycle.id)
         val fulfilled = fulfillment(lifecycle.id)
         if (requirements.findByLifecycle_Id(lifecycle.id).any { (fulfilled[it.category.id] ?: 0) < it.quantity }) {
             throw ApiFailure(409, "PENDING_EQUIPMENT", "Las asignaciones vinculadas y vigentes no cubren el equipamiento requerido.")
         }
     }
     private fun ensureRecovered(lifecycle: EmployeeLifecycle) {
+        shipmentGuard.requireNoOpenForUser(lifecycle.user.id)
         if (assignments.countByUser_IdAndReturnedAtIsNull(lifecycle.user.id) != 0L) throw ApiFailure(409, "OUTSTANDING_ASSETS", "Registrá todas las devoluciones antes de completar la recuperación o cerrar el egreso.")
     }
     private fun eligible(user: User, type: LifecycleType) {

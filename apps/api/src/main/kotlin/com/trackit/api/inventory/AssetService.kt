@@ -1,5 +1,6 @@
 package com.trackit.api.inventory
 
+import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.assignments.AssetAssignmentRepository
 import com.trackit.api.exception.ApiFailure
@@ -23,7 +24,7 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class AssetService(private val assets: AssetRepository, private val categories: AssetCategoryRepository,
     private val locations: LocationRepository, private val assignments: AssetAssignmentRepository,
-    private val access: InventoryAccess, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
+    private val access: InventoryAccess, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, q: String?, categoryId: UUID?, status: AssetStatus?, condition: AssetCondition?,
         assigned: Boolean?, page: Int, size: Int, sort: String, direction: String): PageResponse<AssetResponse> {
@@ -80,6 +81,7 @@ class AssetService(private val assets: AssetRepository, private val categories: 
         val category = category(input.categoryId, asset.category.id)
         val serial = serial(input.serialNumber, id)
         val location = location(input.locationId, input.location, asset.location)
+        if (location.id != asset.location.id) reservations.requireFree(asset.id)
         val before = fields(asset)
         val previous = metadata(asset)
         asset.name = inventoryRequired(input.name)

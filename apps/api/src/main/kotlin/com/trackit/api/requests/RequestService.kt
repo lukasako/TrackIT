@@ -1,5 +1,6 @@
 package com.trackit.api.requests
 
+import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.identity.*
 import com.trackit.api.inventory.*
@@ -24,7 +25,7 @@ class RequestService(private val requests: ItRequestRepository, private val refe
     private val comments: RequestCommentRepository, private val items: RequestItemRepository, private val categories: AssetCategoryRepository,
     private val assets: AssetRepository, private val users: UserRepository, private val jdbc: JdbcTemplate,
     private val roles: UserRoleRepository, private val access: RequestAccess, private val identityLock: IdentityWriteLock,
-    private val trace: InventoryTrace, private val clock: Clock) {
+    private val trace: InventoryTrace, private val shipmentGuard: ShipmentReservationGuard, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, own: Boolean, q: String?, type: RequestType?, status: RequestStatus?, requesterId: UUID?,
         assignedToId: UUID?, priority: RequestPriority?, page: Int, size: Int, sort: String, direction: String): PageResponse<RequestSummaryResponse> {
@@ -112,6 +113,7 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         val request = locked(actor, id)
         if (input.status == request.status) return response(request, actor)
         if (input.status !in RequestFlow.workTransitions[request.status].orEmpty()) throw ApiFailure(409, "INVALID_TRANSITION", "La transición no está permitida para el estado actual.")
+        if (input.status in setOf(RequestStatus.RESOLVED, RequestStatus.CLOSED)) shipmentGuard.requireNoOpenForRequest(id)
         val previous = request.status
         val previousAgent = request.assignedTo?.id
         request.status = input.status
@@ -133,6 +135,7 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         if (request.requestedBy.id != actor.user.id) forbidden()
         if (request.status == RequestStatus.CANCELLED) return response(request, actor)
         if (request.status !in RequestFlow.cancellable) throw ApiFailure(409, "INVALID_TRANSITION", "Solo podés cancelar una solicitud propia antes de comenzar su gestión.")
+        shipmentGuard.requireNoFulfillmentForCancellation(id)
         val previous = request.status
         request.status = RequestStatus.CANCELLED
         request.updatedAt = changedAt(request)

@@ -1,5 +1,6 @@
 package com.trackit.api.assignments
 
+import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.identity.IdentityWriteLock
 import com.trackit.api.identity.PageResponse
@@ -30,7 +31,7 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class AssignmentService(private val assignments: AssetAssignmentRepository, private val assets: AssetRepository,
     private val users: UserRepository, private val locations: LocationRepository, private val access: InventoryAccess,
-    private val identityLock: IdentityWriteLock, private val trace: InventoryTrace, private val clock: Clock) {
+    private val identityLock: IdentityWriteLock, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
     fun list(actorId: UUID, q: String?, status: AssignmentStatus?, assetId: UUID?, userId: UUID?,
         page: Int, size: Int, sort: String, direction: String): PageResponse<AssignmentResponse> {
         access.manager(actorId)
@@ -112,6 +113,7 @@ class AssignmentService(private val assignments: AssetAssignmentRepository, priv
     private fun current(id: UUID): Pair<Asset, AssetAssignment> {
         val assetId = assignments.findAssetId(id) ?: throw notFound()
         val asset = asset(assetId)
+        reservations.requireFree(asset.id)
         val assignment = assignments.findLockedById(id) ?: throw notFound()
         if (assignment.returnedAt != null) throw ApiFailure(409, "ASSIGNMENT_CLOSED", "La asignación ya fue devuelta; consultá el registro actualizado.")
         return asset to assignment
@@ -123,6 +125,7 @@ class AssignmentService(private val assignments: AssetAssignmentRepository, priv
 
     private fun open(actor: InventoryAccess.Actor, asset: Asset, recipient: User, notes: String?, now: Instant): AssetAssignment {
         ensureAvailableState(asset)
+        reservations.requireFree(asset.id)
         if (assignments.findByAsset_IdAndReturnedAtIsNull(asset.id) != null) {
             throw ApiFailure(409, "ACTIVE_ASSIGNMENT_EXISTS", "El activo ya tiene una asignación activa. Registrá primero su devolución.")
         }

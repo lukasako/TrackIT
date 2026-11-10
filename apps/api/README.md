@@ -81,7 +81,7 @@ No se agregan IPs al código frontend. Las futuras integraciones usarán VITE_AP
 
 ## Estructura
 
-`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments, lifecycle, requests, shipments, notifications y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
+`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments, lifecycle, requests, shipments, notifications, analytics y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
 
 AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Los checklists se persisten desde V7, solicitudes desde V8–V9, envíos desde V10 y notificaciones/alertas desde V11. Cada bloque documenta abajo sus contratos, autorización y límites de integración.
 
@@ -460,3 +460,60 @@ No agregar ese archivo al repositorio, copiarlo al Dockerfile ni compartir sus v
 Las notificaciones nuevas generan PushDelivery para dispositivos habilitados con sesión vigente; registrar un dispositivo no reenvía el historial anterior. El trabajador procesa hasta 20 entregas por ciclo, cada 30 segundos, sin mantener transacciones durante la llamada externa. Usa reservas recuperables de diez minutos y hasta ocho intentos con espera creciente desde un minuto hasta una hora. Las entregas de más de siete días, sesiones revocadas/vencidas, usuarios inactivos, dispositivos deshabilitados o revisiones reemplazadas se descartan. UNREGISTERED deshabilita el token; los errores permanentes quedan FAILED; los temporales se reintentan, siguiendo los [criterios de FCM](https://firebase.google.com/docs/cloud-messaging/error-codes).
 
 El payload visible contiene solo “Track IT / Tenés una nueva notificación” y notificationId. La app obtiene el detalle mediante su sesión; no viajan domicilios, credenciales ni comentarios privados. Un envío confirmado por FCM no garantiza recepción ni lectura en el teléfono. Ante una caída después de enviar y antes de confirmar, puede repetirse el push: el cliente debe deduplicar por notificationId. La lectura se conserva únicamente en notifications y no depende de FCM. La comprobación de recepción real, apertura, permisos y APK queda para la integración con el proyecto Firebase y los dispositivos de prueba.
+
+### Mapas, ubicaciones, reportes y dashboard
+
+Este bloque agrega consultas sobre el esquema existente V1–V11. No crea tablas, modifica migraciones ni envía domicilios a proveedores externos. Usa proyecciones JDBC con parámetros y transacciones de lectura REPEATABLE_READ para mantener consistencia entre filas, conteos y distribuciones. Todas las respuestas y descargas usan Cache-Control: no-store.
+
+ADMIN/IT_SUPPORT/HR consultan globalmente usuarios, inventario y ubicaciones actuales. MANAGER consulta su equipo directo y activos actualmente asignados a ese equipo. EMPLOYEE no accede a los módulos administrativos de mapas, dashboard o reportes; mantiene sus endpoints personales. El dashboard incluye HR según la decisión aprobada; la ruta de la maqueta web se ajustará al integrarla.
+
+| Método | Recurso | Uso |
+| --- | --- | --- |
+| GET | /api/v1/map/records | Registros USER/ASSET paginados y autorizados |
+| GET | /api/v1/map/summary | Conteos del mismo conjunto filtrado |
+| GET | /api/v1/map/records/{kind}/{id} | Detalle geográfico de un usuario o activo |
+| GET | /api/v1/map/users/{id}/assets | Activos actualmente asignados a un usuario autorizado |
+| GET | /api/v1/map/locations | Ubicaciones asociadas y sedes disponibles según alcance |
+| GET | /api/v1/map/locations/{id} | Datos registrados y conteos de miembros visibles |
+| GET | /api/v1/map/locations/{id}/records | Miembros visibles de esa ubicación, paginados |
+| GET | /api/v1/reports/{kind} | Reporte ASSETS, ASSIGNMENTS, USERS o REQUESTS |
+| GET | /api/v1/reports/{kind}/export | CSV de ASSETS o ASSIGNMENTS, solo ADMIN/IT_SUPPORT |
+| GET | /api/v1/dashboard | Métricas reales y distribuciones por alcance |
+
+Los valores kind en rutas y filtros son códigos en mayúsculas. Las colecciones devuelven items/page/size/totalElements/totalPages; page inicia en 0 y size admite 1–100. La autorización se aplica antes de filtros y conteos. Un identificador ajeno no amplía el alcance: los detalles responden 404 y los filtros de colecciones pueden producir resultados vacíos.
+
+#### Consultas de mapa
+
+/records y /summary aceptan kind=USER/ASSET, located=true/false, q y subjectUserId. /records también acepta page y size. /locations acepta q, located, page y size; los miembros de una ubicación aceptan kind, page y size. Los registros se ordenan por título/UUID y las ubicaciones por nombre/UUID. Las búsquedas tratan % y _ como texto literal.
+
+Cada registro devuelve id (user:UUID o asset:UUID), resourceId, kind, title, subtitle, detail, city, province, latitude, longitude, status, subjectUserId, managerId, assignedUserId, assignedUserName, locationId, locationType, locationSource y hasCoordinates. Los estados conservan sus códigos del dominio. El detalle de ubicación agrega país, dirección y código postal registrados, junto con conteos de usuarios y activos visibles. Estas consultas omiten correos, teléfonos y credenciales.
+
+USER usa su ubicación registrada. Un activo con asignación abierta usa la ubicación registrada del destinatario; uno sin asignación usa su ubicación base. locationSource diferencia USER_REGISTERED y ASSET_BASE. Si el destinatario no tiene coordenadas, el activo permanece sin localizar: no se sustituye su domicilio por la sede de stock. Las asignaciones devueltas no intervienen en la ubicación actual. Las coordenadas deben existir en par, estar en rango y pertenecer a una ubicación ACTIVE; 0,0 es válido. Las ubicaciones sin coordenadas o inactivas conservan su registro consultable, con coordenadas nulas y hasCoordinates=false.
+
+No se generan coordenadas por nombre de ciudad ni se realiza seguimiento GPS. Son referencias registradas, no una confirmación de posición física actual. El catálogo global incluye oficinas/depósitos activos aunque estén vacíos; un Manager solo descubre ubicaciones asociadas a su equipo. No expone domicilios históricos desvinculados por adivinar su UUID. Si una ubicación es compartida, el Manager obtiene solo los miembros y conteos de su equipo, incluso en el detalle.
+
+El renderizado del mapa y su proveedor se conectarán en la integración web. No se selecciona un proveedor comercial ni se incorporan claves de mapas en este bloque. La aplicación mobile companion mantiene sus consultas personales y no requiere acceder a estas rutas administrativas.
+
+#### Reportes y exportaciones
+
+Los reportes aceptan q, status, from, to, categoryId, userId, page y size. categoryId solo corresponde a ASSETS/ASSIGNMENTS; userId filtra destinatario/solicitante en ASSETS/ASSIGNMENTS/REQUESTS. Filtros incompatibles responden 400. status se valida según el tipo de reporte. Los estados y tipos de solicitudes incluyen el contrato definitivo del DER (ACCESS_REQUEST, ASSET_CHANGE, NEW_ASSET, SUPPORT y CLOSED, entre otros estados).
+
+from/to son fechas ISO; ambos extremos se incluyen por día calendario UTC. El intervalo se aplica a creación de activos/usuarios/solicitudes y fecha de asignación en historiales. No reconstruye una fotografía del inventario a una fecha pasada. Las filas se ordenan por esa fecha y UUID descendentes. Se admiten fechas entre 0001 y 9999 y se rechazan intervalos invertidos.
+
+ASSETS devuelve identidad, código, nombre, categoría, estado operativo, condición física, destinatario actual, ubicación base, fecha de alta y reserva logística. ASSIGNMENTS devuelve identidad del movimiento, activo, usuario, entrega/devolución, estado ACTIVE/RETURNED y condiciones físicas. USERS devuelve nombre, correo, área, puesto, estado, rol y fecha de alta; omite contraseñas, teléfonos y domicilios. REQUESTS devuelve código, título, tipo, prioridad, estado, solicitante y fecha; omite conversación y descripción privada.
+
+Se aprobó la consulta histórica de asignaciones por reportes para HR global y Manager de su equipo directo. Esto no concede escritura ni acceso al endpoint operativo /assignments, que continúa reservado a ADMIN/IT_SUPPORT. En REQUESTS, HR consulta solamente las propias y Manager las propias y de su equipo; ADMIN/IT_SUPPORT consultan globalmente. El reporte no amplía permisos por conocer un userId.
+
+La exportación usa los mismos filtros y alcance que la consulta y está reservada a ADMIN/IT_SUPPORT. El MVP exporta inventario y asignaciones; los botones demostrativos de exportación de usuarios/solicitudes y los accesos de HR/Manager deberán ajustarse al integrar la web. El formato es CSV UTF-8 con BOM, separador coma, cabecera y finales de línea CRLF. El nombre lo genera el servidor. Una consulta sin resultados devuelve 404/NO_EXPORT_RESULTS; más de 10000 registros devuelve 413/EXPORT_TOO_LARGE antes de generar datos, solicitando reducir el conjunto mediante filtros. No se devuelve un archivo parcial.
+
+Los campos se entrecomillan, las comillas internas se duplican y los prefijos que pueden interpretarse como fórmulas se marcan como texto, incluyendo casos con espacios o controles iniciales. La implementación sigue las recomendaciones de [OWASP para inyección en CSV](https://community.owasp.org/attacks/CSV_Injection); la protección corresponde al archivo original generado. Las descargas no modifican registros ni generan archivos permanentes con datos privados dentro del repositorio.
+
+#### Métricas
+
+/dashboard devuelve generatedAt, scopes, metrics y distributions. scopes explicita los alcances GLOBAL/DIRECT_TEAM/OWN/OWN_AND_DIRECT_TEAM para cada conjunto. Calcula inventario total/asignado/disponible/reservado/inactivo/perdido, usuarios activos/inactivos, asignaciones actuales y devueltas, solicitudes abiertas/pendientes de aprobación, envíos abiertos/demorados, procesos de ingreso/egreso y unidades pendientes de devolución, renovaciones próximas/vencidas y alertas vigentes/no confirmadas/críticas. Las distribuciones agrupan categorías de activos, estados de solicitudes y áreas de usuarios.
+
+Disponible significa ACTIVE, sin asignación abierta ni reserva pendiente. Asignados y reservados pueden superponerse durante una devolución logística: son indicadores distintos y no una partición del total. Los envíos parcialmente recibidos siguen abiertos hasta su entrega total o el estado terminal permitido. Las solicitudes CLOSED/RESOLVED/REJECTED/CANCELLED no son abiertas. Renovaciones próximas comprende desde hoy hasta 30 días inclusive; vencidas comprende fechas anteriores, siempre sin completado. Las alertas mantienen el alcance y confirmación personal del módulo correspondiente y reflejan su evaluación periódica.
+
+Las métricas se calculan dentro de una misma fotografía transaccional. Un Manager sin equipo obtiene ceros y distribuciones vacías; no recibe el stock global. HR participa del dashboard con solicitudes propias. No se generan porcentajes de variación ni indicadores ilustrativos sin una base histórica definida. La integración reemplazará los valores fijos del dashboard web por estos resultados.
+
+Importación de inventario y gestión de referencias/documentación de activos conservan su alcance aprobado y deberán completarse/revisarse como funcionalidades complementarias; no se consideran implementadas por disponer de reportes o exportación CSV.

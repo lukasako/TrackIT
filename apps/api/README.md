@@ -595,3 +595,54 @@ Los fallos inesperados de MVC devuelven HTTP 500 con el formato ApiError habitua
 Un ErrorController propio conserva ese formato cuando el contenedor despacha un error de servlet o filtro. Spring Security permite únicamente DispatcherType.ERROR para ese recorrido interno; /error no se vuelve una ruta pública y sus parámetros no controlan el estado ni los mensajes. Se mantiene el rechazo de accesos anónimos y permisos insuficientes. Las respuestas conocidas 400/401/403/404/405/409/413/415 conservan su clasificación; las rutas inexistentes dentro del alcance autorizado devuelven 404 en lugar de quedar ocultas por el despacho de seguridad.
 
 Las pruebas utilizan controladores, un servlet y un filtro exclusivos de src/test y del perfil de prueba error-probe-tests. Comprueban errores reales por HTTP, respuestas sanitizadas, solicitud HTML, identificador de incidente, estados esperados y acceso directo a /error. Esos componentes no se empaquetan en la API de producción.
+
+## Despliegue del MVP en Cloud Server
+
+La configuración de producción es independiente de la local: `compose.production.yaml`. Requiere Linux, Docker/Compose, Python 3 y `flock` (util-linux), 2 vCPU y 4 GB RAM como dimensionamiento inicial sujeto a medición. Las aplicaciones frontend permanecen fuera de este despliegue inicial.
+
+Los únicos puertos publicados son 80 y 443 del proxy Caddy 2.11.9, fijado por digest. El dominio de API debe apuntar al servidor, con ambos puertos habilitados en el firewall. El acceso SSH usa el puerto provisto por DonWeb (5277 en este entorno), restringido a las IP administrativas. PostgreSQL y la API no publican sus puertos al host. Caddy solicita un certificado Let's Encrypt y conserva cuenta/certificados en volúmenes persistentes; reemplaza encabezados reenviados del cliente antes de entregarlos a Tomcat. La cuenta de aplicación no recibe contraseña administrativa ni de migración.
+
+Desde `/opt/trackit`, como el usuario de despliegue:
+
+```sh
+python3 infra/production/configure.py --domain api.trackit.uno --web-origin https://trackit.uno
+sh infra/production/deploy.sh
+python3 infra/production/verify.py https://api.trackit.uno
+sh infra/production/create-admin.sh
+```
+
+El configurador solicita el correo del operador para certificados y genera secretos aleatorios en `.secrets/production.env` (0600, directorio 0700). Nunca imprime sus valores ni reemplaza una configuración existente. `.env` local no se reutiliza. `infra/production/.env.example` solo documenta los campos. Conservar una copia cifrada de los secretos fuera del servidor; alterar contraseñas del archivo no rota las cuentas PostgreSQL existentes.
+
+El despliegue valida Compose, construye la imagen, inicia/verifica PostgreSQL, genera un backup, detiene la API anterior, ejecuta `--migrate` y luego levanta API/proxy. Hay una breve interrupción durante las actualizaciones. Una migración fallida detiene el despliegue y deja la API detenida para evitar ejecutar código contra un esquema incompatible. El comando usa exactamente el Flyway y las migraciones del mismo artefacto; no inicia Spring ni necesita JWT o contraseña runtime. El perfil `production` desactiva Flyway dentro de la API y conserva `ddl-auto=validate`. El bootstrap del primer ADMIN utiliza la cuenta runtime y conserva sus restricciones de instalación vacía; solicita contraseña de forma oculta. No hay usuarios demo.
+
+La API tiene límite de 1536 MiB y heap máximo del 60%; PostgreSQL 768 MiB y proxy 128 MiB. Las conexiones de aplicación se limitan a ocho y los logs Docker rotan en tres archivos de 10 MiB por servicio. Para probar otro entorno usar un `COMPOSE_PROJECT_NAME` distinto, sin compartir volúmenes ni credenciales. Los puertos 80/443 deben estar libres antes del primer despliegue. El script no realiza `git pull`, merge ni push: revisar y actualizar previamente el commit a desplegar.
+
+### Operación y backups
+
+```sh
+sh infra/production/compose.sh ps
+sh infra/production/compose.sh logs --tail=80 api proxy
+sh infra/production/backup.sh
+```
+
+Las copias son `pg_dump -Fc` consistentes, verificadas con `pg_restore --list`, guardadas en `.backups` (0700, archivos 0600) y acompañadas por SHA-256. Se conservan siete días; la eliminación se limita a archivos generados con el patrón propio y sucede después de crear/verificar una copia nueva. Un bloqueo impide copias concurrentes y otro impide despliegues simultáneos. Los dumps contienen datos personales y hashes: no publicarlos ni agregarlos a Git. La validación del índice no sustituye una prueba de restauración.
+
+Para programar la copia diaria, crear primero `.backups` con `sh infra/production/backup.sh`, abrir `crontab -e` como `deploy` y agregar:
+
+```cron
+15 3 * * * /bin/sh /opt/trackit/infra/production/backup.sh >> /opt/trackit/.backups/backup.log 2>&1
+```
+
+La hora corresponde a la zona horaria del servidor. Estas copias locales no protegen frente a perder el servidor. Descargar y guardar al menos una copia diaria fuera del Cloud Server, cifrada; el destino y la automatización externa siguen pendientes de elección. La copia semanal del proveedor es una protección complementaria.
+
+Para ensayar una restauración, usar exclusivamente una base vacía de prueba con las mismas cuentas/roles, restaurar el dump con `pg_restore --exit-on-error` y comprobar migraciones y conteos antes de considerarlo recuperable. Ante un incidente, conservar el volumen original; no ejecutar `down -v` ni borrar datos para solucionar un fallo de arranque. Respaldar también configuración/secretos y certificados por separado. Volver a una imagen anterior no deshace migraciones; solo es válido si el esquema mantiene compatibilidad.
+
+### Activar FCM en producción
+
+FCM comienza desactivado. Preparar la cuenta de servicio fuera del repositorio de despliegue, por ejemplo `/home/deploy/.config/trackit/firebase/service-account.json`, con directorio privado 0700 y archivo 0444. La lectura del archivo depende del directorio privado en el host; el archivo montado debe poder ser leído por el usuario no root de la API dentro del contenedor. No usar un directorio público ni un archivo privado 0600 de otro UID que el contenedor no pueda leer.
+
+En `.secrets/production.env`, completar `FCM_CREDENTIALS_FILE` con esa ruta absoluta y confirmar `FCM_PROJECT_ID=trackit-dv`; mantener estable `PUSH_TOKEN_KEY_BASE64`. Cambiar `PRODUCTION_PUSH_ENABLED=true` para que el wrapper agregue `compose.production.push.yaml`. Verificar que Firebase Cloud Messaging API esté habilitada y que la cuenta tenga permiso de envío; nunca montar `google-services.json` Android como cuenta de servicio. Repetir `sh infra/production/deploy.sh`, registrar el Android desde Perfil y probar un evento nuevo de negocio. El overlay local `compose.push.yaml` no se usa en este entorno.
+
+Luego de verificar el endpoint HTTPS y login, configurar mobile con `EXPO_PUBLIC_API_BASE_URL=https://api.trackit.uno/api/v1`, crear/vincular EAS y completar la APK y pruebas reales. La futura web usará el origen permitido `https://trackit.uno`; agregar otros orígenes solo al implementarlos. La entrega de correo SMTP todavía requiere proveedor/configuración e implementación propios.
+
+Validación local del despliegue: compilación de la imagen, pruebas del comando de migración, instalación de V1–V13 e idempotencia, API sin credenciales DDL/admin, TLS con CA explícita de prueba, login/refresh/logout MOBILE, cookies WEB Secure/HttpOnly, rechazo de origen, cabeceras falsas sin eludir el límite de login y script completo de despliegue. Se restauró un dump en otra base y se comprobaron usuario e historial de migraciones. Una contraseña de migración incorrecta hizo fallar el despliegue dejando API detenida; al restablecerla, el redespliegue recuperó el servicio conservando datos. Las pruebas usaron un proyecto Docker descartable y puertos loopback; no solicitaron certificados públicos. HTTPS Let's Encrypt real, cron/offsite, FCM y acceso desde dispositivos requieren validación en el servidor final.

@@ -30,5 +30,8 @@ interface AssetAssignmentRepository : JpaRepository<AssetAssignment, UUID>, JpaS
     fun findByAsset_IdInAndReturnedAtIsNull(assetIds: Collection<UUID>): List<AssetAssignment>
 
     fun findByAsset_IdAndReturnedAtIsNull(assetId: UUID): AssetAssignment?
+    fun findByUser_IdAndReturnedAtGreaterThanEqual(userId: UUID, returnedAt: java.time.Instant): List<AssetAssignment>
+    fun countByUser_IdAndReturnedAtIsNull(userId: UUID): Long
+    fun findByUser_IdAndReturnedAtIsNull(userId: UUID): List<AssetAssignment>
     fun findByUser_IdAndReturnedAtIsNull(userId: UUID, pageable: Pageable): Page<AssetAssignment>
 }

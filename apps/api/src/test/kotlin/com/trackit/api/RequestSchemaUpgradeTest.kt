@@ -13,7 +13,7 @@ import java.util.UUID
 @EnabledIfEnvironmentVariable(named = "RUN_REQUEST_UPGRADE_TEST", matches = "true")
 class RequestSchemaUpgradeTest {
     @Test
-    fun `V9 backfills metadata and V10 V11 V12 preserve populated previous tables`() {
+    fun `V9 backfills metadata and V10 V11 V12 preserve data and V13 reconciles renewal history`() {
         val url = requireNotNull(System.getenv("DB_URL"))
         val password = requireNotNull(System.getenv("DB_MIGRATOR_PASSWORD"))
         DriverManager.getConnection(url, "trackit_migrator", password).use { connection ->
@@ -131,6 +131,34 @@ class RequestSchemaUpgradeTest {
             assertThat(rows(connection, "select count(*) from trackit.asset_import_batches")).isEqualTo(listOf(listOf("0")))
             assertThat(rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history where version <> '12' order by installed_rank")).isEqualTo(migrationsV11)
             assertThat(flyway("12").validateWithResult().validationSuccessful).isTrue()
+            execute("update trackit.assets set renewal_date='2030-01-01' where id=?",asset)
+            fun legacyAsset(date:String?):UUID {
+                val id=UUID.randomUUID()
+                execute("insert into trackit.assets(id,asset_tag,name,model,status,condition,category_id,location_id,renewal_date,created_at,updated_at) values (?,?,'Test','Test','ACTIVE','GOOD',?,?,?::date,now(),now())",id,"Renewal-$id",category,location,date)
+                return id
+            }
+            fun recordedRenewal(id:UUID,date:String,completed:Boolean) {
+                execute("insert into trackit.asset_renewals(id,asset_id,due_date,recorded_by_user_id,created_at,renewed_at,completed_by_user_id) values (?,?,?::date,?,now()-interval '2 hours',case when ? then now()-interval '1 hour' end,?)",UUID.randomUUID(),id,date,oldManager,completed,if(completed) oldManager else null)
+            }
+            val conflict=legacyAsset("2031-01-01");recordedRenewal(conflict,"2032-01-01",false)
+            val completedMatch=legacyAsset("2033-01-01");recordedRenewal(completedMatch,"2033-01-01",true)
+            val completedOther=legacyAsset("2034-01-01");recordedRenewal(completedOther,"2035-01-01",true)
+            val historyOnly=legacyAsset(null);recordedRenewal(historyOnly,"2036-01-01",false)
+            val unchangedColumns=columnsV11.getValue("assets").filter { it!="renewal_date" }.joinToString(",")
+            val assetsBefore=rows(connection,"select $unchangedColumns from trackit.assets order by id")
+            val recordedBefore=rows(connection,"select * from trackit.asset_renewals order by id")
+            val historyColumns=rows(connection,"select column_name from information_schema.columns where table_schema='trackit' and table_name='asset_renewals' order by ordinal_position").map { requireNotNull(it.single()) }.joinToString(",")
+            val previousVersions=rows(connection,"select version,checksum,installed_on from trackit.flyway_schema_history order by installed_rank")
+            assertThat(flyway("13").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(rows(connection,"select $unchangedColumns from trackit.assets order by id")).isEqualTo(assetsBefore)
+            assertThat(rows(connection,"select $historyColumns from trackit.asset_renewals where not legacy order by id")).isEqualTo(recordedBefore)
+            assertThat(rows(connection,"select count(*) from trackit.asset_renewals where legacy and recorded_by_user_id is null")).isEqualTo(listOf(listOf("3")))
+            assertThat(rows(connection,"select count(*) from trackit.asset_renewals where asset_id='$conflict' and legacy and cancelled_at is not null")).isEqualTo(listOf(listOf("1")))
+            listOf(asset to "2030-01-01",conflict to "2032-01-01",completedMatch to null,completedOther to "2034-01-01",historyOnly to "2036-01-01").forEach { (id,date) ->
+                assertThat(rows(connection,"select renewal_date from trackit.assets where id='$id'")).isEqualTo(listOf(listOf(date)))
+            }
+            assertThat(rows(connection,"select version,checksum,installed_on from trackit.flyway_schema_history where version <> '13' order by installed_rank")).isEqualTo(previousVersions)
+            assertThat(flyway("13").validateWithResult().validationSuccessful).isTrue()
         }
     }
 

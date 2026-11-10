@@ -1,6 +1,6 @@
 # Track IT API
 
-Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos, categorías, asignaciones, devoluciones, onboarding y offboarding, además de consultas de activos propios. Los demás endpoints de negocio se incorporarán por módulos.
+Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos, categorías, asignaciones, devoluciones, onboarding, offboarding, solicitudes y aprobaciones, además de consultas personales para ambos clientes. Los demás endpoints de negocio se incorporarán por módulos.
 
 ## Versiones
 
@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -83,7 +83,7 @@ No se agregan IPs al código frontend. Las futuras integraciones usarán VITE_AP
 
 `src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
 
-AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Solicitudes, envíos y notificaciones se incorporarán en migraciones posteriores. Los checklists de empleado se persisten desde V7. Las consultas de perfil y sesiones ya aplican autorización por identidad; las operaciones de los demás módulos todavía no están implementadas.
+AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Envíos y notificaciones se incorporarán en migraciones posteriores. Los checklists de empleado se persisten desde V7. Las consultas de perfil y sesiones ya aplican autorización por identidad; las operaciones de los demás módulos todavía no están implementadas.
 
 ## Actualizar una instalación local
 
@@ -290,6 +290,46 @@ Completar offboarding inactiva la cuenta en la misma transacción y conserva sus
 V7 crea employee_lifecycles, lifecycle_tasks, lifecycle_asset_requirements y lifecycle_assignments con UUID, claves foráneas, restricciones de fechas y completado, unicidad de tareas/categorías por proceso y de vínculos. PostgreSQL rechaza vínculos de asignaciones de otra persona. Se registran eventos contextuales de creación, edición, tareas, necesidades, vínculos y estados, sin copiar notes o descripciones privadas al historial. Los vínculos y movimientos existentes se conservan al cerrar un proceso.
 
 Este bloque coordina preparación y entrega mediante tareas y asignaciones reales. La relación LifecycleShipment y sus modalidades SHIPMENT/OFFICE_PICKUP se implementarán junto con las tablas y operaciones de envíos; no se crean referencias ficticias a una tabla todavía inexistente. Web y mobile siguen utilizando sus maquetas y se integrarán posteriormente con estos contratos.
+
+## Solicitudes y aprobaciones
+
+| Método y ruta | Uso |
+|---|---|
+| GET /api/v1/requests | Listado autorizado con búsqueda, filtros y paginación |
+| POST /api/v1/requests | Alta del usuario autenticado; responde 201 y Location |
+| GET /api/v1/requests/{id} | Detalle, referencias a activos y acciones permitidas |
+| POST /api/v1/requests/{id}/decision | Aprobación o rechazo por el Manager responsable |
+| PUT /api/v1/requests/{id}/status | Gestión operativa por ADMIN/IT_SUPPORT |
+| PUT /api/v1/requests/{id}/assignee | Asignación a un ADMIN/IT_SUPPORT activo |
+| POST /api/v1/requests/{id}/cancel | Cancelación propia antes de comenzar la gestión |
+| GET /api/v1/requests/{id}/comments | Comentarios cronológicos paginados |
+| POST /api/v1/requests/{id}/comments | Comentario con autor y fecha tomados del servidor |
+| GET /api/v1/requests/{id}/history | Trazabilidad del recurso, solo ADMIN/IT_SUPPORT |
+| GET /api/v1/me/requests | Solo solicitudes del usuario autenticado, para cualquier rol |
+| GET /api/v1/me/requests/{id} | Detalle propio; 404 ante una solicitud ajena |
+| GET /api/v1/me/requests/{id}/comments | Comentarios de una solicitud propia |
+
+ADMIN/IT_SUPPORT consultan todas las solicitudes. MANAGER consulta las propias y las de sus colaboradores directos actuales. HR y EMPLOYEE consultan solo las propias. Los filtros, conteos y paginación se aplican después de limitar el alcance en la consulta. El parámetro requesterId no permite ampliar permisos. Las rutas /me mantienen consulta propia incluso para ADMIN/IT_SUPPORT y Manager. Un recurso fuera del alcance devuelve 404; las acciones no autorizadas devuelven 403.
+
+El contrato usa los tipos del DER vigente: SUPPORT, ASSET_CHANGE, NEW_ASSET y ACCESS_REQUEST. Los estados son SUBMITTED, PENDING_APPROVAL, APPROVED, REJECTED, IN_PROGRESS, WAITING_USER, RESOLVED, CLOSED y CANCELLED. La maqueta web agrupa solicitudes de activos como ASSET y omite CLOSED; el backend rechaza esos valores antiguos cuando no pertenecen al contrato. La adaptación de los clientes se realizará durante su integración, conservando componentes y experiencia visual.
+
+El alta recibe type, title (hasta 160 caracteres), description (hasta 5000) y assetIds opcional (hasta 50 UUID diferentes). No acepta solicitante, responsable, estado, aprobador ni fechas desde el cliente. title y description son obligatorios; description y comentarios permiten texto multilínea. El usuario autenticado debe estar activo. V8 conserva el modelo actual del DER: prioridad, código legible, aprobación asignada y artículos solicitados por categoría/cantidad permanecen pendientes de la decisión de ampliación planteada en el chat; esos campos todavía no se aceptan ni se simulan en las respuestas. Las necesidades de activos se describen en description; RequestAsset referencia equipos ya registrados.
+
+SUPPORT y ACCESS_REQUEST nacen SUBMITTED y van directamente a Soporte. ASSET_CHANGE y NEW_ASSET nacen PENDING_APPROVAL y requieren un Manager activo, con rol MANAGER y diferente del solicitante. ASSET_CHANGE debe referenciar al menos un equipo existente. Las referencias deben estar dentro del alcance del actor: ADMIN/IT_SUPPORT/HR tienen la consulta de inventario aprobada; MANAGER puede referenciar sus equipos y los de su equipo directo; EMPLOYEE solo equipos actualmente asignados a su cuenta. Las referencias no reservan, asignan, devuelven ni trasladan activos. Su detalle excluye ubicaciones, asignaciones actuales, comentarios internos y datos de terceros.
+
+La decisión recibe approved y reason opcional, obligatorio al rechazar. Solo el Manager actual del solicitante puede decidir, nunca sobre una solicitud propia. ADMIN/IT_SUPPORT no pueden sustituir esa aprobación. Cambiar de Manager surte efecto sobre las solicitudes pendientes: el anterior pierde acceso y el actual puede decidir. Se conserva el aprobador real y approvalDate; el rechazo y las observaciones se guardan como comentarios con autor/fecha y como evento de decisión sin duplicar el texto en la trazabilidad. Una decisión repetida responde 409. Se impide aprobar equipos para un solicitante inactivo, pero su Manager puede rechazar la solicitud pendiente.
+
+La gestión operativa permite SUBMITTED/APPROVED → IN_PROGRESS; IN_PROGRESS → WAITING_USER/RESOLVED; WAITING_USER → IN_PROGRESS/RESOLVED; RESOLVED → IN_PROGRESS/CLOSED. Reabrir una RESOLVED es una acción explícita del operador y limpia resolvedAt. CLOSED es terminal y conserva la fecha de resolución. REJECTED y CANCELLED también son terminales. El endpoint de estado no permite aprobar, rechazar ni cancelar saltándose las operaciones específicas. Repetir el estado actual es una lectura sin otro evento.
+
+Al comenzar la gestión, se registra el operador como responsable si no existe uno elegible. Un responsable elegido explícitamente debe ser ADMIN/IT_SUPPORT y estar activo; no se asigna trabajo a empleados ni a cuentas inactivas. Las solicitudes de activos pendientes de aprobación no admiten asignación operativa. Solo el solicitante puede cancelar, en SUBMITTED, PENDING_APPROVAL o APPROVED; después del inicio debe tratarse mediante Soporte. Repetir una cancelación ya aplicada no duplica el evento.
+
+Los comentarios son compartidos por los participantes autorizados de la solicitud; no existe un canal interno separado. El cuerpo recibe body, hasta 1000 caracteres, y rechaza autores/fechas arbitrarios. No se admiten comentarios nuevos en REJECTED, CANCELLED o CLOSED; los anteriores siguen disponibles. La devolución de un comentario nuevo responde 201. No hay edición ni borrado físico de solicitudes o comentarios por API.
+
+El listado admite q, type, status, requesterId, assignedToId, page (desde 0), size (1–100), sort (createdAt/updatedAt/status) y direction (asc/desc); por defecto ordena por creación descendente con UUID como desempate. q busca título, descripción y nombre/correo del solicitante dentro del alcance autorizado. /me admite q, type, status, page y size. Comentarios e historiales admiten page y size y orden cronológico. Los listados devuelven items, page, size, totalElements y totalPages. El detalle incluye commentCount; los comentarios se cargan mediante su endpoint paginado. allowedActions ayuda al cliente a presentar controles; los permisos se comprueban nuevamente al ejecutar cada acción.
+
+V8 crea requests, request_assets y request_comments con UUID, claves foráneas, unicidad de referencias por solicitud, integridad de aprobación/fechas/resolución y restricciones de estados por tipo. PostgreSQL impide autoaprobaciones y estados operativos de solicitudes de activos sin una aprobación registrada. Los cambios y sus eventos se confirman en la misma transacción, con bloqueos coordinados con usuarios y asignaciones. Las decisiones y la competencia entre cancelación/inicio se serializan; una falla no deja comentarios ni eventos parciales.
+
+Los eventos de creación, decisión, estado, responsable, cancelación y comentarios se conservan por solicitud, con actor y fecha, sin copiar descripciones, motivos ni cuerpos privados al historial. Este bloque no incorpora una pantalla independiente de auditoría. La generación de notificaciones persistidas, push y correo se conectará cuando esté implementado ese módulo. No se crean envíos ni asignaciones de activos automáticamente al aprobar o resolver una solicitud.
 
 ## Referencias de compatibilidad
 

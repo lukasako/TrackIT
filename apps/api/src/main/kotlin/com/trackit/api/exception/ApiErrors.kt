@@ -21,6 +21,15 @@ fun unauthorized(): ApiFailure = ApiFailure(401, "UNAUTHENTICATED", "Credenciale
 
 @RestControllerAdvice
 class ApiExceptionHandler {
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException::class)
+    fun uploadTooLarge(): ResponseEntity<ApiError> = ResponseEntity.status(413).body(ApiError("UPLOAD_TOO_LARGE", "El archivo supera el límite de carga permitido."))
+
+    @ExceptionHandler(org.springframework.web.multipart.support.MissingServletRequestPartException::class, org.springframework.web.bind.MissingServletRequestParameterException::class)
+    fun missingPart(): ResponseEntity<ApiError> = ResponseEntity.badRequest().body(ApiError("MISSING_UPLOAD_PART", "Completá el archivo y los parámetros requeridos."))
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException::class)
+    fun unsupportedMedia(): ResponseEntity<ApiError> = ResponseEntity.status(415).body(ApiError("UNSUPPORTED_MEDIA_TYPE", "El formato de la solicitud no está admitido."))
+
     @ExceptionHandler(ApiFailure::class)
     fun failure(exception: ApiFailure): ResponseEntity<ApiError> {
         val response = ResponseEntity.status(exception.status)

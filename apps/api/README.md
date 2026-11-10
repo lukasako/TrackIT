@@ -1,6 +1,6 @@
 # Track IT API
 
-Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos, categorías, asignaciones y devoluciones, además de consultas de activos propios. Los demás endpoints de negocio se incorporarán por módulos.
+Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos, categorías, asignaciones, devoluciones, onboarding y offboarding, además de consultas de activos propios. Los demás endpoints de negocio se incorporarán por módulos.
 
 ## Versiones
 
@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -83,7 +83,7 @@ No se agregan IPs al código frontend. Las futuras integraciones usarán VITE_AP
 
 `src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
 
-AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Checklists, solicitudes, envíos y notificaciones se incorporarán en migraciones posteriores. Las consultas de perfil y sesiones ya aplican autorización por identidad; las operaciones de los demás módulos todavía no están implementadas.
+AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Solicitudes, envíos y notificaciones se incorporarán en migraciones posteriores. Los checklists de empleado se persisten desde V7. Las consultas de perfil y sesiones ya aplican autorización por identidad; las operaciones de los demás módulos todavía no están implementadas.
 
 ## Actualizar una instalación local
 
@@ -242,7 +242,54 @@ El listado admite q, status (ACTIVE/RETURNED), assetId, userId, page (desde 0), 
 
 Los cambios usan bloqueos transaccionales coordinados con la gestión de usuarios y bloquean el activo antes de modificar su asignación. Esto permite validar al destinatario frente a su inactivación y coordinar asignaciones con cambios de estado operativo. La restricción única parcial de PostgreSQL sigue impidiendo dos asignaciones abiertas del mismo activo. Los lotes bloquean los activos en orden estable. Se rechazan fechas del servidor anteriores a movimientos ya registrados; no se admite cargar fechas históricas desde estos endpoints.
 
-Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Notificaciones, envíos y checklists se incorporarán con sus módulos.
+Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Notificaciones y envíos se incorporarán con sus módulos; los procesos de empleado vinculan las asignaciones mediante V7.
+
+## Onboarding y offboarding
+
+| Método y ruta | Uso |
+|---|---|
+| GET /api/v1/employee-lifecycles | Listado con q, type, status, userId, page y size |
+| GET /api/v1/employee-lifecycles/{id} | Detalle, checklist, requerimientos y contadores |
+| POST /api/v1/employee-lifecycles | Inicio de proceso sobre un usuario registrado; responde 201 y Location |
+| PUT /api/v1/employee-lifecycles/{id} | Reemplazo de fechas planificadas y notes |
+| PUT /api/v1/employee-lifecycles/{id}/requirements | Reemplazo de necesidades por categoría para onboarding |
+| PUT /api/v1/employee-lifecycles/{id}/tasks/{taskId} | Completar o reabrir una tarea con completed |
+| GET /api/v1/employee-lifecycles/{id}/assignments | Resúmenes de asignaciones vinculadas al proceso |
+| PUT /api/v1/employee-lifecycles/{id}/assignments/{assignmentId} | Vincular una asignación; repetible sin duplicar el vínculo |
+| GET /api/v1/employee-lifecycles/{id}/pending-assets | Asignaciones todavía abiertas durante un offboarding no completado |
+| POST /api/v1/employee-lifecycles/{id}/complete | Cierre validado del proceso |
+| POST /api/v1/employee-lifecycles/{id}/cancel | Cancelación conservando tareas y relaciones |
+| POST /api/v1/employee-lifecycles/{id}/reactivate | Reactivación de un proceso cancelado |
+| GET /api/v1/employee-lifecycles/{id}/history | Acciones del proceso; solo ADMIN/IT_SUPPORT |
+
+ADMIN, HR e IT_SUPPORT coordinan procesos y consultan todos. MANAGER consulta únicamente los de sus colaboradores directos y participa en las tareas autorizadas. El servidor aplica ese alcance antes de búsqueda, filtros, conteos y paginación, y responde 404 para procesos ajenos. EMPLOYEE no tiene acceso a este módulo, tampoco a su propio proceso. La consulta personal de activos mantiene /api/v1/me/assets. page comienza en 0 y size permite 1–100. El listado ordena por creación descendente e incluye el checklist; el detalle agrega requirements, linkedAssignmentCount y pendingAssignmentCount. Los listados paginados conservan items, page, size, totalElements y totalPages.
+
+| Actor | Tareas que puede completar o reabrir |
+|---|---|
+| ADMIN | Todas |
+| HR | account, orientation, date, documentation, confirmation |
+| IT_SUPPORT | access, equipment, delivery, assets |
+| MANAGER | account, orientation, date, dentro de su equipo |
+
+Manager no inicia, edita, cierra, cancela ni reactiva procesos. Solo ADMIN/IT_SUPPORT vinculan manualmente asignaciones. Los resúmenes de equipos del proceso, visibles a quienes consultan ese proceso, excluyen comentarios internos de asignación/devolución, domicilios y credenciales; no conceden acceso al historial global de asignaciones de CU-15. Los historiales de acciones siguen reservados a ADMIN/IT_SUPPORT conforme a CU-34.
+
+El alta recibe userId, type (ONBOARDING/OFFBOARDING), startDate, targetDate y notes opcional (hasta 1000 caracteres). targetDate debe ser igual o posterior a startDate. Las fechas son planificación, no fechas de ejecución impuestas por el cliente. La cuenta se registra previamente mediante /api/v1/users por ADMIN/IT_SUPPORT; iniciar un proceso no duplica usuarios ni concede a HR permisos generales de edición de cuentas. Onboarding requiere usuario activo. Offboarding admite también usuarios ya inactivos para recuperar sus equipos pendientes.
+
+Cada proceso nace IN_PROGRESS con sus cinco tareas del frontend, guardadas como registros propios. Las tareas tienen UUID y code estable, orden, obligatoriedad, estado, fecha y responsable de completado. No se aceptan tareas, required, estado, fechas de completado ni responsables arbitrarios desde el cliente. Una tarea reabierta conserva los eventos anteriores y limpia su completado actual. No hay editor de plantillas ni módulo genérico de auditoría.
+
+Solo puede haber un proceso IN_PROGRESS del mismo tipo por usuario, respaldado por un índice único parcial. Se conservan los procesos previos, incluso cancelados. Cancelar no devuelve equipos ni cambia la cuenta. Reactivar conserva el checklist y comprueba nuevamente unicidad y elegibilidad. Un proceso COMPLETED permanece cerrado; las operaciones repetidas de cierre/cancelación/reactivación ya aplicadas no duplican eventos. No existe borrado físico por API.
+
+Onboarding admite requirements en el alta o mediante PUT con items. Cada elemento contiene categoryId, quantity (1–100) y description opcional (hasta 1000 caracteres); se permiten hasta 50 categorías diferentes. Una nueva necesidad requiere categoría activa. Reemplazar conserva la identidad de las necesidades que mantienen su categoría; se pueden mantener referencias existentes a categorías luego inactivadas. Los requerimientos vacíos permiten incorporaciones que no necesitan equipamiento.
+
+Soporte realiza las asignaciones mediante sus endpoints y las vincula al proceso. La asignación debe pertenecer al empleado. Para onboarding debe estar abierta al vincularla. fulfilledQuantity y remainingQuantity se calculan sobre las asignaciones vinculadas que siguen abiertas y cuyos activos están ACTIVE; no sobre simples marcas del checklist ni sobre equipos de otras personas. Confirmar delivery valida las necesidades actuales. Cerrar revalida todas las tareas obligatorias, cantidades y, si hay equipamiento requerido, la confirmación de entrega. Los contadores de necesidades reflejan el estado actual de los vínculos; las fechas y estados históricos del proceso y movimientos se conservan.
+
+Offboarding toma inicialmente las asignaciones abiertas del usuario y calcula pendientes en la base en cada consulta o intento de cierre. Las devoluciones se registran en el módulo de asignaciones, con condición y ubicación de recepción, incluso parcialmente. Marcar assets como completada exige que no queden asignaciones abiertas. El cierre vuelve a comprobarlo aunque esa tarea se hubiera completado antes; marcar un activo LOST no equivale a devolverlo. Se conservan también vínculos con asignaciones devueltas durante el proceso. Un offboarding completado no muestra como pendientes los activos de un eventual reingreso posterior.
+
+Completar offboarding inactiva la cuenta en la misma transacción y conserva sus datos, roles y movimientos. El trigger de sesiones revoca sus tokens. HR/Soporte pueden cerrar egresos de HR, MANAGER y EMPLOYEE; solo ADMIN puede cerrar egresos de ADMIN/IT_SUPPORT. Se aplica la misma política de protección del último ADMIN activo y de la propia cuenta que en gestión de usuarios. Si la cuenta ya estaba inactiva, se cierra el proceso sin crear otra transición de usuario. Una falla de validación revierte el proceso, la inactivación y sus eventos. Los cambios se coordinan mediante el mismo bloqueo transaccional que usuarios y asignaciones, evitando que un alta de asignación y un cierre de egreso confirmen un resultado incompatible.
+
+V7 crea employee_lifecycles, lifecycle_tasks, lifecycle_asset_requirements y lifecycle_assignments con UUID, claves foráneas, restricciones de fechas y completado, unicidad de tareas/categorías por proceso y de vínculos. PostgreSQL rechaza vínculos de asignaciones de otra persona. Se registran eventos contextuales de creación, edición, tareas, necesidades, vínculos y estados, sin copiar notes o descripciones privadas al historial. Los vínculos y movimientos existentes se conservan al cerrar un proceso.
+
+Este bloque coordina preparación y entrega mediante tareas y asignaciones reales. La relación LifecycleShipment y sus modalidades SHIPMENT/OFFICE_PICKUP se implementarán junto con las tablas y operaciones de envíos; no se crean referencias ficticias a una tabla todavía inexistente. Web y mobile siguen utilizando sus maquetas y se integrarán posteriormente con estos contratos.
 
 ## Referencias de compatibilidad
 

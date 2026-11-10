@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import configure from "../app.config.ts";
 import type { ConfigContext } from "expo/config";
+import { execFileSync } from "node:child_process";
 
 const context = {
   config: { name: "Track IT", slug: "mobile" },
@@ -98,4 +99,62 @@ test("Android release rejects a non-HTTPS API before producing an APK", () => {
       assert.throws(() => configure(context), /HTTPS/);
     },
   );
+});
+test("generated Android manifest resolves Expo and Firebase notification metadata", () => {
+  const directory = mkdtempSync(join(tmpdir(), "trackit-android-manifest-"));
+  const file = join(directory, "google-services.json");
+  try {
+    writeFileSync(
+      file,
+      JSON.stringify({
+        project_info: { project_id: "trackit-dv" },
+        client: [
+          {
+            client_info: {
+              android_client_info: { package_name: "com.trackit.trackit" },
+            },
+          },
+        ],
+      }),
+    );
+    const output = execFileSync(
+      process.execPath,
+      ["node_modules/expo/bin/cli", "config", "--type", "introspect", "--json"],
+      {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          EXPO_NO_DOTENV: "1",
+          EAS_BUILD_PROFILE: "preview",
+          TRACKIT_PUSH_ENABLED: "true",
+          TRACKIT_APP_IDENTIFIER: "com.trackit.trackit",
+          TRACKIT_FIREBASE_PROJECT_ID: "trackit-dv",
+          GOOGLE_SERVICES_JSON: file,
+          EXPO_PUBLIC_API_BASE_URL: "https://api.example.invalid/api/v1",
+        },
+      },
+    );
+    const manifest =
+      JSON.parse(output)._internal.modResults.android.manifest.manifest;
+    const metadata = manifest.application[0]["meta-data"].map(
+      (entry: { $: Record<string, string> }) => entry.$,
+    );
+    const channel = metadata.find(
+      (entry: Record<string, string>) =>
+        entry["android:name"] ===
+        "com.google.firebase.messaging.default_notification_channel_id",
+    );
+    const color = metadata.find(
+      (entry: Record<string, string>) =>
+        entry["android:name"] ===
+        "com.google.firebase.messaging.default_notification_color",
+    );
+    assert.equal(manifest.$["xmlns:tools"], "http://schemas.android.com/tools");
+    assert.equal(channel["android:value"], "trackit");
+    assert.equal(channel["tools:replace"], "android:value");
+    assert.equal(color["android:resource"], "@color/notification_icon_color");
+    assert.equal(color["tools:replace"], "android:resource");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

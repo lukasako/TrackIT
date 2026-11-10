@@ -6,8 +6,10 @@ module.exports = function withNotificationMetadata(config) {
     manifest.$["xmlns:tools"] = "http://schemas.android.com/tools";
     const application = manifest.application?.[0];
     const replacements = {
-      "com.google.firebase.messaging.default_notification_channel_id": "android:value",
-      "com.google.firebase.messaging.default_notification_color": "android:resource",
+      "com.google.firebase.messaging.default_notification_channel_id":
+        "android:value",
+      "com.google.firebase.messaging.default_notification_color":
+        "android:resource",
     };
     for (const entry of application?.["meta-data"] ?? []) {
       const replacement = replacements[entry.$["android:name"]];

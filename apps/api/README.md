@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios; V9 incorpora códigos de solicitud, prioridad, responsable de aprobación, motivo de rechazo e ítems solicitados. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios; V9 incorpora códigos de solicitud, prioridad, responsable de aprobación, motivo de rechazo e ítems solicitados; V10 incorpora envíos, reservas, recepciones parciales y vínculos logísticos con procesos. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -242,7 +242,7 @@ El listado admite q, status (ACTIVE/RETURNED), assetId, userId, page (desde 0), 
 
 Los cambios usan bloqueos transaccionales coordinados con la gestión de usuarios y bloquean el activo antes de modificar su asignación. Esto permite validar al destinatario frente a su inactivación y coordinar asignaciones con cambios de estado operativo. La restricción única parcial de PostgreSQL sigue impidiendo dos asignaciones abiertas del mismo activo. Los lotes bloquean los activos en orden estable. Se rechazan fechas del servidor anteriores a movimientos ya registrados; no se admite cargar fechas históricas desde estos endpoints.
 
-Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Notificaciones y envíos se incorporarán con sus módulos; los procesos de empleado vinculan las asignaciones mediante V7.
+Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Los procesos de empleado vinculan las asignaciones mediante V7; V10 incorpora envíos y recepciones parciales. Las notificaciones se incorporarán con su módulo.
 
 ## Onboarding y offboarding
 
@@ -289,7 +289,7 @@ Completar offboarding inactiva la cuenta en la misma transacción y conserva sus
 
 V7 crea employee_lifecycles, lifecycle_tasks, lifecycle_asset_requirements y lifecycle_assignments con UUID, claves foráneas, restricciones de fechas y completado, unicidad de tareas/categorías por proceso y de vínculos. PostgreSQL rechaza vínculos de asignaciones de otra persona. Se registran eventos contextuales de creación, edición, tareas, necesidades, vínculos y estados, sin copiar notes o descripciones privadas al historial. Los vínculos y movimientos existentes se conservan al cerrar un proceso.
 
-Este bloque coordina preparación y entrega mediante tareas y asignaciones reales. La relación LifecycleShipment y sus modalidades SHIPMENT/OFFICE_PICKUP se implementarán junto con las tablas y operaciones de envíos; no se crean referencias ficticias a una tabla todavía inexistente. Web y mobile siguen utilizando sus maquetas y se integrarán posteriormente con estos contratos.
+Este bloque coordina preparación y entrega mediante tareas y asignaciones reales. V10 implementa LifecycleShipment y las modalidades SHIPMENT/OFFICE_PICKUP junto con las operaciones de envíos y recepciones. Web y mobile siguen utilizando sus maquetas y se integrarán posteriormente con estos contratos.
 
 ## Solicitudes y aprobaciones
 
@@ -337,7 +337,7 @@ V8 crea requests, request_assets y request_comments; V9 agrega request_items y a
 
 Los eventos de creación, decisión, estado, responsable, cancelación y comentarios se conservan por solicitud, con actor y fecha, sin copiar descripciones, motivos ni cuerpos privados al historial. Este bloque no incorpora una pantalla independiente de auditoría. La generación de notificaciones persistidas, push y correo se conectará cuando esté implementado ese módulo. No se crean envíos ni asignaciones de activos automáticamente al aprobar o resolver una solicitud.
 
-### Actualización V8 a V9
+### Actualización V8 a V9 y V10
 
 V9 conserva identificadores, tipos, estados, fechas, referencias, comentarios y eventos existentes. Asigna códigos en orden de created_at/UUID e inicializa priority con MEDIUM, ya que V8 no almacenaba prioridad. approval_manager_id se obtiene del aprobador registrado, del actor del rechazo o, para pendientes, del Manager disponible durante la actualización; no reconstruye un responsable de presentación que V8 nunca guardó. Si no hay datos suficientes, permanece vacío hasta una decisión autorizada.
 
@@ -353,10 +353,47 @@ docker compose -p trackit-request-upgrade -f compose.test.yaml run --rm --no-dep
 docker compose -p trackit-request-upgrade -f compose.test.yaml down
 ```
 
-Ese proyecto utiliza PostgreSQL temporal separado. La prueba se niega a trabajar si encuentra migraciones aplicadas: no ejecutar el indicador especial contra una base con datos reales. Valida códigos, revisión asignada y rechazos recuperables o ambiguos, y compara íntegramente los campos y registros anteriores antes y después de V9.
+Ese proyecto utiliza PostgreSQL temporal separado. La prueba se niega a trabajar si encuentra migraciones aplicadas: no ejecutar el indicador especial contra una base con datos reales. Valida códigos, revisión asignada y rechazos recuperables o ambiguos, y compara íntegramente los campos y registros anteriores antes y después de V9. Luego aplica V10 y verifica que usuarios, inventario, asignaciones, procesos, solicitudes e historiales se conserven sin cambios.
 
 ## Referencias de compatibilidad
 
 - [Spring Boot: requisitos de Java y Gradle](https://docs.spring.io/spring-boot/system-requirements.html).
 - [Spring Security: validación JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html).
 - [OWASP: protección CSRF mediante encabezados y CORS](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#employing-custom-request-headers-for-ajaxapi).
+
+### Envíos y recepciones
+
+V10 incorpora shipments, shipment_assets, shipment_receipts, shipment_receipt_items y lifecycle_shipments. Agrega código único, origen y destino registrados, solicitud opcional, reservas por equipo y restricciones de integridad para recepciones parciales. No modifica V1–V9 ni agrega datos demostrativos.
+
+ADMIN/IT_SUPPORT administran los envíos y registran las recepciones. ADMIN/IT_SUPPORT/HR consultan globalmente; MANAGER consulta los propios y los de su equipo directo; EMPLOYEE solo los propios. Los endpoints /me siempre usan el usuario de la sesión, incluso para roles con acceso global. Recursos fuera de alcance responden 404. Solo ADMIN/IT_SUPPORT consultan el historial contextual.
+
+| Método | Recurso | Operación |
+| --- | --- | --- |
+| GET, POST | /api/v1/shipments | Consulta paginada o creación |
+| GET | /api/v1/shipments/sites | Oficinas y depósitos activos para gestores |
+| GET, PUT | /api/v1/shipments/{id} | Detalle o reemplazo de metadatos |
+| PUT | /api/v1/shipments/{id}/status | Transición operativa |
+| GET, POST | /api/v1/shipments/{id}/receipts | Recepciones cronológicas o confirmación de unidades |
+| GET | /api/v1/shipments/{id}/history | Acciones del envío |
+| GET | /api/v1/me/shipments | Consulta personal paginada |
+| GET | /api/v1/me/shipments/{id} | Detalle personal |
+| GET | /api/v1/me/shipments/{id}/receipts | Recepciones del envío propio |
+| GET | /api/v1/employee-lifecycles/{id}/shipments | Logística del proceso dentro del alcance autorizado |
+
+La consulta general acepta q, status, deliveryMethod, direction, purpose, recipientId, page y size (1–100). Ordena por creación descendente y UUID. q busca código, seguimiento, destinatario y destino. Las consultas personales aceptan q, status, page y size; la consulta de sedes acepta q, page y size. Todas devuelven el formato paginado habitual. La API no provee integración con transportistas: trackingNumber conserva el identificador registrado por un gestor.
+
+El alta requiere recipientId, deliveryMethod (SHIPMENT u OFFICE_PICKUP), direction (OUTBOUND o RETURN), purpose, siteLocationId y assetIds (1–50 UUID diferentes). Acepta requestId, lifecycleId, expectedDeliveryDate, trackingNumber y notes opcionales. El servidor asigna código ENV-año-secuencia, PENDING, actor y fechas. siteLocationId referencia una sede existente; /sites permite seleccionarla. El retiro presencial exige una oficina y no admite trackingNumber. El envío físico exige un domicilio registrado, activo y completo. OUTBOUND sale de la sede y llega al domicilio; RETURN hace el recorrido inverso. En retiro presencial ambos extremos son la oficina. Las ubicaciones quedan referenciadas; cambiar posteriormente el domicilio del usuario crea otra ubicación y conserva el destino original del envío.
+
+Las finalidades son ONBOARDING, ASSET_CHANGE, NEW_ASSET, EXTRA_ASSET y OFFBOARDING. OFFBOARDING exige RETURN; ONBOARDING/NEW_ASSET/EXTRA_ASSET exigen OUTBOUND; ASSET_CHANGE permite ambas direcciones. La maqueta utiliza EQUIPMENT_CHANGE y NEW_EQUIPMENT: al integrarla deberán adaptarse a ASSET_CHANGE y NEW_ASSET respectivamente. También deberá incorporar PARTIALLY_DELIVERED. Los frontends todavía no fueron modificados.
+
+OUTBOUND exige destinatario activo y equipos ACTIVE, sin asignación abierta, sin otra reserva y con ubicación base igual a la sede de origen. RETURN exige una asignación abierta de cada equipo al destinatario y admite usuarios inactivos o equipos LOST/INACTIVE. La reserva impide asignaciones, devoluciones o reasignaciones manuales y cambios de ubicación base. Cancelar antes del despacho libera las unidades; recibir una unidad libera únicamente su reserva.
+
+El flujo es PENDING → APPROVED → PREPARING → IN_TRANSIT para envío físico. El retiro por oficina recibe directamente desde PREPARING. Una recepción incompleta produce PARTIALLY_DELIVERED y la última produce DELIVERED con deliveredAt. Solo se permite cancelar desde PENDING/APPROVED/PREPARING. DELIVERED y PARTIALLY_DELIVERED se obtienen mediante recepciones, nunca mediante un cambio manual de estado. PUT del envío reemplaza únicamente expectedDeliveryDate, trackingNumber y notes; los campos omitidos se limpian. No permite cambiar destinatario, unidades, finalidad, modalidad, ubicaciones ni vínculos. Los envíos terminales no admiten edición.
+
+POST /receipts recibe items (1–50 renglones distintos) y notes opcional. Cada ítem contiene shipmentAssetId (el id del renglón devuelto en assets, no el UUID del activo), condition (NEW/GOOD/FAIR/POOR) y notes opcional. Actor y fecha se obtienen en el servidor. En una única transacción registra la recepción, actualiza la condición y crea la asignación OUTBOUND o cierra la asignación RETURN trasladando su ubicación base a la sede receptora. Conserva el estado operativo del equipo. Las unidades pendientes siguen reservadas. Ante cualquier error se revierte toda esa recepción, incluidos movimientos y eventos. Una unidad ya recibida produce 409; ante una respuesta perdida consultar detalle/recepciones antes de reintentar.
+
+requestId solo vincula solicitudes de activos aprobadas/en gestión, del mismo destinatario: ASSET_CHANGE corresponde a ASSET_CHANGE; NEW_ASSET/EXTRA_ASSET corresponden a NEW_ASSET. No crea ni aprueba una solicitud. Una solicitud con logística pendiente no puede resolverse/cerrarse; una con envíos sin cancelar no puede cancelarse. Aprobar o resolver una solicitud no crea envíos automáticamente.
+
+lifecycleId vincula un proceso IN_PROGRESS del mismo empleado: ONBOARDING/OUTBOUND u OFFBOARDING/RETURN. Las recepciones incorporan las asignaciones reales a lifecycle_assignments y conservan eventos en ambos recursos. No se puede completar o cancelar un proceso con envíos vinculados pendientes. El cierre de offboarding también exige que el empleado no tenga otros envíos abiertos ni equipos por devolver. La creación y validación de tareas mantiene la distribución de responsabilidades del bloque de procesos.
+
+Los bloqueos coordinan estas operaciones con usuarios, solicitudes, procesos y asignaciones. PostgreSQL impide una segunda reserva pendiente, movimientos manuales sobre equipos reservados, recepciones fuera de etapa, unidades duplicadas o de otro envío y estados de entrega incompatibles con las recepciones. Los historiales conservan actor, fecha, acción y referencias técnicas; no duplican domicilios ni comentarios privados. Notificaciones persistidas y push se conectarán en su bloque correspondiente.

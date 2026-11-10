@@ -13,7 +13,7 @@ import java.util.UUID
 @EnabledIfEnvironmentVariable(named = "RUN_REQUEST_UPGRADE_TEST", matches = "true")
 class RequestSchemaUpgradeTest {
     @Test
-    fun `V9 preserves populated V8 requests and backfills only known review metadata`() {
+    fun `V9 backfills known review metadata and V10 preserves populated previous tables`() {
         val url = requireNotNull(System.getenv("DB_URL"))
         val password = requireNotNull(System.getenv("DB_MIGRATOR_PASSWORD"))
         DriverManager.getConnection(url, "trackit_migrator", password).use { connection ->
@@ -73,13 +73,15 @@ class RequestSchemaUpgradeTest {
             execute("insert into trackit.asset_categories (id,name,created_at) values (?,'Legacy category',now())", category)
             execute("insert into trackit.assets (id,asset_tag,name,model,status,condition,category_id,location_id,created_at,updated_at) values (?,?,'Test','Test','ACTIVE','GOOD',?,?,now(),now())", asset, "Legacy-$asset", category, location)
             execute("insert into trackit.request_assets (id,request_id,asset_id,created_at) values (?,?,?,?)", UUID.randomUUID(), approved, asset, created)
+            execute("insert into trackit.asset_assignments (id,asset_id,user_id,assigned_by_user_id,assigned_at,assigned_condition,created_at) values (?,?,?,?,now(),'GOOD',now())", UUID.randomUUID(), asset, user, oldManager)
+            execute("insert into trackit.employee_lifecycles (id,user_id,type,status,start_date,target_date,created_by_user_id,created_at,updated_at) values (?,?,'OFFBOARDING','IN_PROGRESS',current_date,current_date+7,?,now(),now())", UUID.randomUUID(), user, oldManager)
             val originalSql = "select id,title,description,type,status,requested_by_user_id,approved_by_user_id,assigned_to_user_id,approval_date,resolved_at,created_at,updated_at from trackit.requests order by id"
             val before = rows(connection, originalSql)
             val comments = rows(connection, "select * from trackit.request_comments order by id")
             val audits = rows(connection, "select * from trackit.audit_logs order by id")
             val references = rows(connection, "select * from trackit.request_assets order by id")
             val previousMigrations = rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history order by installed_rank")
-            assertThat(flyway("latest").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(flyway("9").migrate().migrationsExecuted).isEqualTo(1)
             assertThat(rows(connection, originalSql)).isEqualTo(before)
             assertThat(rows(connection, "select * from trackit.request_comments order by id")).isEqualTo(comments)
             assertThat(rows(connection, "select * from trackit.audit_logs order by id")).isEqualTo(audits)
@@ -94,7 +96,18 @@ class RequestSchemaUpgradeTest {
             assertThat(rows(connection, "select rejection_reason from trackit.requests where id='$ambiguous'")).isEqualTo(listOf(listOf(null)))
             assertThat(rows(connection, "select count(*) from trackit.request_items")).isEqualTo(listOf(listOf("0")))
             assertThat(rows(connection, "select nextval('trackit.request_code_sequence')")).isEqualTo(listOf(listOf("6")))
-            assertThat(flyway("latest").validateWithResult().validationSuccessful).isTrue()
+            assertThat(flyway("9").validateWithResult().validationSuccessful).isTrue()
+            val tables = listOf("users", "user_roles", "locations", "asset_categories", "assets", "asset_assignments",
+                "employee_lifecycles", "requests", "request_assets", "request_comments", "request_items", "audit_logs")
+            val populatedV9 = tables.associateWith { rows(connection, "select * from trackit.$it order by id") }
+            val migrationsV9 = rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history order by installed_rank")
+            assertThat(flyway("10").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(tables.associateWith { rows(connection, "select * from trackit.$it order by id") }).isEqualTo(populatedV9)
+            assertThat(rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history where version <> '10' order by installed_rank")).isEqualTo(migrationsV9)
+            listOf("shipments", "shipment_assets", "shipment_receipts", "shipment_receipt_items", "lifecycle_shipments").forEach {
+                assertThat(rows(connection, "select count(*) from trackit.$it")).isEqualTo(listOf(listOf("0")))
+            }
+            assertThat(flyway("10").validateWithResult().validationSuccessful).isTrue()
         }
     }
 

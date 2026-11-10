@@ -1,0 +1,11 @@
+services:
+  api:
+    environment:
+      PUSH_ENABLED: 'true'
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:?Falta FCM_PROJECT_ID}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase_credentials
+    secrets: [firebase_credentials]
+
+secrets:
+  firebase_credentials:
+    file: ${FCM_CREDENTIALS_FILE:?Falta FCM_CREDENTIALS_FILE externo}

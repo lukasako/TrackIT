@@ -1,0 +1,52 @@
+name: trackit
+
+services:
+  db:
+    image: postgres:17.11-bookworm@sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994
+    environment:
+      POSTGRES_DB: trackit
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_POSTGRES_PASSWORD:?Defini DB_POSTGRES_PASSWORD en .env}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Defini DB_MIGRATOR_PASSWORD en .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Defini DB_APP_PASSWORD en .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/01-create-roles.sh:/docker-entrypoint-initdb.d/01-create-roles.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d trackit"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./apps/api
+      target: runtime
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/trackit?currentSchema=trackit
+      JWT_SECRET_BASE64: ${JWT_SECRET_BASE64:?Defini JWT_SECRET_BASE64 en .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      PUSH_ENABLED: ${PUSH_ENABLED:-false}
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:-}
+      PUSH_TOKEN_KEY_BASE64: ${PUSH_TOKEN_KEY_BASE64:-}
+      ALERTS_ENABLED: ${ALERTS_ENABLED:-true}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Defini DB_APP_PASSWORD en .env}
+      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD:?Defini DB_MIGRATOR_PASSWORD en .env}
+    ports:
+      - "${API_BIND_ADDRESS:-127.0.0.1}:${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://localhost:8080/actuator/health/readiness > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

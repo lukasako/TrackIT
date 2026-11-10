@@ -1,0 +1,12 @@
+services:
+  api:
+    environment:
+      PUSH_ENABLED: "true"
+      FCM_PROJECT_ID: ${FCM_PROJECT_ID:?Defini FCM_PROJECT_ID en .env}
+      PUSH_TOKEN_KEY_BASE64: ${PUSH_TOKEN_KEY_BASE64:?Defini PUSH_TOKEN_KEY_BASE64 en .env}
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase_credentials
+    secrets:
+      - firebase_credentials
+secrets:
+  firebase_credentials:
+    file: ${FCM_CREDENTIALS_FILE:?Defini la ruta externa FCM_CREDENTIALS_FILE en .env}

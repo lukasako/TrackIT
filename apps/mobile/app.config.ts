@@ -1,10 +1,38 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 export default ({ config }: ConfigContext): ExpoConfig => {
   const release =
     process.env.EAS_BUILD_PROFILE === "production" ||
     process.env.EAS_BUILD_PROFILE === "preview";
   const push = process.env.TRACKIT_PUSH_ENABLED === "true";
-  const identifier = process.env.TRACKIT_APP_IDENTIFIER;
+  const identifier =
+    process.env.TRACKIT_APP_IDENTIFIER || "com.trackit.trackit";
+  const googleServicesFile =
+    process.env.GOOGLE_SERVICES_JSON || "../google-services.json";
+  const firebaseProject =
+    process.env.TRACKIT_FIREBASE_PROJECT_ID || "trackit-dv";
+  if (push && existsSync(resolve(googleServicesFile))) {
+    const firebase = JSON.parse(
+      readFileSync(resolve(googleServicesFile), "utf8"),
+    );
+    if (firebase.type === "service_account" || firebase.private_key)
+      throw new Error(
+        "Una cuenta de servicio no debe incluirse en la app. Usá google-services.json de Android.",
+      );
+    if (
+      firebase.project_info?.project_id !== firebaseProject ||
+      !firebase.client?.some(
+        (client: {
+          client_info?: { android_client_info?: { package_name?: string } };
+        }) =>
+          client.client_info?.android_client_info?.package_name === identifier,
+      )
+    )
+      throw new Error(
+        "La configuración Firebase no coincide con el proyecto y paquete Android de Track IT.",
+      );
+  }
   const api = process.env.EXPO_PUBLIC_API_BASE_URL;
   if (release) {
     const url = api ? new URL(api) : null;
@@ -23,36 +51,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         "Release requiere identificador válido y API HTTPS terminada en /api/v1, sin credenciales ni parámetros.",
       );
   }
-  const platform = process.env.EAS_BUILD_PLATFORM;
-  if (
-    push &&
-    ((!process.env.GOOGLE_SERVICES_JSON && platform !== "ios") ||
-      (!process.env.GOOGLE_SERVICE_INFO_PLIST && platform !== "android"))
-  )
-    throw new Error(
-      "Push requiere la configuración Firebase de cada plataforma que se va a compilar.",
-    );
   return {
     ...config,
     name: "Track IT",
-    slug: config.slug ?? "mobile",
+    slug: config.slug ?? "trackit",
     scheme: "trackit",
-    ios: {
-      ...config.ios,
-      bundleIdentifier: identifier ?? "com.trackit.mobile.dev",
-      ...(push
-        ? {
-            googleServicesFile: process.env.GOOGLE_SERVICE_INFO_PLIST,
-            entitlements: { "aps-environment": "production" },
-            infoPlist: { UIBackgroundModes: ["remote-notification"] },
-          }
-        : {}),
-    },
+    platforms: ["android"],
     android: {
       ...config.android,
       allowBackup: false,
-      package: identifier ?? "com.trackit.mobile.dev",
-      ...(push ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
+      package: identifier,
+      ...(push ? { googleServicesFile } : {}),
     },
     extra: {
       ...config.extra,
@@ -69,17 +78,20 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         "expo-build-properties",
         {
           android: { usesCleartextTraffic: !release },
-          ...(push ? { ios: { useFrameworks: "static" } } : {}),
         },
       ],
       ...(push
         ? [
             "@react-native-firebase/app",
             "@react-native-firebase/messaging",
-            ["expo-notifications", { defaultChannel: "trackit" }] as [
-              string,
-              Record<string, unknown>,
-            ],
+            [
+              "expo-notifications",
+              {
+                defaultChannel: "trackit",
+                icon: "./assets/notification-icon.png",
+                color: "#087F8C",
+              },
+            ] as [string, Record<string, unknown>],
           ]
         : []),
     ],

@@ -25,20 +25,35 @@ El logout borra la sesión local y solicita revocación en el servidor. Si no se
 
 Las rutas se implementan con Expo Router conforme a `AGENTS.md`; conservan el diseño de las pantallas. Los estados y tipos de solicitud mantienen los valores del DER/API y solo traducen sus etiquetas. RESOLVED continúa pendiente de cierre hasta CLOSED, REJECTED o CANCELLED, según RequestFlow del backend. Los contadores usan totales de servidor, no el tamaño de la primera página.
 
-## Firebase y push
+## Firebase y push Android
 
-Push permanece desactivado hasta configurar Firebase y compilar una app propia. Expo Go permite probar el flujo de API sin push; no verifica Firebase nativo.
+La entrega actual es únicamente APK Android. Firebase está registrado con paquete `com.trackit.trackit` y proyecto `trackit-dv`. La configuración valida que el JSON corresponda a ambos y rechaza archivos de cuenta de servicio dentro de la app. No se necesita configurar iOS, APNs ni una membresía Apple para esta entrega.
 
-1. Crear un proyecto Firebase y registrar las aplicaciones Android/iOS con el identificador definitivo `TRACKIT_APP_IDENTIFIER`. Usar el mismo proyecto que el backend.
-2. Guardar `google-services.json` y `GoogleService-Info.plist` fuera del repositorio. Configurar las rutas locales con `GOOGLE_SERVICES_JSON` y `GOOGLE_SERVICE_INFO_PLIST` (en compilaciones de una sola plataforma se exige únicamente su archivo). En Expo Build utilizar variables de entorno de tipo archivo. Nunca incluir una cuenta de servicio Firebase en la app.
-3. Configurar APNs en Firebase y la firma/capacidad push de Apple para iPhone. No enviar el token APNs al backend: React Native Firebase obtiene el token FCM correspondiente.
-4. Definir `TRACKIT_PUSH_ENABLED=true`, `EXPO_PROJECT_ID` del proyecto Expo existente y las variables de conexión en el entorno de compilación. El slug/owner deben coincidir con el proyecto existente; ajustar `app.json` si ese proyecto tiene otro slug. No ejecutar `eas init` para crear un proyecto duplicado.
-5. Configurar en el backend las credenciales externas y cifrado de dispositivos según su README; habilitar `PUSH_ENABLED` solo después. No agregar esos secretos a variables `EXPO_PUBLIC_*`.
-6. Compilar e instalar una development build o APK. Desde Perfil activar push y conceder permiso. El token se asocia a la sesión MOBILE y a un UUID de instalación; se actualiza al rotar el token y al volver al primer plano. Desactivar solicita la baja de esa instalación en el backend. El logout revoca la sesión y el backend deja de enviarle mensajes.
+El ícono monocromo de notificaciones usa la marca existente de la app y se configura para FCM y Expo Notifications.
+
+El archivo local se conserva en `apps/google-services.json`, excluido de Git. `.env.example` apunta a `../google-services.json` desde `apps/mobile`. La configuración de Firebase para Android contiene identificadores del cliente; la credencial privada de servidor es un archivo diferente y nunca debe entrar en la app.
+
+Expo Go sirve para consultar la API, pero FCM nativo requiere una development build o APK propia. Los perfiles EAS habilitan push Android; el registro efectivo también requiere que el backend esté configurado.
+
+1. Crear/vincular un proyecto EAS desde `apps/mobile` con `npx eas-cli@latest login` y `npx eas-cli@latest init`. El slug actual es `trackit`. Hasta ahora se usó Expo Go; si ya existe un proyecto EAS, vincular ese en lugar de crear otro. Con la configuración dinámica, si EAS indica que no puede escribir el ID automáticamente, copiar el ID informado a `EXPO_PROJECT_ID` en `.env.local` y en los entornos EAS. Registrar su `EXPO_PROJECT_ID` y conservar el slug/owner que configure EAS.
+2. En el entorno EAS `preview` y posteriormente `production`, configurar `GOOGLE_SERVICES_JSON` como variable de tipo archivo, cargando el JSON Android. El archivo local ignorado no se sube automáticamente con Git. Configurar también `EXPO_PROJECT_ID` y `EXPO_PUBLIC_API_BASE_URL` (HTTPS terminada en `/api/v1`). El identificador, proyecto Firebase y habilitación de push están definidos en `eas.json`. Las variables necesarias durante la resolución local de configuración deben estar disponibles también en `.env.local`.
+3. Configurar el backend con `FCM_PROJECT_ID=trackit-dv`, `PUSH_TOKEN_KEY_BASE64` (32 bytes aleatorios en Base64, estable e independiente del secreto JWT) y `FCM_CREDENTIALS_FILE`, apuntando a una cuenta de servicio de Firebase guardada fuera del repositorio. Se obtiene en Firebase → Configuración del proyecto → Cuentas de servicio, o mediante una identidad de servidor equivalente, con permiso para enviar por FCM HTTP v1. Verificar que Firebase Cloud Messaging API esté habilitada. Nunca colocar esa clave en mobile, EAS ni variables `EXPO_PUBLIC_*`.
+4. En la rama/entorno que contiene el backend, usar `docker compose -f compose.yaml -f compose.push.yaml up --build -d --wait`. El override monta la credencial y habilita el proveedor. El JSON Android por sí solo no habilita el envío desde Spring.
+5. Compilar e instalar una development build o APK. Desde Perfil activar push y conceder permiso. El token se asocia a la sesión MOBILE y a un UUID de instalación; se actualiza al rotar el token y al volver al primer plano. Desactivar solicita la baja de esa instalación en el backend. El logout revoca la sesión y el backend deja de enviarle mensajes.
 
 Se utiliza FCM directo con React Native Firebase 27.1 y sus APIs de token compatibles con el contrato actual del servidor. No activar el modo FID sin migrar ambos extremos. El contenido visible es genérico; al tocar un aviso se abre únicamente un ID de notificación validado y se consulta el detalle personal autenticado. Las URLs recibidas en mensajes no se ejecutan. La app no usa Firebase Authentication.
 
-Verificar en Android e iPhone: permiso concedido/denegado, primer plano, segundo plano, app cerrada, apertura del detalle, cambio de cuenta, logout, reintento de registro y renovación de token. Un mensaje de prueba de consola sin `data.notificationId` no valida el flujo completo del backend. La entrega real requiere Firebase/APNs y dispositivos, y no queda verificada por compilar JavaScript.
+Verificar en un Android físico con Google Play Services: permiso concedido/denegado, primer plano, segundo plano, app cerrada, apertura del detalle, cambio de cuenta, logout, reintento de registro y renovación de token. Un mensaje de prueba de consola sin `data.notificationId` no valida el flujo completo del backend. La entrega real no queda verificada por compilar JavaScript.
+
+## Orden para cerrar producción
+
+Se puede desplegar API y PostgreSQL antes de integrar el frontend web. Mobile necesita esa dirección para conectarse desde otros dispositivos; los cambios de clientes no requieren publicar todo simultáneamente.
+
+1. Confirmar un servidor compatible con Java 21/Docker y PostgreSQL persistente. El plan de web hosting compartido no acredita por sí solo esas capacidades. En DonWeb, la documentación de [Web Hosting Full](https://donweb.com/es-ar/web-hosting) publica PHP/MySQL y no acredita Java/Docker/PostgreSQL. [Cloud Server con Docker](https://soporte.donweb.com/es/articles/16148070-cloud-iaas-instalar-docker-en-el-cloud-server) sí permite Compose, y [PostgreSQL está documentado para Cloud Server](https://soporte.donweb.com/es/articles/16140015-cloud-iaas-instalar-postgresql-en-el-cloud-server). Esa es la familia compatible para desplegar nuestros contenedores. No hace falta instalar la imagen Click&Go de PostgreSQL además de Docker: la base del proyecto corre en Compose.
+2. Desplegar backend, migraciones, secretos externos, volumen persistente, backups y HTTPS para el subdominio de API. Mantener PostgreSQL fuera de la red pública y restringir los endpoints administrativos mediante la autorización existente.
+3. Configurar FCM en el servidor y vincular EAS; completar las variables anteriores.
+4. Generar una APK preview contra ese entorno y validar login/renovación/logout, activos, solicitudes/comentarios, lectura de avisos y push real desde un evento de negocio.
+5. Corregir los hallazgos, repetir las pruebas, generar APK final firmada y conservar firma y configuración de entrega fuera de Git. La integración web, SMTP y el despliegue web continúan en sus bloques correspondientes.
 
 ## APK y validación
 
@@ -46,7 +61,6 @@ Verificar en Android e iPhone: permiso concedido/denegado, primer plano, segundo
 npm run check
 npx expo-doctor
 npx expo export --platform android --output-dir /tmp/trackit-mobile-android
-npx expo export --platform ios --output-dir /tmp/trackit-mobile-ios
 npx eas-cli@latest build --platform android --profile preview
 ```
 
@@ -61,3 +75,5 @@ La prueba `tests/api.integration.test.ts` requiere un entorno aislado descartabl
 La revisión de dependencias corrigió vulnerabilidades compatibles y fija gRPC transitivo en una versión 1.x corregida. Al cerrar este bloque npm informa 0 altas/críticas y 10 moderadas en herramientas transitivas (glob/minimatch y sus dependientes). Sus correcciones requieren cambios mayores fuera del rango de Expo/ESLint actual; no se forzaron. Los mapas de fuentes de ambos bundles verificados no incluyen glob, minimatch ni gRPC. La revisión de las herramientas de compilación continúa pendiente; repetir la revisión antes de publicar y verificar también el binario firmado final.
 
 Validación de este bloque: lint sin advertencias, TypeScript, 10 pruebas unitarias del cliente, prueba de integración contra Spring/PostgreSQL en contenedores descartables, Expo Doctor 20/20, bundles Hermes Android/iOS y generación nativa CNG de ambas plataformas en una copia temporal. En el manifest Android release generado se verificó `usesCleartextTraffic=false` y `allowBackup=false`. No se generó ni instaló una APK, y las pruebas visuales en teléfono y la entrega push real siguen pendientes.
+
+Actualización Android/Firebase: lint y TypeScript correctos, 12 pruebas unitarias/configuración aprobadas; la prueba contra una API aislada se omite cuando no está levantada explícitamente. Se generó Android CNG con el JSON local real y se comprobó proyecto/paquete, bloqueo de HTTP y backups deshabilitados. Expo Doctor y el bundle Android también se verifican en este bloque. El envío push real, la vinculación de EAS y la APK firmada continúan pendientes de sus credenciales/entorno y dispositivo.

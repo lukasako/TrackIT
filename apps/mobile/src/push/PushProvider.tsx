@@ -32,6 +32,7 @@ const notificationId = (value: unknown): value is string =>
 export function PushProvider({ children }: { children: ReactNode }) {
   const { client, user } = useSession();
   const configured =
+    Platform.OS === "android" &&
     Constants.expoConfig?.extra?.pushEnabled === true &&
     Constants.executionEnvironment !== "storeClient";
   const [status, setStatus] = useState(

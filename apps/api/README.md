@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios; V9 incorpora códigos de solicitud, prioridad, responsable de aprobación, motivo de rechazo e ítems solicitados; V10 incorpora envíos, reservas, recepciones parciales y vínculos logísticos con procesos; V11 agrega notificaciones, alertas, renovaciones, dispositivos y entregas push. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios; V9 incorpora códigos de solicitud, prioridad, responsable de aprobación, motivo de rechazo e ítems solicitados; V10 incorpora envíos, reservas, recepciones parciales y vínculos logísticos con procesos; V11 agrega notificaciones, alertas, renovaciones, dispositivos y entregas push; V12 incorpora lotes técnicos de importación y comentarios de referencias documentales. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -81,7 +81,7 @@ No se agregan IPs al código frontend. Las futuras integraciones usarán VITE_AP
 
 ## Estructura
 
-`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments, lifecycle, requests, shipments, notifications, analytics y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
+`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments, lifecycle, requests, shipments, notifications, analytics, imports y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
 
 AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Los checklists se persisten desde V7, solicitudes desde V8–V9, envíos desde V10 y notificaciones/alertas desde V11. Cada bloque documenta abajo sus contratos, autorización y límites de integración.
 
@@ -337,7 +337,7 @@ V8 crea requests, request_assets y request_comments; V9 agrega request_items y a
 
 Los eventos de creación, decisión, estado, responsable, cancelación y comentarios se conservan por solicitud, con actor y fecha, sin copiar descripciones, motivos ni cuerpos privados al historial. Este bloque no incorpora una pantalla independiente de auditoría. V11 conecta notificaciones persistidas y la preparación de push. La integración de correo queda pendiente de seleccionar proveedor y alcance. No se crean envíos ni asignaciones de activos automáticamente al aprobar o resolver una solicitud.
 
-### Actualización V8 a V9, V10 y V11
+### Actualización V8 a V9, V10, V11 y V12
 
 V9 conserva identificadores, tipos, estados, fechas, referencias, comentarios y eventos existentes. Asigna códigos en orden de created_at/UUID e inicializa priority con MEDIUM, ya que V8 no almacenaba prioridad. approval_manager_id se obtiene del aprobador registrado, del actor del rechazo o, para pendientes, del Manager disponible durante la actualización; no reconstruye un responsable de presentación que V8 nunca guardó. Si no hay datos suficientes, permanece vacío hasta una decisión autorizada.
 
@@ -353,7 +353,7 @@ docker compose -p trackit-request-upgrade -f compose.test.yaml run --rm --no-dep
 docker compose -p trackit-request-upgrade -f compose.test.yaml down
 ```
 
-Ese proyecto utiliza PostgreSQL temporal separado. La prueba se niega a trabajar si encuentra migraciones aplicadas: no ejecutar el indicador especial contra una base con datos reales. Valida códigos, revisión asignada y rechazos recuperables o ambiguos, y compara íntegramente los campos y registros anteriores antes y después de V9. Luego aplica V10 y verifica que usuarios, inventario, asignaciones, procesos, solicitudes e historiales se conserven sin cambios. La misma prueba aplica V11, comprueba la conservación de columnas anteriores e inicialización de minimum_stock y verifica que las seis tablas nuevas estén vacías.
+Ese proyecto utiliza PostgreSQL temporal separado. La prueba se niega a trabajar si encuentra migraciones aplicadas: no ejecutar el indicador especial contra una base con datos reales. Valida códigos, revisión asignada y rechazos recuperables o ambiguos, y compara íntegramente los campos y registros anteriores antes y después de V9. Luego aplica V10 y verifica que usuarios, inventario, asignaciones, procesos, solicitudes e historiales se conserven sin cambios. La misma prueba aplica V11, comprueba la conservación de columnas anteriores e inicialización de minimum_stock y verifica que las seis tablas nuevas estén vacías. Finalmente aplica V12 y comprueba que se conserven referencias documentales y datos anteriores, inicializando comments vacío y los lotes sin registros.
 
 ## Referencias de compatibilidad
 
@@ -516,4 +516,57 @@ Disponible significa ACTIVE, sin asignación abierta ni reserva pendiente. Asign
 
 Las métricas se calculan dentro de una misma fotografía transaccional. Un Manager sin equipo obtiene ceros y distribuciones vacías; no recibe el stock global. HR participa del dashboard con solicitudes propias. No se generan porcentajes de variación ni indicadores ilustrativos sin una base histórica definida. La integración reemplazará los valores fijos del dashboard web por estos resultados.
 
-Importación de inventario y gestión de referencias/documentación de activos conservan su alcance aprobado y deberán completarse/revisarse como funcionalidades complementarias; no se consideran implementadas por disponer de reportes o exportación CSV.
+El bloque siguiente implementa importación XLSX y referencias/comentarios de documentación con el alcance aprobado; los adjuntos físicos quedan fuera de esta etapa.
+
+### Importación de inventario desde Excel
+
+V12 incorpora asset_import_batches como soporte técnico del flujo de revisión/confirmación y agrega comments a asset_documents. Conserva los activos, referencias y migraciones anteriores. La lectura XLSX usa Apache POI 6.0.0, versión estable comprobada en la [publicación oficial](https://poi.apache.org/download.cgi). No incorpora cambios en las maquetas web/mobile.
+
+ADMIN/IT_SUPPORT pueden descargar la plantilla, revisar un Excel y confirmar sus filas válidas. Cada fila representa un activo físico: 50 filas seleccionadas crean 50 activos con UUID y código AST propio. No hay columna cantidad ni generación implícita de múltiples unidades desde una fila. Los nombres pueden repetirse; las series no.
+
+| Columna | Requerimiento |
+| --- | --- |
+| nombre | Obligatoria, hasta 120 caracteres |
+| modelo | Obligatoria, hasta 120 caracteres |
+| condicion | Obligatoria: NEW, GOOD, FAIR o POOR |
+| categoria | Opcional si se elige categoryId al cargar; UUID o nombre exacto de categoría activa |
+| sede | Opcional si se elige locationId al cargar; UUID o nombre exacto de una sede OFFICE/WAREHOUSE activa |
+| serie | Opcional, hasta 100 caracteres; celda de texto para conservar ceros iniciales |
+| ram | Opcional, hasta 40 caracteres |
+| almacenamiento | Opcional, hasta 60 caracteres |
+| estado | Opcional; ACTIVE por defecto, también INACTIVE o LOST |
+| comentarios | Opcional, hasta 1000 caracteres; admite texto multilínea |
+
+La plantilla resalta los encabezados obligatorios, conserva el formato de texto, incluye listas de condición/estado y una hoja de instrucciones. Los encabezados pueden reordenarse y se reconocen sin distinguir mayúsculas o tildes; nombre/modelo/condicion deben existir y no se admiten encabezados duplicados ni desconocidos. Las filas completamente vacías se ignoran. Se conserva el número físico de fila para corregir el Excel. Los valores por fila de categoría/sede prevalecen sobre los elegidos para el archivo. Los nombres de sedes ambiguos requieren UUID; no se crean categorías ni ubicaciones automáticamente. Para elegir valores existentes se usan /api/v1/asset-categories?active=true y /api/v1/shipments/sites.
+
+| Método | Recurso | Uso |
+| --- | --- | --- |
+| GET | /api/v1/asset-imports/template | Descarga la plantilla .xlsx |
+| POST | /api/v1/asset-imports/preview | Recibe multipart/form-data con file y categoryId/locationId opcionales |
+| GET | /api/v1/asset-imports/{id} | Recupera la revisión vigente del propietario |
+| POST | /api/v1/asset-imports/{id}/confirm | Confirma {"selectedRows":[2,3,5]} |
+| GET | /api/v1/asset-imports/{id}/result | Recupera el comprobante del lote confirmado |
+| DELETE | /api/v1/asset-imports/{id} | Descarta un lote pendiente propio |
+
+La vista previa devuelve id, vigencia, totalRows/validRows/invalidRows y rows con rowNumber, valores interpretados, datos normalizados y errors (campo, código y mensaje). Todavía no crea activos. Detecta campos obligatorios vacíos, tamaños inválidos, estados o condiciones incorrectos, series existentes/repetidas dentro del archivo, fórmulas y referencias inexistentes/inactivas. Una serie numérica se rechaza para evitar importar un valor que Excel haya truncado o convertido. Las series duplicadas dentro del Excel invalidan todas sus apariciones; se debe corregir el archivo.
+
+La confirmación recibe exclusivamente números de filas válidas de ese lote; no acepta nuevos datos del activo ni puede modificar lo revisado. Revalida categorías, sedes, series y permisos actuales. Si una fila seleccionada dejó de ser válida o falla una escritura, revierte todas las altas y eventos de esa confirmación y conserva la revisión pendiente. Permite confirmar un subconjunto de filas válidas; las omitidas quedan identificadas como inválidas o NOT_SELECTED en rejectedRows del comprobante. Cada activo importado usa el servicio normal de inventario y registra ASSET_CREATED y ASSET_IMPORTED con actor, batchId y fila, sin duplicar comentarios en el historial. Las secuencias de códigos pueden dejar huecos después de una transacción revertida.
+
+La respuesta incluye importedCount, skippedCount, activos creados y filas omitidas con sus motivos. Repetir o disputar simultáneamente la misma confirmación devuelve el mismo resultado y no crea nuevos activos. Reutilizar el lote con otra selección responde 409. Un nuevo lote del mismo archivo constituye otra operación: sin series u otros identificadores únicos no se presume que nombres iguales representan el mismo equipo físico.
+
+Cada lote pertenece al operador que lo cargó; otro operador, incluso ADMIN, recibe 404. Las revisiones vencen a las 24 horas (410 mientras permanezcan registradas), con hasta diez pendientes por operador y posibilidad de descartarlas. Un trabajo horario elimina revisiones vencidas; una nueva carga también limpia las vencidas del mismo operador. Al confirmar se vacían los valores originales y se conserva el comprobante mínimo, sus filas y motivos, actor y fechas. El archivo original no se almacena permanentemente. Las respuestas usan Cache-Control: no-store.
+
+Solo se admiten .xlsx, hasta 5 MiB y 1000 filas físicas de datos. Los libros .xls deben guardarse como .xlsx. Se rechazan macros, vínculos a otros libros, objetos embebidos y fórmulas; no se evalúan fórmulas ni se consultan enlaces externos. Antes de cargar el libro en memoria se limitan entradas ZIP, tamaño expandido (10 MiB por entrada y 25 MiB total), estructura XML, profundidad, celdas y cadenas compartidas. El lector XML deshabilita DTD y entidades externas. El servidor permite solicitudes multipart de hasta 6 MiB y devuelve errores sanitizados 400/413/415 según corresponda.
+
+### Referencias y comentarios de documentación
+
+El alcance aprobado para esta etapa comprende metadatos, enlaces y comentarios. No recibe archivos adjuntos, descarga enlaces ni crea almacenamiento S3/local. asset_documents conserva su estructura del DER y agrega comments; las referencias existentes permanecen intactas, con comentarios inicialmente vacíos.
+
+| Método | Recurso | Uso |
+| --- | --- | --- |
+| GET, POST | /api/v1/assets/{assetId}/references | Consulta paginada o registra referencia |
+| GET, PUT | /api/v1/assets/{assetId}/references/{id} | Consulta o reemplaza los metadatos |
+
+Todas las operaciones están reservadas a ADMIN/IT_SUPPORT según el CU de documentación. POST/PUT recibe name (hasta 255), url HTTPS válida (hasta 2048, sin credenciales incrustadas), type=INVOICE/PHOTO/WARRANTY/OTHER y comments opcional (hasta 1000). PUT reemplaza esos campos y limpia comments si se omite. El backend valida el formato del enlace, sin abrirlo ni afirmar que el documento externo está disponible. La protección y disponibilidad del destino corresponden a ese servicio y sus permisos.
+
+Las respuestas devuelven id, assetId, name, url, type, comments, recordedByUserId y createdAt. No aceptan actor/fecha arbitrarios. Se evita registrar la misma URL nuevamente dentro del activo. Una referencia de otro activo responde 404. La consulta usa page/size habituales, orden cronológico y Cache-Control: no-store. No hay borrado físico por API. Las altas/cambios registran ASSET_REFERENCE_ADDED/UPDATED en el historial del activo; una edición sin cambios no agrega eventos. Ese historial conserva referencias técnicas y campos modificados, sin copiar URLs ni comentarios privados.

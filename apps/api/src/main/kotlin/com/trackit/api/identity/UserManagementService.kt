@@ -32,6 +32,7 @@ class UserManagementService(
     private val passwords: PasswordEncoder,
     private val auth: AuthService,
     private val identityLock: IdentityWriteLock,
+    private val accountPolicy: UserAccountPolicy,
     private val mapper: ObjectMapper,
     private val clock: Clock
 ) {
@@ -122,11 +123,9 @@ class UserManagementService(
         val user = target(id)
         val currentRole = binding(user).role.name
         allowTarget(actor, currentRole)
-        if (actorId == id && input.status == UserStatus.INACTIVE) {
-            throw ApiFailure(409, "SELF_DEACTIVATION", "No podés inactivar tu propia cuenta.")
-        }
+        accountPolicy.preventSelfDeactivation(actorId, id, input.status)
         if (user.status == input.status) return UserResponse(user, currentRole)
-        preserveAdministrator(user, currentRole, input.status, currentRole)
+        accountPolicy.preserveAdministrator(user, currentRole, input.status, currentRole)
         val previous = user.status
         user.status = input.status
         user.updatedAt = maxOf(clock.instant(), user.createdAt)
@@ -143,7 +142,7 @@ class UserManagementService(
         allowTarget(actor, previous)
         allowRole(actor, input.role)
         if (previous == input.role) return UserResponse(user, previous)
-        preserveAdministrator(user, previous, user.status, input.role)
+        accountPolicy.preserveAdministrator(user, previous, user.status, input.role)
         if (previous == RoleName.MANAGER && users.existsByManager_Id(user.id)) {
             throw ApiFailure(409, "MANAGER_HAS_REPORTS", "Reasigná los usuarios vinculados antes de cambiar el rol Manager.")
         }
@@ -245,14 +244,6 @@ class UserManagementService(
                 previous.postalCode, previous.latitude, previous.longitude) == listOf(next.name, next.type, next.country, next.province,
                 next.city, next.address, next.postalCode, next.latitude, next.longitude)) return previous
         return locations.save(next)
-    }
-
-    private fun preserveAdministrator(user: User, previousRole: RoleName, nextStatus: UserStatus, nextRole: RoleName) {
-        if (user.status == UserStatus.ACTIVE && previousRole == RoleName.ADMIN &&
-            (nextStatus != UserStatus.ACTIVE || nextRole != RoleName.ADMIN) &&
-            userRoles.countOtherUsersWithRole(user.id, UserStatus.ACTIVE, RoleName.ADMIN) == 0L) {
-            throw ApiFailure(409, "LAST_ACTIVE_ADMIN", "Debe permanecer al menos un administrador activo.")
-        }
     }
 
     private fun allowTarget(actor: Actor, role: RoleName) {

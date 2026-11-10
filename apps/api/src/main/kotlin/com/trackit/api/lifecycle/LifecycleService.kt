@@ -1,5 +1,6 @@
 package com.trackit.api.lifecycle
 
+import com.trackit.api.notifications.NotificationEvents
 import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.assignments.AssetAssignmentRepository
 import com.trackit.api.shipments.ShipmentReservationGuard
@@ -26,7 +27,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
     private val requirements: LifecycleAssetRequirementRepository, private val links: LifecycleAssignmentRepository,
     private val assignments: AssetAssignmentRepository, private val users: UserRepository, private val roles: UserRoleRepository,
     private val categories: AssetCategoryRepository, private val access: InventoryAccess, private val identityLock: IdentityWriteLock,
-    private val accountPolicy: UserAccountPolicy, private val shipmentGuard: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
+    private val notifications: NotificationEvents, private val accountPolicy: UserAccountPolicy, private val shipmentGuard: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
     private val coordinators = setOf(RoleName.ADMIN, RoleName.HR, RoleName.IT_SUPPORT)
     private val hrTasks = setOf("account", "orientation", "date", "documentation", "confirmation")
     private val supportTasks = setOf("access", "equipment", "delivery", "assets")
@@ -323,7 +324,10 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         return changed
     }
     private fun requirementValues(id: UUID): List<Map<String, Any>> = requirements.findByLifecycle_Id(id).sortedBy { it.category.id }.map { mapOf("categoryId" to it.category.id, "quantity" to it.quantity) }
-    private fun event(actor: InventoryAccess.Actor, lifecycle: EmployeeLifecycle, action: String, before: Any?, after: Any?) = trace.record(actor, AuditEntityType.EMPLOYEE_LIFECYCLE, lifecycle.id, action, before, after)
+    private fun event(actor: InventoryAccess.Actor, lifecycle: EmployeeLifecycle, action: String, before: Any?, after: Any?) {
+        trace.record(actor, AuditEntityType.EMPLOYEE_LIFECYCLE, lifecycle.id, action, before, after)
+        if(action in setOf("LIFECYCLE_CREATED","LIFECYCLE_COMPLETED","LIFECYCLE_CANCELLED")) notifications.lifecycle(actor.user.id,lifecycle.user.id,lifecycle.id)
+    }
     private fun changedAt(lifecycle: EmployeeLifecycle): Instant = maxOf(now(), lifecycle.updatedAt)
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MICROS)
     private fun forbidden(): Nothing = throw ApiFailure(403, "FORBIDDEN", "No tenés permisos para esta acción del proceso.")

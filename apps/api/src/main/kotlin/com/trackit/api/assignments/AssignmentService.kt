@@ -1,5 +1,6 @@
 package com.trackit.api.assignments
 
+import com.trackit.api.notifications.NotificationEvents
 import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.identity.IdentityWriteLock
@@ -31,7 +32,7 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class AssignmentService(private val assignments: AssetAssignmentRepository, private val assets: AssetRepository,
     private val users: UserRepository, private val locations: LocationRepository, private val access: InventoryAccess,
-    private val identityLock: IdentityWriteLock, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
+    private val identityLock: IdentityWriteLock, private val reservations: ShipmentReservationGuard, private val notifications: NotificationEvents, private val trace: InventoryTrace, private val clock: Clock) {
     fun list(actorId: UUID, q: String?, status: AssignmentStatus?, assetId: UUID?, userId: UUID?,
         page: Int, size: Int, sort: String, direction: String): PageResponse<AssignmentResponse> {
         access.manager(actorId)
@@ -137,6 +138,7 @@ class AssignmentService(private val assignments: AssetAssignmentRepository, priv
         asset.updatedAt = maxOf(now, asset.updatedAt)
         trace.record(actor, AuditEntityType.ASSET, asset.id, "ASSET_ASSIGNED", null,
             mapOf("assignmentId" to assignment.id, "userId" to recipient.id, "condition" to assignment.assignedCondition))
+        notifications.asset(actor.user.id,recipient.id,asset.id,asset.assetTag,false)
         return assignment
     }
 
@@ -158,6 +160,7 @@ class AssignmentService(private val assignments: AssetAssignmentRepository, priv
         trace.record(actor, AuditEntityType.ASSET, asset.id, "ASSET_RETURNED",
             mapOf("assignmentId" to assignment.id, "userId" to assignment.user.id, "condition" to previousCondition, "locationId" to previousLocation),
             mapOf("assignmentId" to assignment.id, "condition" to input.returnedCondition, "locationId" to destination.id))
+        notifications.asset(actor.user.id,assignment.user.id,asset.id,asset.assetTag,true)
     }
 
     private fun spec(q: String?, status: AssignmentStatus?, assetId: UUID?, userId: UUID?): Specification<AssetAssignment> {

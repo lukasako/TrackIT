@@ -54,6 +54,12 @@ management:
           include: readinessState,db
 
 trackit:
+  alerts:
+    enabled: ${ALERTS_ENABLED:true}
+  push:
+    enabled: ${PUSH_ENABLED:false}
+    project-id: ${FCM_PROJECT_ID:}
+    token-key-base64: ${PUSH_TOKEN_KEY_BASE64:}
   auth:
     secret-base64: ${JWT_SECRET_BASE64}
     issuer: trackit-api

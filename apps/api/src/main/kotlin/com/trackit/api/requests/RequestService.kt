@@ -1,5 +1,6 @@
 package com.trackit.api.requests
 
+import com.trackit.api.notifications.NotificationEvents
 import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.identity.*
@@ -25,7 +26,7 @@ class RequestService(private val requests: ItRequestRepository, private val refe
     private val comments: RequestCommentRepository, private val items: RequestItemRepository, private val categories: AssetCategoryRepository,
     private val assets: AssetRepository, private val users: UserRepository, private val jdbc: JdbcTemplate,
     private val roles: UserRoleRepository, private val access: RequestAccess, private val identityLock: IdentityWriteLock,
-    private val trace: InventoryTrace, private val shipmentGuard: ShipmentReservationGuard, private val clock: Clock) {
+    private val notifications: NotificationEvents, private val trace: InventoryTrace, private val shipmentGuard: ShipmentReservationGuard, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, own: Boolean, q: String?, type: RequestType?, status: RequestStatus?, requesterId: UUID?,
         assignedToId: UUID?, priority: RequestPriority?, page: Int, size: Int, sort: String, direction: String): PageResponse<RequestSummaryResponse> {
@@ -241,7 +242,10 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         return assets.findOne(spec).orElseThrow { ApiFailure(404, "ASSET_NOT_FOUND", "Activo no disponible dentro de tu alcance.") }
     }
     private fun requireOperator(actor: InventoryAccess.Actor) { if (!access.operator(actor)) forbidden() }
-    private fun event(actor: InventoryAccess.Actor, request: ItRequest, action: String, old: Any?, new: Any?) = trace.record(actor, AuditEntityType.REQUEST, request.id, action, old, new)
+    private fun event(actor: InventoryAccess.Actor, request: ItRequest, action: String, old: Any?, new: Any?) {
+        trace.record(actor, AuditEntityType.REQUEST, request.id, action, old, new)
+        if(action != "REQUEST_APPROVAL_MANAGER_CHANGED") notifications.request(actor.user.id,request,action)
+    }
     private fun changedAt(request: ItRequest): Instant = maxOf(now(), request.updatedAt)
     private fun now(): Instant = clock.instant().truncatedTo(ChronoUnit.MICROS)
     private fun notFound() = ApiFailure(404, "NOT_FOUND", "Solicitud no encontrada.")

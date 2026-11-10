@@ -1,5 +1,6 @@
 package com.trackit.api.shipments
 
+import com.trackit.api.notifications.NotificationEvents
 import com.trackit.api.assignments.*
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.identity.*
@@ -32,7 +33,7 @@ class ShipmentService(private val shipments: ShipmentRepository, private val lin
     private val movements: AssignmentService, private val requests: ItRequestRepository, private val assets: AssetRepository,
     private val users: UserRepository, private val locations: LocationRepository, private val access: InventoryAccess,
     private val identityLock: IdentityWriteLock, private val reservations: ShipmentReservationGuard,
-    private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
+    private val notifications: NotificationEvents, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, own: Boolean, q: String?, status: ShipmentStatus?, method: DeliveryMethod?, direction: ShipmentDirection?,
         purpose: ShipmentPurpose?, recipientId: UUID?, page: Int, size: Int): PageResponse<ShipmentSummaryResponse> {
@@ -247,8 +248,10 @@ class ShipmentService(private val shipments: ShipmentRepository, private val lin
         if (method == DeliveryMethod.OFFICE_PICKUP && it != null) throw ApiFailure(400, "INVALID_TRACKING", "El retiro por oficina no utiliza seguimiento de transportista.")
     }
     private fun operator(id: UUID): InventoryAccess.Actor { identityLock.acquire(); return access.manager(id, true) }
-    private fun event(actor: InventoryAccess.Actor, shipment: Shipment, action: String, before: Any?, after: Any?) =
+    private fun event(actor: InventoryAccess.Actor, shipment: Shipment, action: String, before: Any?, after: Any?) {
         trace.record(actor, AuditEntityType.SHIPMENT, shipment.id, action, before, after)
+        notifications.shipment(actor.user.id,shipment)
+    }
     private fun locked(id: UUID): Shipment = shipments.findLockedById(id) ?: throw notFound()
     private fun read(actor: InventoryAccess.Actor, id: UUID, own: Boolean = false): Shipment = shipments.findOne(scope(actor, own).and { root, _, cb -> cb.equal(root.get<UUID>("id"), id) }).orElseThrow { notFound() }
     private fun response(shipment: Shipment) = ShipmentDetailResponse(shipment, lines.findByShipment_IdOrderByCreatedAtAscIdAsc(shipment.id), received.findByShipmentId(shipment.id), lifecycleLinks.findByShipment_Id(shipment.id))

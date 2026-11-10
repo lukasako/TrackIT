@@ -42,3 +42,6 @@ pnpm-debug.log*
 *.jks
 key.properties
 !apps/api/gradle/wrapper/gradle-wrapper.jar
+
+.secrets/
+*firebase-adminsdk*.json

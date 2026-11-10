@@ -54,7 +54,7 @@ El script `infra/postgres/01-create-roles.sh` inicializa las cuentas y el esquem
 - `trackit_migrator`: propietario del esquema `trackit`, empleado por Flyway.
 - `trackit_app`: lectura/escritura de negocio sin permisos para crear tablas ni alterar `flyway_schema_history`.
 
-Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios; V9 incorpora códigos de solicitud, prioridad, responsable de aprobación, motivo de rechazo e ítems solicitados; V10 incorpora envíos, reservas, recepciones parciales y vínculos logísticos con procesos. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
+Flyway aplica las migraciones pendientes antes de iniciar JPA. V1 crea el catálogo de roles; V2 incorpora usuarios, inventario y trazabilidad; V3 agrega sesiones revocables y hashes de renovación; V4 incorpora los campos laborales opcionales department y position; V5 agrega la secuencia de códigos de activo y la validación del estado operativo al abrir una asignación; V6 agrega active y updated_at a categorías, conserva las existentes activas e inicializa su fecha de actualización con created_at; V7 incorpora procesos de empleado, tareas, necesidades de equipamiento y vínculos con asignaciones; V8 agrega solicitudes, activos relacionados y comentarios; V9 incorpora códigos de solicitud, prioridad, responsable de aprobación, motivo de rechazo e ítems solicitados; V10 incorpora envíos, reservas, recepciones parciales y vínculos logísticos con procesos; V11 agrega notificaciones, alertas, renovaciones, dispositivos y entregas push. Los cambios de contraseña o estado de usuario revocan sus sesiones en la base, incluso si la modificación se realiza desde otro proceso autorizado. Hibernate utiliza `ddl-auto=validate` y Open Session in View está desactivado. Nunca modificar una migración aplicada: agregar una versión nueva.
 
 En esta etapa local, el proceso API recibe las credenciales de migración y runtime de forma separada. Antes de despliegue productivo se deberá ejecutar Flyway en un trabajo previo y quitar las credenciales DDL del proceso API; este Compose no acredita configuración productiva final.
 
@@ -81,9 +81,9 @@ No se agregan IPs al código frontend. Las futuras integraciones usarán VITE_AP
 
 ## Estructura
 
-`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
+`src/main/kotlin/com/trackit/api` organiza el código en identity, locations, inventory, assignments, lifecycle, requests, shipments, notifications y traceability, además del arranque y seguridad. `src/main/resources/db/migration` conserva las migraciones. La documentación de diseño y decisiones se mantiene en el chat del proyecto; este README reúne las instrucciones de ejecución.
 
-AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Envíos y notificaciones se incorporarán en migraciones posteriores. Los checklists de empleado se persisten desde V7. Las consultas de perfil y sesiones ya aplican autorización por identidad; las operaciones de los demás módulos todavía no están implementadas.
+AuditLog se conserva para CU-34, sin pantalla independiente. La cuenta de ejecución solo puede insertar y consultar sus eventos, no modificarlos ni borrarlos. Las tablas de negocio se crean vacías: no hay usuarios iniciales ni credenciales de demostración. Los checklists se persisten desde V7, solicitudes desde V8–V9, envíos desde V10 y notificaciones/alertas desde V11. Cada bloque documenta abajo sus contratos, autorización y límites de integración.
 
 ## Actualizar una instalación local
 
@@ -242,7 +242,7 @@ El listado admite q, status (ACTIVE/RETURNED), assetId, userId, page (desde 0), 
 
 Los cambios usan bloqueos transaccionales coordinados con la gestión de usuarios y bloquean el activo antes de modificar su asignación. Esto permite validar al destinatario frente a su inactivación y coordinar asignaciones con cambios de estado operativo. La restricción única parcial de PostgreSQL sigue impidiendo dos asignaciones abiertas del mismo activo. Los lotes bloquean los activos en orden estable. Se rechazan fechas del servidor anteriores a movimientos ya registrados; no se admite cargar fechas históricas desde estos endpoints.
 
-Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Los procesos de empleado vinculan las asignaciones mediante V7; V10 incorpora envíos y recepciones parciales. Las notificaciones se incorporarán con su módulo.
+Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Los procesos de empleado vinculan las asignaciones mediante V7; V10 incorpora envíos y recepciones parciales. V11 incorpora notificaciones persistidas y preparación de push.
 
 ## Onboarding y offboarding
 
@@ -335,9 +335,9 @@ El listado admite q, type, status, priority, requesterId, assignedToId, page (de
 
 V8 crea requests, request_assets y request_comments; V9 agrega request_items y amplía requests. Se mantienen UUID, claves foráneas, unicidad de referencias por solicitud, integridad de aprobación/fechas/resolución y restricciones de estados por tipo. PostgreSQL impide autoaprobaciones y estados operativos de solicitudes de activos sin una aprobación registrada. Los cambios y sus eventos se confirman en la misma transacción, con bloqueos coordinados con usuarios y asignaciones. Las decisiones y la competencia entre cancelación/inicio se serializan; una falla no deja comentarios ni eventos parciales.
 
-Los eventos de creación, decisión, estado, responsable, cancelación y comentarios se conservan por solicitud, con actor y fecha, sin copiar descripciones, motivos ni cuerpos privados al historial. Este bloque no incorpora una pantalla independiente de auditoría. La generación de notificaciones persistidas, push y correo se conectará cuando esté implementado ese módulo. No se crean envíos ni asignaciones de activos automáticamente al aprobar o resolver una solicitud.
+Los eventos de creación, decisión, estado, responsable, cancelación y comentarios se conservan por solicitud, con actor y fecha, sin copiar descripciones, motivos ni cuerpos privados al historial. Este bloque no incorpora una pantalla independiente de auditoría. V11 conecta notificaciones persistidas y la preparación de push. La integración de correo queda pendiente de seleccionar proveedor y alcance. No se crean envíos ni asignaciones de activos automáticamente al aprobar o resolver una solicitud.
 
-### Actualización V8 a V9 y V10
+### Actualización V8 a V9, V10 y V11
 
 V9 conserva identificadores, tipos, estados, fechas, referencias, comentarios y eventos existentes. Asigna códigos en orden de created_at/UUID e inicializa priority con MEDIUM, ya que V8 no almacenaba prioridad. approval_manager_id se obtiene del aprobador registrado, del actor del rechazo o, para pendientes, del Manager disponible durante la actualización; no reconstruye un responsable de presentación que V8 nunca guardó. Si no hay datos suficientes, permanece vacío hasta una decisión autorizada.
 
@@ -353,7 +353,7 @@ docker compose -p trackit-request-upgrade -f compose.test.yaml run --rm --no-dep
 docker compose -p trackit-request-upgrade -f compose.test.yaml down
 ```
 
-Ese proyecto utiliza PostgreSQL temporal separado. La prueba se niega a trabajar si encuentra migraciones aplicadas: no ejecutar el indicador especial contra una base con datos reales. Valida códigos, revisión asignada y rechazos recuperables o ambiguos, y compara íntegramente los campos y registros anteriores antes y después de V9. Luego aplica V10 y verifica que usuarios, inventario, asignaciones, procesos, solicitudes e historiales se conserven sin cambios.
+Ese proyecto utiliza PostgreSQL temporal separado. La prueba se niega a trabajar si encuentra migraciones aplicadas: no ejecutar el indicador especial contra una base con datos reales. Valida códigos, revisión asignada y rechazos recuperables o ambiguos, y compara íntegramente los campos y registros anteriores antes y después de V9. Luego aplica V10 y verifica que usuarios, inventario, asignaciones, procesos, solicitudes e historiales se conserven sin cambios. La misma prueba aplica V11, comprueba la conservación de columnas anteriores e inicialización de minimum_stock y verifica que las seis tablas nuevas estén vacías.
 
 ## Referencias de compatibilidad
 
@@ -396,4 +396,67 @@ requestId solo vincula solicitudes de activos aprobadas/en gestión, del mismo d
 
 lifecycleId vincula un proceso IN_PROGRESS del mismo empleado: ONBOARDING/OUTBOUND u OFFBOARDING/RETURN. Las recepciones incorporan las asignaciones reales a lifecycle_assignments y conservan eventos en ambos recursos. No se puede completar o cancelar un proceso con envíos vinculados pendientes. El cierre de offboarding también exige que el empleado no tenga otros envíos abiertos ni equipos por devolver. La creación y validación de tareas mantiene la distribución de responsabilidades del bloque de procesos.
 
-Los bloqueos coordinan estas operaciones con usuarios, solicitudes, procesos y asignaciones. PostgreSQL impide una segunda reserva pendiente, movimientos manuales sobre equipos reservados, recepciones fuera de etapa, unidades duplicadas o de otro envío y estados de entrega incompatibles con las recepciones. Los historiales conservan actor, fecha, acción y referencias técnicas; no duplican domicilios ni comentarios privados. Notificaciones persistidas y push se conectarán en su bloque correspondiente.
+Los bloqueos coordinan estas operaciones con usuarios, solicitudes, procesos y asignaciones. PostgreSQL impide una segunda reserva pendiente, movimientos manuales sobre equipos reservados, recepciones fuera de etapa, unidades duplicadas o de otro envío y estados de entrega incompatibles con las recepciones. Los historiales conservan actor, fecha, acción y referencias técnicas; no duplican domicilios ni comentarios privados. V11 conecta notificaciones persistidas y la cola de push.
+
+### Notificaciones, alertas y renovaciones
+
+V11 crea notifications, alerts, alert_acknowledgements, asset_renewals, device_tokens y push_deliveries; agrega minimum_stock a asset_categories con valor inicial 0. Conserva datos anteriores. Las notificaciones mantienen los campos del DER, incluyendo is_read/read_at, y agregan resource_type/resource_id/related_code. Las alertas conservan episodios e identifican recurso y destinatario relacionado; su confirmación pertenece a cada usuario y no resuelve la condición operativa. Las renovaciones conservan fecha prevista, autor, notas y fecha/responsable de completado. Se admite una renovación pendiente por activo y múltiples completadas.
+
+Las consultas proyectadas, operaciones de lectura masiva y cola de este bloque usan JdbcTemplate con parámetros. Comparten la conexión y transacción administrada por Spring con los servicios JPA existentes. Flyway define su integridad y las pruebas usan PostgreSQL real; las respuestas son DTOs. El stock mínimo también se mapea en AssetCategory y se devuelve en su DTO.
+
+| Método | Recurso | Operación |
+| --- | --- | --- |
+| GET | /api/v1/me/notifications | Listado personal paginado |
+| GET | /api/v1/me/notifications/unread-count | Contador personal |
+| GET | /api/v1/me/notifications/{id} | Detalle propio |
+| PUT | /api/v1/me/notifications/{id}/read | Estado de lectura, cuerpo {"read": true} o false |
+| POST | /api/v1/me/notifications/read-all | Marca las pendientes propias; devuelve count actualizado |
+| GET | /api/v1/alerts | Alertas operativas autorizadas |
+| GET | /api/v1/alerts/{id} | Detalle autorizado |
+| PUT | /api/v1/alerts/{id}/acknowledgement | Confirmación personal, cuerpo {"acknowledged": true} o false |
+| GET, POST | /api/v1/assets/{assetId}/renewals | Historial paginado o programación de renovación |
+| PUT | /api/v1/assets/{assetId}/renewals/{id} | Edición de renovación pendiente |
+| POST | /api/v1/assets/{assetId}/renewals/{id}/complete | Registra completado conservando historial |
+| PUT | /api/v1/asset-categories/{id}/minimum-stock | Stock mínimo, cuerpo {"minimumStock": 2} |
+| GET | /api/v1/me/devices | Dispositivos asociados a la sesión mobile actual |
+| PUT | /api/v1/me/devices/{installationId} | Registro/actualización del token nativo de FCM |
+| DELETE | /api/v1/me/devices/{id} | Desactiva la asociación de esa sesión |
+
+Notificaciones: filter=ALL/UNREAD/READ, type=REQUEST/SHIPMENT/ASSET/SYSTEM, q, page y size (1–100); orden por fecha y UUID descendentes. La lectura repetida conserva readAt; marcar no leída lo limpia. read-all es atómico y no modifica avisos de otro usuario. No existe un endpoint cliente para elegir destinatarios o crear notificaciones arbitrarias. Los identificadores ajenos responden 404 incluso para ADMIN. href es una sugerencia de ruta web generada por el servidor; resourceType/resourceId permiten al cliente elegir su navegación autorizada. Acceder al recurso siempre vuelve a validar sus permisos.
+
+Solicitudes generan avisos al responsable de aprobación o gestores, solicitante y responsable operativo según el evento y alcance vigente. Comentarios también avisan al Manager correspondiente. No se copian descripciones, títulos privados ni cuerpos de comentarios en estos avisos. Asignaciones/devoluciones avisan al empleado; envíos avisan al destinatario y creador; apertura/cierre/cancelación de procesos avisa a sus coordinadores autorizados. Se excluye al actor y a usuarios inactivos. Los cambios repetidos sin efecto no generan avisos adicionales. La notificación y sus entregas push se guardan en la misma transacción de negocio; una falla revierte todo.
+
+Alertas acepta state=ACTIVE/RESOLVED/ALL, severity=CRITICAL/HIGH/MEDIUM/LOW, acknowledged, page y size. Ordena primero por severidad y luego fecha/UUID descendentes. ADMIN/IT_SUPPORT consultan globalmente. HR consulta inventario, envíos y procesos; las alertas de solicitudes respetan la restricción que impide consultar solicitudes ajenas. MANAGER consulta alertas vinculadas a su equipo directo. EMPLOYEE recibe sus notificaciones personales y no accede al módulo operativo de alertas. Confirmar una alerta no altera su recurso ni la confirma para otros usuarios.
+
+La evaluación automática comienza a los 30 segundos y se repite 60 segundos después de terminar cada ejecución. ALERTS_ENABLED permite activarla o desactivarla por entorno; las pruebas la desactivan y ejecutan evaluaciones explícitas. Fechas y umbrales temporales utilizan días calendario UTC. Las reglas son fijas y no tienen pantalla de administración:
+
+- LOW_STOCK: categoría activa con cantidad disponible menor o igual a minimumStock (0–100000). Disponible significa ACTIVE, sin asignación abierta y sin reserva logística pendiente. Con mínimo 0 se avisa cuando no queda stock disponible.
+- RENEWAL_DUE: renovación pendiente con dueDate hasta 30 días hacia adelante, incluyendo vencidas; severidad HIGH si ya venció y MEDIUM en la ventana previa.
+- OFFBOARDING_RETURN_OVERDUE: egreso IN_PROGRESS cuya fecha objetivo pasó y conserva asignaciones abiertas.
+- SHIPMENT_OVERDUE: entrega estimada vencida y envío abierto, incluyendo PARTIALLY_DELIVERED. SHIPMENT_STALE cubre preparación pendiente desde hace tres días, cuando no corresponde la alerta por vencimiento.
+- ASSET_LOST, ASSET_POOR, INACTIVE_ASSIGNEE e INACTIVE_ASSIGNED_ASSET: inconsistencias operativas del inventario. Para un mismo activo se prioriza pérdida, mala condición y después inconsistencias de asignación.
+- REQUEST_PRIORITY: solicitud abierta HIGH/URGENT. REQUEST_APPROVAL_STALE: aprobación pendiente desde hace dos días.
+
+Un episodio vigente no se duplica. Al desaparecer su condición queda resolvedAt y conserva confirmaciones e historial; si vuelve a ocurrir se crea otro episodio sin confirmaciones anteriores. La detección es periódica: el listado puede reflejar hasta un intervalo de demora después de una operación. Nuevos episodios notifican a gestores y coordinadores autorizados; no se envían repetidamente avisos por la misma condición vigente.
+
+Renovaciones recibe {"dueDate":"2027-01-20","notes":"Opcional"}. ADMIN/IT_SUPPORT programan, editan pendientes y completan; HR y Manager consultan según el alcance del activo. Completar repetidamente es idempotente. Se registran acciones ASSET_RENEWAL_SCHEDULED/UPDATED/COMPLETED en el historial del activo. La configuración de minimumStock queda en el historial de la categoría; editar otros datos de una categoría conserva su mínimo. La renovación registra planificación y completado; los movimientos de reemplazo siguen las operaciones de activos/asignaciones correspondientes.
+
+### Preparar FCM
+
+Firebase Admin Java está fijado a 9.11.0, comprobado en la [documentación oficial de instalación](https://firebase.google.com/docs/admin/setup). El backend utiliza su soporte para tokens de registro FCM; no trata un UUID de instalación como token/FID ni transforma un token Expo/APNs en FCM. El SDK todavía admite setToken para este contrato. La integración mobile deberá obtener el token nativo correcto para este proveedor. Web y mobile siguen sin cambios y todavía requieren integrar sesión, permisos y recepción push.
+
+PUSH_ENABLED=false es el valor predeterminado. El centro de notificaciones funciona sin Firebase. Para registrar dispositivos se configura PUSH_TOKEN_KEY_BASE64 con 32 bytes aleatorios codificados en Base64, independiente del secreto JWT. Los tokens se guardan cifrados con AES-256-GCM y una huella SHA-256 única; las respuestas y logs de aplicación no los muestran. Conservar la clave estable al recrear el contenedor; cambiarla exige volver a registrar los dispositivos y reemplazar las asociaciones pendientes.
+
+El registro exige JWT de sesión MOBILE vigente, installationId UUID generado y conservado por el cliente y cuerpo {"platform":"ANDROID","token":"token-nativo-de-FCM"} (también IOS). No acepta destinatario ni sessionId del cliente. Cada asociación queda vinculada a la sesión autenticada; un token con asociación activa ajena responde 409. Repetir el mismo registro actualiza su vigencia sin cancelar entregas. Cambiar token o sesión cancela las entregas anteriores y cambia revision; una asociación desactivada/revocada puede transferirse tras iniciar sesión nuevamente. DELETE recibe el id del registro devuelto por la API, no installationId.
+
+Para habilitar el proveedor, configurar FCM_PROJECT_ID, PUSH_TOKEN_KEY_BASE64 y FCM_CREDENTIALS_FILE en el entorno local. FCM_CREDENTIALS_FILE debe apuntar a un archivo de cuenta de servicio fuera del repositorio, con los permisos del proyecto Firebase correspondiente. Docker Compose lo monta como secreto de solo lectura y GOOGLE_APPLICATION_CREDENTIALS apunta al archivo dentro del contenedor:
+
+```sh
+docker compose -f compose.yaml -f compose.push.yaml up --build -d --wait
+```
+
+No agregar ese archivo al repositorio, copiarlo al Dockerfile ni compartir sus valores en capturas o logs. .env.example contiene únicamente nombres vacíos y opciones públicas; .env conserva los valores de cada entorno. El arranque con push habilitado requiere proyecto, clave de protección y credenciales válidas. El arranque predeterminado no necesita esas credenciales. El backend no solicita credenciales reales durante las pruebas.
+
+Las notificaciones nuevas generan PushDelivery para dispositivos habilitados con sesión vigente; registrar un dispositivo no reenvía el historial anterior. El trabajador procesa hasta 20 entregas por ciclo, cada 30 segundos, sin mantener transacciones durante la llamada externa. Usa reservas recuperables de diez minutos y hasta ocho intentos con espera creciente desde un minuto hasta una hora. Las entregas de más de siete días, sesiones revocadas/vencidas, usuarios inactivos, dispositivos deshabilitados o revisiones reemplazadas se descartan. UNREGISTERED deshabilita el token; los errores permanentes quedan FAILED; los temporales se reintentan, siguiendo los [criterios de FCM](https://firebase.google.com/docs/cloud-messaging/error-codes).
+
+El payload visible contiene solo “Track IT / Tenés una nueva notificación” y notificationId. La app obtiene el detalle mediante su sesión; no viajan domicilios, credenciales ni comentarios privados. Un envío confirmado por FCM no garantiza recepción ni lectura en el teléfono. Ante una caída después de enviar y antes de confirmar, puede repetirse el push: el cliente debe deduplicar por notificationId. La lectura se conserva únicamente en notifications y no depende de FCM. La comprobación de recepción real, apertura, permisos y APK queda para la integración con el proyecto Firebase y los dispositivos de prueba.

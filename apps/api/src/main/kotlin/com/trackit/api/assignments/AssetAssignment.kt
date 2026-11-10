@@ -28,12 +28,12 @@ class AssetAssignment(
     @Column(name = "assigned_at", nullable = false) val assignedAt: Instant = Instant.now(),
     @Enumerated(EnumType.STRING)
     @Column(name = "assigned_condition", nullable = false, length = 32) val assignedCondition: AssetCondition,
-    @Column(name = "returned_at") val returnedAt: Instant? = null,
+    @Column(name = "returned_at") var returnedAt: Instant? = null,
     @Enumerated(EnumType.STRING)
-    @Column(name = "returned_condition", length = 32) val returnedCondition: AssetCondition? = null,
+    @Column(name = "returned_condition", length = 32) var returnedCondition: AssetCondition? = null,
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "returned_by_user_id") val returnedBy: User? = null,
-    @Column(name = "return_comments", columnDefinition = "text") val returnComments: String? = null,
+    @JoinColumn(name = "returned_by_user_id") var returnedBy: User? = null,
+    @Column(name = "return_comments", columnDefinition = "text") var returnComments: String? = null,
     @Column(columnDefinition = "text") val comments: String? = null,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = assignedAt
 )

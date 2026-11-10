@@ -21,11 +21,12 @@ class AssetDocument(
     @Id val id: UUID = UUID.randomUUID(),
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "asset_id", nullable = false) val asset: Asset,
-    @Column(name = "file_name", nullable = false, length = 255) val fileName: String,
-    @Column(name = "file_url", nullable = false, columnDefinition = "text") val fileUrl: String,
+    @Column(name = "file_name", nullable = false, length = 255) var fileName: String,
+    @Column(name = "file_url", nullable = false, columnDefinition = "text") var fileUrl: String,
     @Enumerated(EnumType.STRING)
-    @Column(name = "document_type", nullable = false, length = 32) val documentType: DocumentType,
+    @Column(name = "document_type", nullable = false, length = 32) var documentType: DocumentType,
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "uploaded_by_user_id", nullable = false) val uploadedBy: User,
-    @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now()
+    @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now(),
+    @Column(columnDefinition = "text") var comments: String? = null
 )

@@ -1,5 +1,6 @@
 package com.trackit.api.notifications
 
+import com.trackit.api.inventory.RenewalResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import jakarta.validation.Valid
 import jakarta.validation.constraints.*
@@ -74,6 +75,8 @@ class RenewalController(private val service:RenewalService) {
     @PreAuthorize("hasAnyRole('ADMIN','IT_SUPPORT')")
     @PutMapping("/{id}",consumes=["application/json"])
     fun update(@AuthenticationPrincipal jwt:Jwt,@PathVariable assetId:UUID,@PathVariable id:UUID,@Valid @RequestBody input:RenewalInput)=service.update(UUID.fromString(jwt.subject),assetId,id,input.dueDate,input.notes)
+    @PreAuthorize("hasAnyRole('ADMIN','IT_SUPPORT')")
+    @PostMapping("/{id}/cancel") fun cancel(@AuthenticationPrincipal jwt:Jwt,@PathVariable assetId:UUID,@PathVariable id:UUID)=service.cancel(UUID.fromString(jwt.subject),assetId,id)
     @PreAuthorize("hasAnyRole('ADMIN','IT_SUPPORT')")
     @PostMapping("/{id}/complete") fun complete(@AuthenticationPrincipal jwt:Jwt,@PathVariable assetId:UUID,@PathVariable id:UUID)=service.complete(UUID.fromString(jwt.subject),assetId,id)
 }

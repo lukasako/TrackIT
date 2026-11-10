@@ -25,7 +25,6 @@ class Asset(
     @Column(nullable = false, length = 120) var name: String,
     @Column(nullable = false, length = 120) var model: String,
     @Column(name = "serial_number", length = 100) var serialNumber: String? = null,
-    @Column(name = "renewal_date") var renewalDate: LocalDate? = null,
     @Column(length = 40) var ram: String? = null,
     @Column(length = 60) var storage: String? = null,
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 32) var status: AssetStatus = AssetStatus.ACTIVE,
@@ -37,4 +36,7 @@ class Asset(
     @JoinColumn(name = "location_id", nullable = false) var location: Location,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now(),
     @Column(name = "updated_at", nullable = false) var updatedAt: Instant = createdAt
-)
+) {
+    @Column(name = "renewal_date", insertable = false, updatable = false)
+    val renewalDate: LocalDate? = null
+}

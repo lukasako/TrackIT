@@ -4,6 +4,7 @@ import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.assignments.AssetAssignment
 import com.trackit.api.assignments.AssetAssignmentRepository
 import com.trackit.api.exception.ApiFailure
+import com.trackit.api.identity.IdentityWriteLock
 import com.trackit.api.identity.PageResponse
 import com.trackit.api.identity.RoleName
 import com.trackit.api.identity.User
@@ -24,7 +25,7 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class AssetService(private val assets: AssetRepository, private val categories: AssetCategoryRepository,
     private val locations: LocationRepository, private val assignments: AssetAssignmentRepository,
-    private val access: InventoryAccess, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
+    private val renewalManager: AssetRenewalManager, private val identityLock: IdentityWriteLock, private val access: InventoryAccess, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, q: String?, categoryId: UUID?, status: AssetStatus?, condition: AssetCondition?,
         assigned: Boolean?, page: Int, size: Int, sort: String, direction: String): PageResponse<AssetResponse> {
@@ -59,6 +60,7 @@ class AssetService(private val assets: AssetRepository, private val categories: 
 
     @Transactional
     fun create(actorId: UUID, input: AssetInput): AssetResponse {
+        identityLock.acquire()
         val actor = access.manager(actorId, true)
         val id = UUID.randomUUID()
         val category = category(input.categoryId)
@@ -69,13 +71,15 @@ class AssetService(private val assets: AssetRepository, private val categories: 
             name = inventoryRequired(input.name), model = inventoryRequired(input.model), category = category,
             location = location, condition = input.condition, status = input.status, serialNumber = serial,
             ram = inventoryText(input.ram), storage = inventoryText(input.storage), comments = inventoryText(input.notes, true),
-            renewalDate = input.renewalDate, createdAt = clock.instant()))
+            createdAt = clock.instant()))
         trace.record(actor, AuditEntityType.ASSET, id, "ASSET_CREATED", null, metadata(asset))
+        renewalManager.setFromAsset(actor, asset, input.renewalDate)
         return AssetResponse(asset, null)
     }
 
     @Transactional
     fun update(actorId: UUID, id: UUID, input: AssetInput): AssetResponse {
+        identityLock.acquire()
         val actor = access.manager(actorId, true)
         val asset = assets.findLockedById(id) ?: throw notFound()
         val category = category(input.categoryId, asset.category.id)
@@ -90,17 +94,18 @@ class AssetService(private val assets: AssetRepository, private val categories: 
         asset.ram = inventoryText(input.ram)
         asset.storage = inventoryText(input.storage)
         asset.comments = inventoryText(input.notes, true)
-        asset.renewalDate = input.renewalDate
         asset.category = category
         asset.location = location
         asset.status = input.status
         asset.condition = input.condition
-        val after = fields(asset)
+        val after = fields(asset) + ("renewalDate" to input.renewalDate)
         val changed = before.keys.filter { before[it] != after[it] }
         if (changed.isNotEmpty()) {
             asset.updatedAt = maxOf(clock.instant(), asset.createdAt)
-            trace.record(actor, AuditEntityType.ASSET, id, "ASSET_UPDATED", previous, metadata(asset) + ("fields" to changed))
         }
+        assets.flush()
+        renewalManager.setFromAsset(actor, asset, input.renewalDate)
+        if (changed.isNotEmpty()) trace.record(actor, AuditEntityType.ASSET, id, "ASSET_UPDATED", previous, metadata(asset) + ("fields" to changed))
         return response(asset)
     }
 

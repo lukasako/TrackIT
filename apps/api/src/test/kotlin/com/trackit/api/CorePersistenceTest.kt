@@ -68,6 +68,7 @@ class CorePersistenceTest {
             AssetDocument(asset = fixture.asset, fileName = "test-reference.txt", fileUrl = "private/test-reference",
                 documentType = DocumentType.OTHER, uploadedBy = fixture.user)
         )
+        jdbc.update("insert into trackit.asset_renewals(id,asset_id,due_date,recorded_by_user_id,created_at) values (?,?,?::date,?,now())",UUID.randomUUID(),fixture.asset.id,"2027-01-01",fixture.user.id)
         entityManager.clear()
         val loaded = assets.findById(fixture.asset.id).orElseThrow()
         assertThat(loaded.status).isEqualTo(AssetStatus.ACTIVE)
@@ -267,7 +268,7 @@ class CorePersistenceTest {
 
     private fun asset(location: Location, category: AssetCategory, serial: String?) = Asset(
         assetTag = "TEST-${UUID.randomUUID()}", name = "Test asset", model = "Test model", serialNumber = serial,
-        renewalDate = LocalDate.of(2027, 1, 1), condition = AssetCondition.GOOD, category = category, location = location)
+        condition = AssetCondition.GOOD, category = category, location = location)
 
     private fun assertSqlState(expected: String, action: () -> Unit) {
         val exception = assertThrows(DataAccessException::class.java) { action() }

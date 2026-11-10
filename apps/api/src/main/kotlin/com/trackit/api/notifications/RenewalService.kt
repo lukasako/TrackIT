@@ -14,14 +14,12 @@ import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
 
-data class RenewalResponse(val id:UUID,val assetId:UUID,val dueDate:LocalDate,val renewedAt:Instant?,
-    val recordedByUserId:UUID,val completedByUserId:UUID?,val notes:String?,val createdAt:Instant)
 data class StockPolicyResponse(val categoryId:UUID,val minimumStock:Int)
 
 @Service
 @Transactional(readOnly=true)
 class RenewalService(private val jdbc:JdbcTemplate,private val assets:AssetRepository,private val categories:AssetCategoryRepository,
-    private val assetAccess:AssetService,private val access:InventoryAccess,private val lock:IdentityWriteLock,
+    private val manager:AssetRenewalManager,private val assetAccess:AssetService,private val access:InventoryAccess,private val lock:IdentityWriteLock,
     private val trace:InventoryTrace,private val clock:Clock) {
     fun list(actorId:UUID,assetId:UUID,page:Int,size:Int):PageResponse<RenewalResponse> {
         assetAccess.detail(actorId,assetId)
@@ -32,35 +30,22 @@ class RenewalService(private val jdbc:JdbcTemplate,private val assets:AssetRepos
     @Transactional
     fun create(actorId:UUID,assetId:UUID,dueDate:LocalDate,notes:String?):RenewalResponse {
         lock.acquire();val actor=access.manager(actorId,true)
-        assets.findLockedById(assetId) ?: throw ApiFailure(404,"NOT_FOUND","Activo no encontrado.")
-        val id=UUID.randomUUID()
-        jdbc.update("insert into trackit.asset_renewals(id,asset_id,due_date,recorded_by_user_id,notes,created_at) values (?,?,?,?,?,?)",id,assetId,dueDate,actorId,inventoryText(notes,true),java.sql.Timestamp.from(clock.instant()))
-        trace.record(actor,AuditEntityType.ASSET,assetId,"ASSET_RENEWAL_SCHEDULED",null,mapOf("renewalId" to id,"dueDate" to dueDate))
-        return find(assetId,id)
+        return manager.create(actor,assets.findLockedById(assetId) ?: missing(),dueDate,notes)
     }
     @Transactional
     fun update(actorId:UUID,assetId:UUID,id:UUID,dueDate:LocalDate,notes:String?):RenewalResponse {
         lock.acquire();val actor=access.manager(actorId,true)
-        assets.findLockedById(assetId) ?: throw ApiFailure(404,"NOT_FOUND","Activo no encontrado.")
-        val previous=find(assetId,id)
-        if(previous.renewedAt!=null) throw ApiFailure(409,"RENEWAL_COMPLETED","La renovación ya fue completada.")
-        val text=inventoryText(notes,true)
-        if(previous.dueDate!=dueDate || previous.notes!=text) {
-            jdbc.update("update trackit.asset_renewals set due_date=?,notes=? where id=?",dueDate,text,id)
-            trace.record(actor,AuditEntityType.ASSET,assetId,"ASSET_RENEWAL_UPDATED",mapOf("dueDate" to previous.dueDate),mapOf("renewalId" to id,"dueDate" to dueDate))
-        }
-        return find(assetId,id)
+        return manager.update(actor,assets.findLockedById(assetId) ?: missing(),id,dueDate,notes)
     }
     @Transactional
     fun complete(actorId:UUID,assetId:UUID,id:UUID):RenewalResponse {
         lock.acquire();val actor=access.manager(actorId,true)
-        assets.findLockedById(assetId) ?: throw ApiFailure(404,"NOT_FOUND","Activo no encontrado.")
-        val current=find(assetId,id)
-        if(current.renewedAt==null) {
-            jdbc.update("update trackit.asset_renewals set renewed_at=greatest(created_at,?),completed_by_user_id=? where id=?",java.sql.Timestamp.from(clock.instant()),actorId,id)
-            trace.record(actor,AuditEntityType.ASSET,assetId,"ASSET_RENEWAL_COMPLETED",null,mapOf("renewalId" to id))
-        }
-        return find(assetId,id)
+        return manager.complete(actor,assets.findLockedById(assetId) ?: missing(),id)
+    }
+    @Transactional
+    fun cancel(actorId:UUID,assetId:UUID,id:UUID):RenewalResponse {
+        lock.acquire();val actor=access.manager(actorId,true)
+        return manager.cancel(actor,assets.findLockedById(assetId) ?: missing(),id)
     }
     @Transactional
     fun stock(actorId:UUID,categoryId:UUID,minimum:Int):StockPolicyResponse {
@@ -73,6 +58,6 @@ class RenewalService(private val jdbc:JdbcTemplate,private val assets:AssetRepos
         }
         return StockPolicyResponse(categoryId,minimum)
     }
-    private fun find(assetId:UUID,id:UUID)=jdbc.query("select * from trackit.asset_renewals where asset_id=? and id=?",::map,assetId,id).firstOrNull() ?: throw ApiFailure(404,"NOT_FOUND","Renovación no encontrada.")
-    private fun map(r:ResultSet,row:Int)=RenewalResponse(r.uuid("id"),r.uuid("asset_id"),r.getObject("due_date",LocalDate::class.java),r.getTimestamp("renewed_at")?.toInstant(),r.uuid("recorded_by_user_id"),r.getObject("completed_by_user_id",UUID::class.java),r.getString("notes"),r.instant("created_at"))
+    private fun missing():Nothing=throw ApiFailure(404,"NOT_FOUND","Activo no encontrado.")
+    private fun map(r:ResultSet,row:Int)=manager.map(r)
 }

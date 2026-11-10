@@ -101,7 +101,6 @@ export const styles = StyleSheet.create({
   infoBanner: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 13, backgroundColor: '#EEF3FA', borderRadius: 13, marginTop: 17 },
   infoBannerIcon: { color: C.blue, backgroundColor: '#DCE7FB', width: 20, height: 20, textAlign: 'center', textAlignVertical: 'center', borderRadius: 10, overflow: 'hidden', fontSize: 12, fontWeight: '800' },
   infoBannerText: { flex: 1, color: C.secondary, fontSize: 10, lineHeight: 16 },
-  demoFootnote: { color: C.muted, fontSize: 9, textAlign: 'center', lineHeight: 15, marginTop: 17, paddingHorizontal: 12 },
   greetingBlock: { marginBottom: 20 },
   greetingEyebrow: { color: C.teal, fontWeight: '800', fontSize: 10, letterSpacing: 1.5, marginBottom: 7 },
   greetingTitle: { color: C.ink, fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.8 },
@@ -185,8 +184,4 @@ export const styles = StyleSheet.create({
   loginButtonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '800' },
   loginButtonArrow: { color: '#FFFFFF', position: 'absolute', right: 18, fontSize: 24, lineHeight: 26, marginTop: -2 },
   loginHelper: { color: C.muted, fontSize: 10, lineHeight: 16, textAlign: 'center', marginTop: 15 },
-  demoTag: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 7, marginTop: 22 },
-  demoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#D69C2F' },
-  demoTagText: { color: C.amber, fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
-  demoDisclaimer: { color: C.muted, fontSize: 9, lineHeight: 15, textAlign: 'center', marginTop: 8, paddingHorizontal: 8 },
 });

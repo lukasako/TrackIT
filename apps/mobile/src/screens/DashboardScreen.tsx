@@ -1,52 +1,122 @@
-import { Pressable, Text, View } from 'react-native';
-import { AssetRow, RequestRow, SectionTitle } from '../components/Common';
-import { demoAssets, demoRequests } from '../data/demo';
-import { C, styles } from '../theme';
-import type { Tab } from '../types';
-
-type Props = { onNavigate: (tab: Tab) => void };
-
-export function DashboardScreen({ onNavigate }: Props) {
-  const openRequests = demoRequests.filter((request) => request.status !== 'Resuelta').length;
-
+import { Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
+import { useSession } from "../auth/SessionProvider";
+import { useResource } from "../hooks/useResource";
+import { RemoteState } from "../components/RemoteState";
+import { AssetRow, RequestRow, SectionTitle } from "../components/Common";
+import { assetView, requestView } from "../api/presentation";
+import type { Page, PersonalAsset, PersonalRequest } from "../api/contracts";
+import { styles } from "../theme";
+export function DashboardScreen() {
+  const { user } = useSession();
+  const assets = useResource<Page<PersonalAsset>>("/me/assets?size=2");
+  const requests = useResource<Page<PersonalRequest>>("/me/requests?size=2");
+  const summary = useResource<Page<PersonalRequest>>("/me/requests?size=1");
+  const rejected = useResource<Page<PersonalRequest>>(
+    "/me/requests?size=1&status=REJECTED",
+  );
+  const closed = useResource<Page<PersonalRequest>>(
+    "/me/requests?size=1&status=CLOSED",
+  );
+  const cancelled = useResource<Page<PersonalRequest>>(
+    "/me/requests?size=1&status=CANCELLED",
+  );
+  const sources = [summary, rejected, closed, cancelled];
+  const ready = sources.every((item) => item.data !== null);
+  const counts = ready
+    ? Math.max(
+        0,
+        summary.data!.totalElements -
+          rejected.data!.totalElements -
+          closed.data!.totalElements -
+          cancelled.data!.totalElements,
+      )
+    : null;
+  const countError = sources.find((item) => item.error)?.error ?? "";
+  const reloadCounts = () => Promise.all(sources.map((item) => item.reload()));
   return (
     <>
       <View style={styles.greetingBlock}>
         <Text style={styles.greetingEyebrow}>MI ESPACIO</Text>
-        <Text style={styles.greetingTitle}>¡Hola, Sofía! <Text style={styles.wave}>✦</Text></Text>
-        <Text style={styles.greetingSubtitle}>Esto es lo que pasa con tus recursos IT.</Text>
+        <Text style={styles.greetingTitle}>¡Hola, {user?.firstName}!</Text>
+        <Text style={styles.greetingSubtitle}>
+          Esto es lo que pasa con tus recursos IT.
+        </Text>
       </View>
-
       <View style={styles.metricRow}>
-        <View style={[styles.metricCard, styles.metricCardPrimary]}>
-          <View style={styles.metricTopLine}><Text style={styles.metricIconPrimary}>▣</Text><Text style={[styles.metricMicroLabel, styles.metricMicroLabelPrimary]}>ASIGNADOS</Text></View>
-          <Text style={[styles.metricValue, styles.metricValuePrimary]}>{String(demoAssets.length).padStart(2, '0')}</Text>
-          <Text style={[styles.metricCaption, styles.metricCaptionPrimary]}>activos a tu cargo</Text>
-          <Pressable onPress={() => onNavigate('assets')} style={styles.metricLink}><Text style={[styles.metricLinkText, { color: '#77DED3' }]}>Ver mis activos ›</Text></Pressable>
-        </View>
-        <View style={styles.metricCard}>
-          <View style={styles.metricTopLine}><Text style={styles.metricIcon}>☷</Text><Text style={styles.metricMicroLabel}>SOLICITUDES</Text></View>
-          <Text style={styles.metricValue}>{String(openRequests).padStart(2, '0')}</Text>
+        <Pressable
+          style={[styles.metricCard, styles.metricCardPrimary]}
+          onPress={() => router.push("/assets")}
+        >
+          <Text style={[styles.metricValue, styles.metricValuePrimary]}>
+            {assets.data?.totalElements ?? "—"}
+          </Text>
+          <Text style={[styles.metricCaption, styles.metricCaptionPrimary]}>
+            activos a tu cargo
+          </Text>
+        </Pressable>
+        <Pressable
+          style={styles.metricCard}
+          onPress={() => router.push("/requests")}
+        >
+          <Text style={styles.metricValue}>{counts ?? "—"}</Text>
           <Text style={styles.metricCaption}>pendientes de cierre</Text>
-          <Pressable onPress={() => onNavigate('requests')} style={styles.metricLink}><Text style={styles.metricLinkText}>Ver solicitudes ›</Text></Pressable>
-        </View>
+        </Pressable>
       </View>
-
-      <View style={styles.sectionBlock}>
-        <SectionTitle title="Mis activos" action="Ver todos" onAction={() => onNavigate('assets')} />
-        <View style={styles.card}>{demoAssets.slice(0, 2).map((asset, index) => <View key={asset.id}>{index > 0 ? <View style={styles.rowDivider} /> : null}<AssetRow asset={asset} compact /></View>)}</View>
+      <RemoteState
+        loading={sources.some((item) => item.loading)}
+        error={countError}
+        reload={reloadCounts}
+      />
+      <SectionTitle
+        title="Mis activos"
+        action="Ver todos"
+        onAction={() => router.push("/assets")}
+      />
+      <RemoteState
+        {...assets}
+        reload={() => {
+          void assets.reload();
+          void reloadCounts();
+        }}
+        empty={assets.data?.totalElements === 0}
+      />
+      <View style={styles.card}>
+        {assets.data?.items.map((asset) => (
+          <Pressable
+            key={asset.id}
+            onPress={() =>
+              router.push({
+                pathname: "/assets/[id]",
+                params: { id: asset.id },
+              })
+            }
+          >
+            <AssetRow asset={assetView(asset)} compact />
+          </Pressable>
+        ))}
       </View>
-
-      <View style={styles.sectionBlock}>
-        <SectionTitle title="Solicitudes recientes" action="Ver todas" onAction={() => onNavigate('requests')} />
-        <View style={styles.card}>{demoRequests.slice(0, 2).map((request, index) => <View key={request.id}>{index > 0 ? <View style={styles.rowDivider} /> : null}<RequestRow item={request} /></View>)}</View>
+      <SectionTitle
+        title="Solicitudes recientes"
+        action="Ver todas"
+        onAction={() => router.push("/requests")}
+      />
+      <RemoteState {...requests} empty={requests.data?.totalElements === 0} />
+      <View style={styles.card}>
+        {requests.data?.items.map((item) => (
+          <Pressable
+            key={item.id}
+            onPress={() =>
+              router.push({
+                pathname: "/requests/[id]",
+                params: { id: item.id },
+              })
+            }
+          >
+            <RequestRow item={requestView(item)} />
+          </Pressable>
+        ))}
       </View>
-
-      <Pressable style={styles.helpBanner} onPress={() => onNavigate('requests')}>
-        <View style={styles.helpIconCircle}><Text style={styles.helpIcon}>?</Text></View>
-        <View style={styles.helpTextBlock}><Text style={styles.helpTitle}>¿Necesitás ayuda?</Text><Text style={styles.helpDescription}>Consultá tus solicitudes de soporte.</Text></View>
-        <Text style={styles.helpArrow}>›</Text>
-      </Pressable>
     </>
   );
 }

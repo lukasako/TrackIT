@@ -31,6 +31,7 @@ class SecurityConfiguration {
                     .requestMatchers(HttpMethod.POST, *publicAuth.toTypedArray()).permitAll()
                     .requestMatchers("/api/v1/openapi", "/api/v1/openapi/**").hasAnyRole("ADMIN", "IT_SUPPORT")
                     .requestMatchers("/api/v1/me", "/api/v1/me/**", "/api/v1/roles", "/api/v1/users", "/api/v1/users/**",
+                        "/api/v1/employee-lifecycles", "/api/v1/employee-lifecycles/**",
                         "/api/v1/assignments", "/api/v1/assignments/**",
                         "/api/v1/assets", "/api/v1/assets/**", "/api/v1/asset-categories", "/api/v1/asset-categories/**").authenticated()
                     .anyRequest().denyAll()

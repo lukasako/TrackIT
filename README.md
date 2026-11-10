@@ -59,7 +59,7 @@ node apps/api/scripts/configure-local-env.mjs
 docker compose up --build -d --wait
 ```
 
-El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile siguen ejecutándose fuera de Docker y todavía usan sus datos demostrativos.
+El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web todavía conserva sus stores demostrativos; mobile consulta la API personal autenticada mediante su configuración por entorno.
 
 ## Ejecutar la aplicación mobile
 
@@ -71,7 +71,7 @@ npm ci
 npm start
 ```
 
-Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. La API ya dispone de autenticación real; su integración en los clientes se incorporará por módulos. Actualmente web y mobile conservan sus datos demostrativos.
+Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. Mobile usa autenticación real y consultas propias de la API. Para la configuración de Firebase, EAS y la APK Android, consultar [README de mobile](apps/mobile/README.md). La integración de la web se incorporará por módulos.
 
 ## Configuración y datos privados
 

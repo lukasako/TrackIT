@@ -23,6 +23,12 @@
     },
     "plugins": [
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "8412b44b-b887-4572-a279-d83e9c9e391d"
+      }
+    },
+    "owner": "lukmorales"
   }
 }

@@ -13,7 +13,7 @@ import java.util.UUID
 @EnabledIfEnvironmentVariable(named = "RUN_REQUEST_UPGRADE_TEST", matches = "true")
 class RequestSchemaUpgradeTest {
     @Test
-    fun `V9 backfills known review metadata and V10 preserves populated previous tables`() {
+    fun `V9 backfills metadata and V10 V11 preserve populated previous tables`() {
         val url = requireNotNull(System.getenv("DB_URL"))
         val password = requireNotNull(System.getenv("DB_MIGRATOR_PASSWORD"))
         DriverManager.getConnection(url, "trackit_migrator", password).use { connection ->
@@ -108,6 +108,19 @@ class RequestSchemaUpgradeTest {
                 assertThat(rows(connection, "select count(*) from trackit.$it")).isEqualTo(listOf(listOf("0")))
             }
             assertThat(flyway("10").validateWithResult().validationSuccessful).isTrue()
+            val columns = tables.associateWith { table ->
+                rows(connection, "select column_name from information_schema.columns where table_schema='trackit' and table_name='$table' order by ordinal_position").map { requireNotNull(it.single()) }
+            }
+            val beforeV11 = tables.associateWith { rows(connection, "select ${requireNotNull(columns[it]).joinToString(",")} from trackit.$it order by id") }
+            val migrationsV10 = rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history order by installed_rank")
+            assertThat(flyway("11").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(tables.associateWith { rows(connection, "select ${requireNotNull(columns[it]).joinToString(",")} from trackit.$it order by id") }).isEqualTo(beforeV11)
+            assertThat(rows(connection, "select minimum_stock from trackit.asset_categories")).isEqualTo(listOf(listOf("0")))
+            assertThat(rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history where version <> '11' order by installed_rank")).isEqualTo(migrationsV10)
+            listOf("notifications", "alerts", "alert_acknowledgements", "asset_renewals", "device_tokens", "push_deliveries").forEach {
+                assertThat(rows(connection, "select count(*) from trackit.$it")).isEqualTo(listOf(listOf("0")))
+            }
+            assertThat(flyway("11").validateWithResult().validationSuccessful).isTrue()
         }
     }
 

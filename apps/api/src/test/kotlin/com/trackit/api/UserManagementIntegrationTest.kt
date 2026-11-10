@@ -48,6 +48,9 @@ class UserManagementIntegrationTest {
             fun delete(sql: String, ids: Collection<UUID>) {
                 for (id in ids) connection.prepareStatement(sql).use { it.setObject(1, id); it.executeUpdate() }
             }
+            delete("delete from trackit.notifications where user_id = ?", userIds)
+            delete("delete from trackit.device_tokens where user_id = ?", userIds)
+            delete("delete from trackit.asset_renewals where recorded_by_user_id = ?", userIds)
             delete("delete from trackit.auth_refresh_tokens where session_id in (select id from trackit.auth_sessions where user_id = ?)", userIds)
             delete("delete from trackit.auth_sessions where user_id = ?", userIds)
             delete("delete from trackit.audit_logs where user_id = ?", userIds)

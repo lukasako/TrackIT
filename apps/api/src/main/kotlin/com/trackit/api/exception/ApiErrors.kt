@@ -21,6 +21,18 @@ fun unauthorized(): ApiFailure = ApiFailure(401, "UNAUTHENTICATED", "Credenciale
 
 @RestControllerAdvice
 class ApiExceptionHandler {
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException::class)
+    fun responseStatus(exception: org.springframework.web.server.ResponseStatusException): ResponseEntity<ApiError> =
+        ApiErrorResponses.response(exception.statusCode.value(),exception.javaClass.name)
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException::class, org.springframework.web.servlet.NoHandlerFoundException::class)
+    fun notFound(): ResponseEntity<ApiError> = ApiErrorResponses.response(404)
+
+    @ExceptionHandler(Exception::class)
+    fun unexpected(exception: Exception): ResponseEntity<ApiError> =
+        if(exception is org.springframework.web.ErrorResponse) ApiErrorResponses.response(exception.statusCode.value(),exception.javaClass.name)
+        else ApiErrorResponses.response(500,exception.javaClass.name)
+
     @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException::class)
     fun uploadTooLarge(): ResponseEntity<ApiError> = ResponseEntity.status(413).body(ApiError("UPLOAD_TOO_LARGE", "El archivo supera el límite de carga permitido."))
 

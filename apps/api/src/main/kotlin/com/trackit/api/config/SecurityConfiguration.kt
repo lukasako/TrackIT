@@ -27,6 +27,7 @@ class SecurityConfiguration {
             .csrf { it.disable() }
             .authorizeHttpRequests { authorization ->
                 authorization
+                    .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                     .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/liveness", "/actuator/health/readiness").permitAll()
                     .requestMatchers(HttpMethod.POST, *publicAuth.toTypedArray()).permitAll()
                     .requestMatchers("/api/v1/openapi", "/api/v1/openapi/**").hasAnyRole("ADMIN", "IT_SUPPORT")

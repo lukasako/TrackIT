@@ -1,6 +1,6 @@
 # Track IT API
 
-Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos y categorías, además de consultas de activos propios. Los demás endpoints de negocio se incorporarán por módulos.
+Base Kotlin/Spring Boot compartida por web y mobile. Incluye contenedores, migraciones, entidades y repositorios del núcleo de usuarios, roles, ubicaciones, inventario, asignaciones y trazabilidad. Incluye autenticación JWT, consultas personales, sesiones y gestión autorizada de usuarios, roles, activos, categorías, asignaciones y devoluciones, además de consultas de activos propios. Los demás endpoints de negocio se incorporarán por módulos.
 
 ## Versiones
 
@@ -204,13 +204,45 @@ Las categorías reciben name (2–60 caracteres) y description opcional (hasta 2
 
 status utiliza ACTIVE, INACTIVE o LOST. condition utiliza NEW, GOOD, FAIR o POOR y se administra por separado. El cambio de estado recibe status y/o condition y exige al menos uno. No existe un estado operativo ASSIGNED: la asignación se deriva de una relación abierta y se devuelve como assignedUserId en las consultas administrativas. Actualizar un activo no asigna, devuelve ni reasigna equipos.
 
-PostgreSQL impide abrir una asignación de un activo INACTIVE o LOST y bloquea la fila del activo al comprobarlo para coordinarse con cambios concurrentes de estado. Un cambio de estado no cierra asignaciones existentes; se permite registrar su devolución. Los endpoints operativos de asignación y devolución se incorporarán en el bloque siguiente.
+PostgreSQL impide abrir una asignación de un activo INACTIVE o LOST y bloquea la fila del activo al comprobarlo para coordinarse con cambios concurrentes de estado. Un cambio de estado no cierra asignaciones existentes; se permite registrar su devolución. Los endpoints de asignación y devolución aplican además la validación del destinatario activo y conservan la identidad de cada movimiento.
 
 El listado admite q, categoryId, status, condition, assigned, page, size, sort y direction. page empieza en 0 y size permite 1–100. sort admite code, name, createdAt, updatedAt, renewalDate, status y condition; direction es asc/desc. q busca en código, nombre, modelo, serie, categoría y nombre de ubicación. El orden por code es textual. Categorías admiten q, active (omitido incluye ambos estados), page y size; historiales y consultas propias admiten page y size. Todos devuelven items, page, size, totalElements y totalPages.
 
-Los cambios y sus eventos se confirman o revierten en una misma transacción. El historial incluye actor, acción, recurso, fecha y metadatos técnicos de estado, condición, categoría, ubicación y renovación, además de nombres de campos editados. No duplica comentarios internos ni domicilios en los eventos. Un PUT sin cambios no agrega eventos. Este historial de acciones no sustituye al historial específico de asignaciones ni al flujo de renovaciones que se completarán con sus módulos.
+Los cambios y sus eventos se confirman o revierten en una misma transacción. El historial incluye actor, acción, recurso, fecha y metadatos técnicos de estado, condición, categoría, ubicación y renovación, además de nombres de campos editados. No duplica comentarios internos ni domicilios en los eventos. Un PUT sin cambios no agrega eventos. Este historial de acciones se complementa con el historial específico de asignaciones. El flujo de renovaciones se completará con su módulo.
 
 Las consultas propias usan exclusivamente la identidad de la sesión y las asignaciones abiertas; no admiten un userId para elegir otra persona. Su detalle contiene identificación, características, estado, condición y fecha de asignación; excluye comentarios internos, ubicaciones y datos de otros usuarios. Los valores visuales de la maqueta mobile, como “Asignado”, deberán adaptarse a esta separación entre estado y asignación durante la integración. No se agrega seguimiento GPS ni almacenamiento de archivos en este bloque.
+
+## Asignaciones y devoluciones
+
+| Método y ruta | Uso |
+|---|---|
+| GET /api/v1/assignments | Listado de asignaciones abiertas y devueltas, con búsqueda y filtros |
+| GET /api/v1/assignments/{id} | Detalle del movimiento seleccionado |
+| POST /api/v1/assignments | Asignación individual; responde 201 y Location |
+| POST /api/v1/assignments/batch | Asignación de entre 1 y 50 activos diferentes, en una transacción; responde 201 con items |
+| POST /api/v1/assignments/{id}/return | Devolución de esa asignación; responde 200 |
+| POST /api/v1/assignments/{id}/reassign | Devolución y nueva asignación atómicas; responde 200 con returned y assigned |
+| GET /api/v1/assets/{id}/assignments | Historial específico del activo, paginado y ordenado cronológicamente |
+
+Todas estas operaciones requieren ADMIN o IT_SUPPORT, incluidas las consultas de historial de CU-15. La consulta global de inventario de HR y la consulta de equipo de MANAGER conservan sus alcances anteriores; no habilitan el directorio de asignaciones ni sus comentarios. Cualquier usuario autenticado consulta sus activos actualmente asignados mediante /api/v1/me/assets. La web y mobile permanecen sin cambios hasta su integración acordada.
+
+El alta individual recibe assetId, userId y notes opcional (hasta 1000 caracteres). El lote recibe assetIds, userId y notes; rechaza listas vacías, elementos nulos, duplicados y más de 50 activos. El resultado del lote conserva el orden solicitado. Si un activo no existe o no está disponible, se revierte todo el lote, incluidos fechas y eventos de los activos procesados antes del error.
+
+El destinatario debe existir y estar ACTIVE; puede tener cualquiera de los cinco roles. Asignar equipos a una cuenta ADMIN/IT_SUPPORT no concede permisos para modificar esa cuenta o su rol. El activo debe estar ACTIVE y sin otra asignación abierta. Su categoría inactiva no invalida una clasificación ya existente. La fecha, el responsable y la condición de entrega se obtienen de la sesión, del reloj del servidor y del activo bloqueado; no se aceptan esos valores desde el cliente.
+
+La devolución recibe returnedCondition (NEW, GOOD, FAIR o POOR), returnNotes opcional (hasta 1000 caracteres) y locationId opcional. Se conservan destinatario, fecha, responsable y condición originales; se agregan los datos de recepción y se actualiza la condición actual del activo. locationId debe referenciar una ubicación registrada activa; si se omite, se conserva la ubicación base. Se puede devolver el equipo de un usuario inactivo y devolver un activo LOST/INACTIVE. La recepción no cambia automáticamente su estado operativo a ACTIVE.
+
+La reasignación recibe userId del nuevo destinatario, returnedCondition, returnNotes, notes y locationId opcionales. Exige un destinatario diferente y activo y un activo ACTIVE. Cierra el registro anterior, registra la recepción y crea una nueva asignación con otro UUID, usando la condición recién recibida. La fecha de inicio nueva coincide con el cierre anterior. Una falla revierte ambos movimientos y los cambios del activo; también puede hacerse devolución y posterior alta como operaciones separadas.
+
+El identificador de devolución o reasignación corresponde al registro de asignación, no al activo. Operar sobre una asignación ya cerrada responde 409 y nunca afecta una asignación nueva de ese equipo. Reintentar una creación que ya se confirmó responde 409 mientras exista la asignación abierta. Si se perdió una respuesta, consultar el detalle/listado antes de repetir la operación. No hay edición ni borrado físico de movimientos por API.
+
+El status de una asignación se deriva de returnedAt: ACTIVE si está abierta, RETURNED si tiene devolución. No se almacena una segunda bandera. Las respuestas incluyen identificadores, responsables, fechas, condiciones, notes y returnNotes; asset y recipient contienen resúmenes explícitos para mostrar código/modelo y datos autorizados del destinatario. Los nombres y datos del usuario reflejan su ficha actual; los identificadores y fechas del movimiento se conservan. No se devuelven contraseñas, hashes ni domicilios.
+
+El listado admite q, status (ACTIVE/RETURNED), assetId, userId, page (desde 0), size (1–100), sort (assignedAt, returnedAt o createdAt) y direction (asc/desc). Por defecto ordena por assignedAt descendente. q busca código/nombre/modelo del activo, nombre/correo del destinatario, nombre del operador y observaciones de asignación/devolución. El historial por activo admite page y size y devuelve ambos estados; un activo sin movimientos devuelve items vacío y un activo inexistente responde 404. Las consultas paginadas usan items, page, size, totalElements y totalPages.
+
+Los cambios usan bloqueos transaccionales coordinados con la gestión de usuarios y bloquean el activo antes de modificar su asignación. Esto permite validar al destinatario frente a su inactivación y coordinar asignaciones con cambios de estado operativo. La restricción única parcial de PostgreSQL sigue impidiendo dos asignaciones abiertas del mismo activo. Los lotes bloquean los activos en orden estable. Se rechazan fechas del servidor anteriores a movimientos ya registrados; no se admite cargar fechas históricas desde estos endpoints.
+
+Cada asignación y recepción registra un evento contextual ASSET_ASSIGNED o ASSET_RETURNED en /api/v1/assets/{id}/history, dentro de la misma transacción. Los eventos conservan referencias técnicas, actor, condición y ubicación de recepción; los comentarios permanecen en el movimiento y no se duplican en esos eventos. No se agrega un módulo independiente de auditoría. Este bloque utiliza el esquema existente de V1–V6 y no modifica migraciones aplicadas. Notificaciones, envíos y checklists se incorporarán con sus módulos.
 
 ## Referencias de compatibilidad
 

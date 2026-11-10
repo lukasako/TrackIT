@@ -50,6 +50,7 @@ class RequestIntegrationTest {
             delete("delete from trackit.auth_refresh_tokens where session_id in (select id from trackit.auth_sessions where user_id = ?)", users)
             delete("delete from trackit.auth_sessions where user_id = ?", users)
             delete("delete from trackit.audit_logs where user_id = ?", users)
+            delete("delete from trackit.request_items where request_id = ?", requestIds)
             delete("delete from trackit.request_comments where request_id = ?", requestIds)
             delete("delete from trackit.request_assets where request_id = ?", requestIds)
             delete("delete from trackit.requests where id = ?", requestIds)
@@ -73,6 +74,9 @@ class RequestIntegrationTest {
         assertThat(response.statusCode()).isEqualTo(201)
         val body = json(response)
         assertThat(response.headers().firstValue("location").orElse("")).isEqualTo("/api/v1/requests/${body["id"]}")
+        assertThat(body["code"] as String).matches("SOL-[0-9]{4,}")
+        assertThat(body["priority"]).isEqualTo("MEDIUM")
+        assertThat(body["approvalManagerId"]).isEqualTo(if (type in listOf("ASSET_CHANGE", "NEW_ASSET")) manager.id.toString() else null)
         assertThat(body["type"]).isEqualTo(type)
         assertThat(body["status"]).isEqualTo(if (type in listOf("ASSET_CHANGE", "NEW_ASSET")) "PENDING_APPROVAL" else "SUBMITTED")
         assertThat(body["requesterId"]).isEqualTo(user.id.toString())
@@ -159,6 +163,7 @@ class RequestIntegrationTest {
         val response = decide(manager, id, false, "Motivo de prueba")
         assertThat(response.statusCode()).isEqualTo(200)
         assertThat(json(response)["status"]).isEqualTo("REJECTED")
+        assertThat(json(response)["rejectionReason"]).isEqualTo("Motivo de prueba")
         val reason = items(request("GET", "/api/v1/requests/$id/comments", actor = user)).single()
         assertThat(reason["authorId"]).isEqualTo(manager.id.toString())
         assertThat(reason["body"]).isEqualTo("Motivo de prueba")
@@ -176,7 +181,9 @@ class RequestIntegrationTest {
         jdbc.update("update trackit.users set manager_id=? where id=?", next.id, user.id)
         assertThat(request("GET", "/api/v1/requests/$id", actor = old).statusCode()).isEqualTo(404)
         assertThat(decide(old, id, true).statusCode()).isEqualTo(404)
-        assertThat(decide(next, id, true).statusCode()).isEqualTo(200)
+        val decision = decide(next, id, true)
+        assertThat(decision.statusCode()).isEqualTo(200)
+        assertThat(json(decision)["approvalManagerId"]).isEqualTo(next.id.toString())
     }
 
     @ParameterizedTest
@@ -396,8 +403,98 @@ class RequestIntegrationTest {
         assertThat(request("POST", "/api/v1/requests", mapOf("type" to "SUPPORT", "title" to "Test", "description" to "Test")).statusCode()).isEqualTo(401)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["LOW", "MEDIUM", "HIGH", "URGENT"])
+    fun `priority persists and code search and priority filtering remain scoped`(priority: String) {
+        val user = fixture(RoleName.EMPLOYEE)
+        val other = fixture(RoleName.EMPLOYEE)
+        val response = create(user, extra = mapOf("priority" to priority))
+        assertThat(response.statusCode()).isEqualTo(201)
+        val body = json(response)
+        assertThat(body["priority"]).isEqualTo(priority)
+        assertThat(items(request("GET", "/api/v1/me/requests?priority=$priority&q=${body["code"]}", actor = user)).single()["id"]).isEqualTo(body["id"])
+        assertThat(items(request("GET", "/api/v1/requests?priority=$priority&q=${body["code"]}", actor = other))).isEmpty()
+        assertThat(create(user, extra = mapOf("code" to "SOL-0000")).statusCode()).isEqualTo(400)
+        assertThat(create(user, extra = mapOf("approvalManagerId" to other.id)).statusCode()).isEqualTo(400)
+        assertThat(create(user, extra = mapOf("rejectionReason" to "Injected")).statusCode()).isEqualTo(400)
+        assertThat(create(user, extra = mapOf("priority" to "INVALID")).statusCode()).isEqualTo(400)
+    }
+
+    @Test
+    fun `requested items preserve order quantities and identity after category deactivation`() {
+        val manager = fixture(RoleName.MANAGER)
+        val user = fixture(RoleName.EMPLOYEE, manager.id)
+        val category = category()
+        val response = create(user, "NEW_ASSET", mapOf("requestedItems" to listOf(item(category, 2, "Modelo A"), item(category, 1, "Modelo B"))))
+        assertThat(response.statusCode()).isEqualTo(201)
+        val body = json(response)
+        val entries = body["requestedItems"] as List<*>
+        assertThat(entries.map { (it as Map<*, *>)["description"] }).containsExactly("Modelo A", "Modelo B")
+        assertThat(entries.map { (it as Map<*, *>)["quantity"] }).containsExactly(2, 1)
+        assertThat(entries.map { (it as Map<*, *>)["position"] }).containsExactly(0, 1)
+        assertThat(entries.map { (it as Map<*, *>)["id"] }.toSet()).hasSize(2)
+        jdbc.update("update trackit.asset_categories set active=false where id=?", category)
+        assertThat(json(request("GET", "/api/v1/me/requests/${body["id"]}", actor = user))["requestedItems"]).isEqualTo(entries)
+        assertThat(create(user, "NEW_ASSET", mapOf("requestedItems" to listOf(item(category)))).statusCode()).isEqualTo(400)
+        assertThat(decide(manager, body["id"] as String, true).statusCode()).isEqualTo(200)
+    }
+
+    @Test
+    fun `request item validation rejects unsupported flows nulls fractions and invalid categories atomically`() {
+        val manager = fixture(RoleName.MANAGER)
+        val user = fixture(RoleName.EMPLOYEE, manager.id)
+        val category = category()
+        val before = jdbc.queryForObject("select count(*) from trackit.requests", Long::class.java)
+        val variants = listOf(emptyList(), listOf(null), listOf(item(category, 0)), listOf(item(category, 21)), listOf(item(category, 1.5)),
+            listOf(item(UUID.randomUUID())), listOf(item(category, description = " ")), listOf(item(category) + ("position" to 9)))
+        variants.forEach { rows -> assertThat(create(user, "NEW_ASSET", mapOf("requestedItems" to rows)).statusCode()).isEqualTo(400) }
+        assertThat(create(user, extra = mapOf("requestedItems" to listOf(item(category)))).statusCode()).isEqualTo(400)
+        assertThat(create(user, "ACCESS_REQUEST", mapOf("requestedItems" to listOf(item(category)))).statusCode()).isEqualTo(400)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.requests", Long::class.java)).isEqualTo(before)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.request_items", Long::class.java)).isZero()
+        val support = UUID.fromString(json(create(user))["id"] as String)
+        org.junit.jupiter.api.assertThrows<org.springframework.dao.DataAccessException> {
+            jdbc.update("insert into trackit.request_items (id,request_id,category_id,description,quantity,position) values (?,?,?,'Test',1,0)", UUID.randomUUID(), support, category)
+        }
+    }
+
+    @Test
+    fun `active item category lookup exposes only ids and names and grants no management access`() {
+        val user = fixture(RoleName.EMPLOYEE)
+        val active = category()
+        val inactive = category()
+        jdbc.update("update trackit.asset_categories set active=false where id=?", inactive)
+        val page = request("GET", "/api/v1/requests/item-categories", actor = user)
+        assertThat(items(page).map { it["id"] }).contains(active.toString()).doesNotContain(inactive.toString())
+        assertThat(items(page).first().keys.map { it.toString() }).containsExactlyInAnyOrder("id", "name")
+        assertThat(request("GET", "/api/v1/asset-categories", actor = user).statusCode()).isEqualTo(403)
+        assertThat(request("GET", "/api/v1/requests/item-categories").statusCode()).isEqualTo(401)
+    }
+
+    @Test
+    fun `concurrent creations receive unique server codes and preserve all items`() {
+        val manager = fixture(RoleName.MANAGER)
+        val user = fixture(RoleName.EMPLOYEE, manager.id)
+        val category = category()
+        token(user)
+        val payload = mapOf("type" to "NEW_ASSET", "title" to "Test", "description" to "Test", "requestedItems" to listOf(item(category)))
+        val responses = concurrently(listOf({ request("POST", "/api/v1/requests", payload, user) }, { request("POST", "/api/v1/requests", payload, user) }))
+        responses.filter { it.statusCode() == 201 }.forEach(::record)
+        assertThat(responses.map { it.statusCode() }).containsOnly(201)
+        assertThat(responses.map { json(it)["code"] }.toSet()).hasSize(2)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.request_items", Long::class.java)).isEqualTo(2)
+    }
+
     private fun create(actor: Person, type: String = "SUPPORT", extra: Map<String, Any?> = emptyMap()): HttpResponse<String> = request("POST", "/api/v1/requests", input(type) + extra, actor).also { if (it.statusCode() == 201) record(it) }
-    private fun input(type: String = "SUPPORT"): Map<String, Any?> = mapOf("type" to type, "title" to "Solicitud de prueba", "description" to "Descripción de prueba")
+    private fun input(type: String = "SUPPORT"): Map<String, Any?> = mapOf("type" to type, "title" to "Solicitud de prueba", "description" to "Descripción de prueba") +
+        if (type == "NEW_ASSET") mapOf("requestedItems" to listOf(item(category()))) else emptyMap()
+    private fun item(categoryId: UUID, quantity: Any = 1, description: String = "Equipo de prueba"): Map<String, Any?> =
+        mapOf("categoryId" to categoryId, "description" to description, "quantity" to quantity)
+    private fun category(): UUID {
+        val id = UUID.randomUUID().also(categories::add)
+        jdbc.update("insert into trackit.asset_categories (id,name,created_at) values (?,?,now())", id, "Test-$id")
+        return id
+    }
     private fun record(response: HttpResponse<String>) { requestIds.add(UUID.fromString(json(response)["id"] as String)) }
     private fun decide(actor: Person, id: String, approved: Boolean, reason: String? = null): HttpResponse<String> = request("POST", "/api/v1/requests/$id/decision", mapOf("approved" to approved, "reason" to reason), actor)
     private fun state(actor: Person, id: String, status: String): HttpResponse<String> = request("PUT", "/api/v1/requests/$id/status", mapOf("status" to status), actor)

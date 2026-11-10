@@ -1,0 +1,106 @@
+package com.trackit.api
+
+import org.assertj.core.api.Assertions.assertThat
+import org.flywaydb.core.Flyway
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import java.sql.Connection
+import java.sql.DriverManager
+import java.time.Instant
+import java.util.UUID
+
+@EnabledIfEnvironmentVariable(named = "RUN_REQUEST_UPGRADE_TEST", matches = "true")
+class RequestSchemaUpgradeTest {
+    @Test
+    fun `V9 preserves populated V8 requests and backfills only known review metadata`() {
+        val url = requireNotNull(System.getenv("DB_URL"))
+        val password = requireNotNull(System.getenv("DB_MIGRATOR_PASSWORD"))
+        DriverManager.getConnection(url, "trackit_migrator", password).use { connection ->
+            connection.createStatement().use { statement ->
+                statement.executeQuery("select to_regclass('trackit.flyway_schema_history') is null").use {
+                    it.next()
+                    check(it.getBoolean(1)) { "Esta prueba requiere una base de pruebas nueva y exclusiva." }
+                }
+            }
+        }
+        fun flyway(target: String): Flyway = Flyway.configure().dataSource(url, "trackit_migrator", password)
+            .schemas("trackit").defaultSchema("trackit").locations("classpath:db/migration").target(target).load()
+        flyway("8").migrate()
+        DriverManager.getConnection(url, "trackit_migrator", password).use { connection ->
+            fun execute(sql: String, vararg values: Any?) {
+                connection.prepareStatement(sql).use { statement ->
+                    values.forEachIndexed { index, value -> statement.setObject(index + 1, value) }
+                    statement.executeUpdate()
+                }
+            }
+            val oldManager = UUID.randomUUID()
+            val currentManager = UUID.randomUUID()
+            val user = UUID.randomUUID()
+            val hash = BCryptPasswordEncoder().encode("Test!9a-${UUID.randomUUID()}")
+            listOf(oldManager, currentManager, user).forEach { id ->
+                execute("insert into trackit.users (id,first_name,last_name,email,password_hash,status,created_at,updated_at) values (?,'Test','User',?,?,'ACTIVE',now(),now())", id, "$id@example.invalid", hash)
+            }
+            listOf(oldManager, currentManager).forEach { id -> execute("insert into trackit.user_roles (id,user_id,role_id,created_at) select ?,?,id,now() from trackit.roles where name='MANAGER'", UUID.randomUUID(), id) }
+            execute("insert into trackit.user_roles (id,user_id,role_id,created_at) select ?,?,id,now() from trackit.roles where name='EMPLOYEE'", UUID.randomUUID(), user)
+            execute("update trackit.users set manager_id=? where id=?", currentManager, user)
+            val support = UUID.randomUUID()
+            val pending = UUID.randomUUID()
+            val approved = UUID.randomUUID()
+            val rejected = UUID.randomUUID()
+            val ambiguous = UUID.randomUUID()
+            val created = java.sql.Timestamp.from(Instant.parse("2026-11-01T10:00:00Z"))
+            val changed = java.sql.Timestamp.from(Instant.parse("2026-11-01T11:00:00Z"))
+            fun request(id: UUID, type: String, status: String, approver: UUID? = null) {
+                execute("insert into trackit.requests (id,title,description,type,status,requested_by_user_id,approved_by_user_id,approval_date,created_at,updated_at) values (?,'Legacy test','Original description',?,?,?,?,?,?,?)",
+                    id, type, status, user, approver, if (approver == null) null else changed, created, changed)
+            }
+            request(support, "SUPPORT", "SUBMITTED")
+            request(pending, "NEW_ASSET", "PENDING_APPROVAL")
+            request(approved, "ASSET_CHANGE", "APPROVED", oldManager)
+            request(rejected, "NEW_ASSET", "REJECTED")
+            request(ambiguous, "NEW_ASSET", "REJECTED")
+            fun rejection(id: UUID, texts: List<String>) {
+                texts.forEach { body -> execute("insert into trackit.request_comments (id,request_id,user_id,message,created_at) values (?,?,?,?,?)", UUID.randomUUID(), id, oldManager, body, changed) }
+                execute("insert into trackit.audit_logs (id,user_id,entity_type,entity_id,action,result,created_at) values (?,?,'REQUEST',?,'REQUEST_REJECTED','SUCCESS',?)", UUID.randomUUID(), oldManager, id, changed)
+            }
+            rejection(rejected, listOf("Known rejection reason"))
+            rejection(ambiguous, listOf("First observation", "Second observation"))
+            val location = UUID.randomUUID()
+            val category = UUID.randomUUID()
+            val asset = UUID.randomUUID()
+            execute("insert into trackit.locations (id,name,type,country,province,city,address,status,created_at) values (?,'Test','OFFICE','Test','Test','Test','Test','ACTIVE',now())", location)
+            execute("insert into trackit.asset_categories (id,name,created_at) values (?,'Legacy category',now())", category)
+            execute("insert into trackit.assets (id,asset_tag,name,model,status,condition,category_id,location_id,created_at,updated_at) values (?,?,'Test','Test','ACTIVE','GOOD',?,?,now(),now())", asset, "Legacy-$asset", category, location)
+            execute("insert into trackit.request_assets (id,request_id,asset_id,created_at) values (?,?,?,?)", UUID.randomUUID(), approved, asset, created)
+            val originalSql = "select id,title,description,type,status,requested_by_user_id,approved_by_user_id,assigned_to_user_id,approval_date,resolved_at,created_at,updated_at from trackit.requests order by id"
+            val before = rows(connection, originalSql)
+            val comments = rows(connection, "select * from trackit.request_comments order by id")
+            val audits = rows(connection, "select * from trackit.audit_logs order by id")
+            val references = rows(connection, "select * from trackit.request_assets order by id")
+            val previousMigrations = rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history order by installed_rank")
+            assertThat(flyway("latest").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(rows(connection, originalSql)).isEqualTo(before)
+            assertThat(rows(connection, "select * from trackit.request_comments order by id")).isEqualTo(comments)
+            assertThat(rows(connection, "select * from trackit.audit_logs order by id")).isEqualTo(audits)
+            assertThat(rows(connection, "select * from trackit.request_assets order by id")).isEqualTo(references)
+            assertThat(rows(connection, "select version,checksum,installed_on from trackit.flyway_schema_history where version <> '9' order by installed_rank")).isEqualTo(previousMigrations)
+            assertThat(rows(connection, "select distinct priority from trackit.requests")).isEqualTo(listOf(listOf("MEDIUM")))
+            val codes = rows(connection, "select code from trackit.requests order by code").map { it.single() }
+            assertThat(codes).containsExactly("SOL-0001", "SOL-0002", "SOL-0003", "SOL-0004", "SOL-0005")
+            assertThat(rows(connection, "select approval_manager_id from trackit.requests where id='$approved'")).isEqualTo(listOf(listOf(oldManager.toString())))
+            assertThat(rows(connection, "select approval_manager_id from trackit.requests where id='$pending'")).isEqualTo(listOf(listOf(currentManager.toString())))
+            assertThat(rows(connection, "select rejection_reason from trackit.requests where id='$rejected'")).isEqualTo(listOf(listOf("Known rejection reason")))
+            assertThat(rows(connection, "select rejection_reason from trackit.requests where id='$ambiguous'")).isEqualTo(listOf(listOf(null)))
+            assertThat(rows(connection, "select count(*) from trackit.request_items")).isEqualTo(listOf(listOf("0")))
+            assertThat(rows(connection, "select nextval('trackit.request_code_sequence')")).isEqualTo(listOf(listOf("6")))
+            assertThat(flyway("latest").validateWithResult().validationSuccessful).isTrue()
+        }
+    }
+
+    private fun rows(connection: Connection, sql: String): List<List<String?>> = connection.createStatement().use { statement ->
+        statement.executeQuery(sql).use { result -> buildList {
+            while (result.next()) add((1..result.metaData.columnCount).map { result.getObject(it)?.toString() })
+        } }
+    }
+}

@@ -13,7 +13,6 @@ import jakarta.persistence.criteria.Predicate
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Sort
 import org.springframework.data.jpa.domain.Specification
-import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -32,7 +31,7 @@ class UserManagementService(
     private val events: AuditLogRepository,
     private val passwords: PasswordEncoder,
     private val auth: AuthService,
-    private val jdbc: JdbcTemplate,
+    private val identityLock: IdentityWriteLock,
     private val mapper: ObjectMapper,
     private val clock: Clock
 ) {
@@ -155,7 +154,7 @@ class UserManagementService(
     }
 
     private fun writeActor(id: UUID): Actor {
-        jdbc.execute("select pg_advisory_xact_lock(7469262)")
+        identityLock.acquire()
         val user = users.findLockedById(id) ?: throw unauthorized()
         if (user.status != UserStatus.ACTIVE) throw unauthorized()
         val actor = Actor(user, binding(user).role.name)

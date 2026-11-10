@@ -7,6 +7,7 @@ import com.trackit.api.exception.ApiFailure
 import com.trackit.api.traceability.AuditEntityType
 import jakarta.persistence.criteria.Predicate
 import jakarta.persistence.criteria.JoinType
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.data.domain.PageRequest
 import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
@@ -20,15 +21,16 @@ import java.util.UUID
 @Service
 @Transactional(readOnly = true)
 class RequestService(private val requests: ItRequestRepository, private val references: RequestAssetRepository,
-    private val comments: RequestCommentRepository, private val assets: AssetRepository, private val users: UserRepository,
+    private val comments: RequestCommentRepository, private val items: RequestItemRepository, private val categories: AssetCategoryRepository,
+    private val assets: AssetRepository, private val users: UserRepository, private val jdbc: JdbcTemplate,
     private val roles: UserRoleRepository, private val access: RequestAccess, private val identityLock: IdentityWriteLock,
     private val trace: InventoryTrace, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, own: Boolean, q: String?, type: RequestType?, status: RequestStatus?, requesterId: UUID?,
-        assignedToId: UUID?, page: Int, size: Int, sort: String, direction: String): PageResponse<RequestSummaryResponse> {
+        assignedToId: UUID?, priority: RequestPriority?, page: Int, size: Int, sort: String, direction: String): PageResponse<RequestSummaryResponse> {
         val actor = access.actor(actorId)
-        val result = requests.findAll(access.scope(actor, own, q, type, status, requesterId, assignedToId),
-            inventoryPage(page, size, sort, direction, mapOf("createdAt" to "createdAt", "updatedAt" to "updatedAt", "status" to "status")))
+        val result = requests.findAll(access.scope(actor, own, q, type, status, requesterId, assignedToId, priority),
+            inventoryPage(page, size, sort, direction, mapOf("createdAt" to "createdAt", "updatedAt" to "updatedAt", "status" to "status", "code" to "code")))
         return PageResponse(result.content.map { RequestSummaryResponse(it, actor, access) }, result.number, result.size, result.totalElements, result.totalPages)
     }
 
@@ -60,11 +62,15 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         val ids = assetIds(input.assetIds)
         if (input.type == RequestType.ASSET_CHANGE && ids.isEmpty()) throw ApiFailure(400, "MISSING_ASSETS", "Indicá el activo o los activos que querés cambiar.")
         val visible = ids.map { visibleAsset(actor, it) }
-        val request = requests.saveAndFlush(ItRequest(title = inventoryRequired(input.title), description = requiredBody(input.description),
+        val requested = validateItems(input)
+        val number = requireNotNull(jdbc.queryForObject("select nextval('trackit.request_code_sequence')", Long::class.java))
+        val request = requests.saveAndFlush(ItRequest(code = "SOL-${number.toString().padStart(4, '0')}", priority = input.priority, title = inventoryRequired(input.title), description = requiredBody(input.description),
             type = input.type, status = if (manager == null) RequestStatus.SUBMITTED else RequestStatus.PENDING_APPROVAL,
-            requestedBy = actor.user, createdAt = now()))
+            requestedBy = actor.user, approvalManager = manager, createdAt = now()))
         references.saveAll(visible.map { RequestAsset(request = request, asset = it, createdAt = request.createdAt) })
-        event(actor, request, "REQUEST_CREATED", null, mapOf("status" to request.status, "type" to request.type, "requesterId" to actor.user.id))
+        items.saveAll(requested.mapIndexed { index, item -> RequestItem(request = request, category = item.category,
+            description = item.description, quantity = item.quantity, position = index) })
+        event(actor, request, "REQUEST_CREATED", null, mapOf("status" to request.status, "type" to request.type, "requesterId" to actor.user.id, "code" to request.code, "priority" to request.priority, "approvalManagerId" to manager?.id, "itemCount" to requested.size))
         return response(request, actor)
     }
 
@@ -80,6 +86,12 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         val reason = inventoryText(input.reason, true)
         if (!approved && reason == null) throw ApiFailure(400, "REJECTION_REASON_REQUIRED", "Indicá el motivo del rechazo.")
         if (approved && request.requestedBy.status != UserStatus.ACTIVE) throw ApiFailure(409, "INACTIVE_REQUESTER", "No se puede aprobar equipamiento para un usuario inactivo.")
+        if (request.approvalManager?.id != actor.user.id) {
+            val previousManager = request.approvalManager?.id
+            request.approvalManager = actor.user
+            event(actor, request, "REQUEST_APPROVAL_MANAGER_CHANGED", mapOf("approvalManagerId" to previousManager), mapOf("approvalManagerId" to actor.user.id))
+        }
+        request.rejectionReason = if (approved) null else reason
         val previous = request.status
         request.status = if (approved) RequestStatus.APPROVED else RequestStatus.REJECTED
         val now = changedAt(request)
@@ -156,6 +168,34 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         return RequestCommentResponse(comment)
     }
 
+    fun itemCategories(actorId: UUID, q: String?, page: Int, size: Int): PageResponse<RequestCategoryResponse> {
+        access.actor(actorId)
+        val term = inventorySearch(q)
+        val spec = Specification<AssetCategory> { root, _, cb ->
+            val active = cb.isTrue(root.get("active"))
+            if (term == null) active else cb.and(active, cb.like(cb.lower(root.get("name")), term, '\\'))
+        }
+        val result = categories.findAll(spec, inventoryPage(page, size, "name", "asc", mapOf("name" to "name")))
+        return PageResponse(result.content.map(::RequestCategoryResponse), result.number, result.size, result.totalElements, result.totalPages)
+    }
+
+    private class ValidItem(val category: AssetCategory, val description: String, val quantity: Int)
+    private fun validateItems(input: CreateRequestInput): List<ValidItem> {
+        if (input.requestedItems.size > 50 || input.requestedItems.any { it == null }) throw ApiFailure(400, "INVALID_ITEMS", "Indicá hasta 50 artículos válidos.")
+        if (input.type !in RequestFlow.assetTypes && input.requestedItems.isNotEmpty()) throw ApiFailure(400, "INVALID_ITEMS", "Las necesidades de equipamiento requieren una solicitud de activos con aprobación.")
+        if (input.type == RequestType.NEW_ASSET && input.requestedItems.isEmpty()) throw ApiFailure(400, "MISSING_ITEMS", "Agregá al menos un artículo solicitado.")
+        val requested = input.requestedItems.filterNotNull()
+        val selected = requested.map { it.categoryId }.distinct().sorted().associateWith { id ->
+            val category = categories.findLockedById(id) ?: throw ApiFailure(400, "INVALID_CATEGORY", "La categoría solicitada no existe.")
+            if (!category.active) throw ApiFailure(400, "INACTIVE_CATEGORY", "Seleccioná una categoría activa para la solicitud.")
+            category
+        }
+        return requested.map {
+            if (it.quantity !in 1..20) throw ApiFailure(400, "INVALID_QUANTITY", "La cantidad por artículo debe estar entre 1 y 20.")
+            ValidItem(requireNotNull(selected[it.categoryId]), requiredBody(it.description), it.quantity)
+        }
+    }
+
     private fun writer(id: UUID): InventoryAccess.Actor {
         identityLock.acquire()
         return access.actor(id, true)
@@ -167,7 +207,7 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         return request
     }
     private fun response(request: ItRequest, actor: InventoryAccess.Actor): RequestDetailResponse = RequestDetailResponse(request, actor, access,
-        references.findByRequest_IdOrderByCreatedAtAscIdAsc(request.id), comments.countByRequest_Id(request.id))
+        references.findByRequest_IdOrderByCreatedAtAscIdAsc(request.id), items.findByRequest_IdOrderByPositionAsc(request.id), comments.countByRequest_Id(request.id))
     private fun requiredBody(value: String): String = inventoryText(value, true) ?: throw ApiFailure(400, "VALIDATION_ERROR", "Completá el texto requerido.")
     private fun manager(user: User): User {
         val manager = user.manager ?: throw ApiFailure(409, "MANAGER_REQUIRED", "Tu cuenta necesita un responsable para solicitar equipamiento.")

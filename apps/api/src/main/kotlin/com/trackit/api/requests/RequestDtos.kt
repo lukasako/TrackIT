@@ -2,6 +2,10 @@ package com.trackit.api.requests
 
 import com.trackit.api.identity.UserStatus
 import com.trackit.api.inventory.Asset
+import com.trackit.api.inventory.AssetCategory
+import jakarta.validation.Valid
+import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.Max
 import com.trackit.api.inventory.InventoryAccess
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.NotNull
@@ -13,14 +17,37 @@ class CreateRequestInput(
     val type: RequestType,
     @field:NotBlank @field:Size(max = 160) val title: String,
     @field:NotBlank @field:Size(max = 5000) val description: String,
-    @field:Size(max = 50) val assetIds: List<UUID?> = emptyList()
+    @field:Size(max = 50) val assetIds: List<UUID?> = emptyList(),
+    val priority: RequestPriority = RequestPriority.MEDIUM,
+    @field:Valid @field:Size(max = 50) val requestedItems: List<RequestItemInput?> = emptyList()
 )
+class RequestItemInput(val categoryId: UUID, @field:NotBlank @field:Size(max = 1000) val description: String,
+    @field:Min(1) @field:Max(20) val quantity: Int)
+
+class RequestCategoryResponse(category: AssetCategory) {
+    val id: UUID = category.id
+    val name: String = category.name
+}
+
+class RequestItemResponse(item: RequestItem) {
+    val id: UUID = item.id
+    val categoryId: UUID = item.category.id
+    val category: String = item.category.name
+    val description: String = item.description
+    val quantity: Int = item.quantity
+    val position: Int = item.position
+}
+
 class RequestDecisionInput(@field:NotNull val approved: Boolean?, @field:Size(max = 1000) val reason: String? = null)
 class RequestStateInput(val status: RequestStatus)
 class RequestAssigneeInput(val assignedToId: UUID)
 class RequestCommentInput(@field:NotBlank @field:Size(max = 1000) val body: String)
 
 open class RequestSummaryResponse(request: ItRequest, actor: InventoryAccess.Actor, access: RequestAccess) {
+    val code: String = request.code
+    val priority: RequestPriority = request.priority
+    val approvalManagerId: UUID? = request.approvalManager?.id
+    val rejectionReason: String? = request.rejectionReason
     val id: UUID = request.id
     val type: RequestType = request.type
     val title: String = request.title
@@ -65,7 +92,8 @@ class RequestAssetResponse(asset: Asset) {
 }
 
 class RequestDetailResponse(request: ItRequest, actor: InventoryAccess.Actor, access: RequestAccess,
-    assets: List<RequestAsset>, val commentCount: Long) : RequestSummaryResponse(request, actor, access) {
+    assets: List<RequestAsset>, items: List<RequestItem>, val commentCount: Long) : RequestSummaryResponse(request, actor, access) {
+    val requestedItems: List<RequestItemResponse> = items.map(::RequestItemResponse)
     val assets: List<RequestAssetResponse> = assets.map { RequestAssetResponse(it.asset) }
 }
 

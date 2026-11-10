@@ -26,7 +26,7 @@ class RequestAccess(private val access: InventoryAccess) {
         request.requestedBy.id != actor.user.id && request.requestedBy.manager?.id == actor.user.id
 
     fun scope(actor: InventoryAccess.Actor, own: Boolean = false, q: String? = null, type: RequestType? = null,
-        status: RequestStatus? = null, requesterId: UUID? = null, assignedToId: UUID? = null): Specification<ItRequest> {
+        status: RequestStatus? = null, requesterId: UUID? = null, assignedToId: UUID? = null, priority: RequestPriority? = null): Specification<ItRequest> {
         val term = inventorySearch(q)
         return Specification { root, _, cb ->
             val filters = mutableListOf<Predicate>()
@@ -39,12 +39,13 @@ class RequestAccess(private val access: InventoryAccess) {
                 } else self)
             }
             if (type != null) filters.add(cb.equal(root.get<RequestType>("type"), type))
+            if (priority != null) filters.add(cb.equal(root.get<RequestPriority>("priority"), priority))
             if (status != null) filters.add(cb.equal(root.get<RequestStatus>("status"), status))
             if (requesterId != null) filters.add(cb.equal(requester.get<UUID>("id"), requesterId))
             if (assignedToId != null) filters.add(cb.equal(root.get<User>("assignedTo").get<UUID>("id"), assignedToId))
             if (term != null) {
                 val name = cb.concat(cb.concat(requester.get<String>("firstName"), " "), requester.get<String>("lastName"))
-                filters.add(cb.or(*listOf(root.get<String>("title"), root.get<String>("description"), requester.get<String>("email"), name)
+                filters.add(cb.or(*listOf(root.get<String>("code"), root.get<String>("title"), root.get<String>("description"), requester.get<String>("email"), name)
                     .map { cb.like(cb.lower(it), term, '\\') }.toTypedArray()))
             }
             cb.and(*filters.toTypedArray())

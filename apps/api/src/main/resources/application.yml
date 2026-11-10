@@ -6,6 +6,7 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+      accept-float-as-int: false
   datasource:
     url: ${DB_URL}
     username: trackit_app

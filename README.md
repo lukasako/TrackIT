@@ -76,3 +76,7 @@ Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y
 ## Configuración y datos privados
 
 Cada entorno debe crear su propio `.env` a partir de `.env.example`, sin sobrescribir una configuración existente. No incluir contraseñas, datos personales ni archivos privados en Git. Las pruebas del backend utilizan una base temporal separada y datos sintéticos; no se necesita compartir una base con datos reales para ejecutarlas.
+
+## Desplegar API y PostgreSQL en Cloud Server
+
+El entorno público usa `compose.production.yaml`, separado del Compose local. Incluye proxy HTTPS, migraciones previas con credenciales separadas, límites de recursos y scripts de respaldo. Seguir la sección **Despliegue del MVP en Cloud Server** del [README de la API](apps/api/README.md); el primer paso es generar `.secrets/production.env` sin imprimir secretos.

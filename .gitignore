@@ -45,3 +45,5 @@ key.properties
 
 .secrets/
 *firebase-adminsdk*.json
+
+.backups/

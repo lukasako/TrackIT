@@ -15,5 +15,6 @@ class AssetCategory(
     @Column(columnDefinition = "text") var description: String? = null,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = Instant.now(),
     @Column(nullable = false) var active: Boolean = true,
-    @Column(name = "updated_at", nullable = false) var updatedAt: Instant = createdAt
+    @Column(name = "updated_at", nullable = false) var updatedAt: Instant = createdAt,
+    @Column(name = "minimum_stock", nullable = false) var minimumStock: Int = 0
 )

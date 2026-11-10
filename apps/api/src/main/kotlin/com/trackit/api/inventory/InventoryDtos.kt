@@ -48,6 +48,7 @@ class AssetCategoryInput(
 class AssetCategoryStatusInput(@field:NotNull val active: Boolean?)
 
 class AssetCategoryResponse(category: AssetCategory) {
+    val minimumStock: Int = category.minimumStock
     val active: Boolean = category.active
     val updatedAt: Instant = category.updatedAt
     val id: UUID = category.id

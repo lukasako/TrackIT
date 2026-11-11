@@ -1,12 +1,20 @@
 # Track IT Web
 
-Aplicación administrativa React. El primer bloque integrado incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña y gestión de sesiones. El diseño responsive y los temas claro/oscuro se conservan.
+Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos y categorías. El diseño responsive y los temas claro/oscuro se conservan.
 
 ## Estado de integración
 
 Usuarios usa la API para búsqueda, filtros, paginación y totales. Permite altas con contraseña inicial, edición, cambio de rol único, inactivación y reactivación. Los cambios se guardan en PostgreSQL; no se usan stores del navegador para estas operaciones. El cambio de rol es una acción independiente de la edición de datos. Un cambio del propio rol cierra la sesión web para volver a ingresar con los nuevos permisos.
 
 ADMIN gestiona todos los roles, sujeto a las protecciones de cuentas del servidor. IT_SUPPORT gestiona HR/MANAGER/EMPLOYEE y no puede modificar cuentas ADMIN/IT_SUPPORT. HR consulta globalmente; MANAGER consulta su cuenta y su equipo directo. EMPLOYEE accede a su configuración personal. La API autoriza cada operación y recurso, aunque se manipule la interfaz o el identificador.
+
+Inventario consulta y pagina en el servidor, con búsqueda por nombre/modelo/serie/categoría/ubicación, filtros de estado y condición y totales del alcance autorizado. ADMIN/IT_SUPPORT registran y editan equipos; HR consulta globalmente y MANAGER solo activos actualmente asignados a su equipo directo. EMPLOYEE no accede al inventario administrativo. El backend vuelve a validar cada recurso. La condición física y el estado operativo se guardan por separado.
+
+Categorías usa altas, edición y activación/desactivación reales. Los vínculos usan UUID: renombrar una categoría conserva las referencias de los activos. Una categoría inactiva no puede seleccionarse para nuevas vinculaciones; se conserva en las ediciones de equipos ya asociados. Los contadores de activos se consultan por categoría y no se calculan a partir de una página parcial.
+
+El formulario de activos permite elegir una ubicación registrada o registrar nombre, tipo, país, provincia, ciudad y dirección, con código postal opcional. No inventa coordenadas ni modifica ubicaciones compartidas al editar un equipo. La edición conserva por defecto la referencia existente. Las listas de selección recorren todas las páginas del catálogo autorizado, sin truncar silenciosamente a cien registros. La fecha de renovación opcional se envía al mecanismo unificado del backend, y se conserva al editar. Los números de serie duplicados se rechazan globalmente en el servidor, incluso si el duplicado está fuera de la página visible.
+
+ADMIN/IT_SUPPORT consultan la trazabilidad desde el detalle del activo, con paginación, fecha, actor, acción y resultado. No se agrega una pantalla de auditoría transversal. Los flujos web de asignaciones/devoluciones, Excel, referencias documentales y gestión avanzada de renovaciones se integran en sus bloques correspondientes; este bloque no los presenta como funcionales.
 
 Se eliminaron las credenciales y el servicio de autenticación demo. Los módulos operativos restantes conservan su código de referencia, pero sus rutas muestran una sección temporalmente no disponible hasta completar la integración de cada módulo. Se eliminaron sus registros y stores demostrativos. Sus adaptadores pendientes rechazan operaciones hasta conectar cada módulo con la API; conservan tipos y componentes de interfaz. No habilitar esas pantallas contra sesiones reales antes de adaptar sus lecturas y escrituras. El indicador de notificaciones consulta el contador real; su centro completo se integra en el bloque correspondiente.
 
@@ -46,7 +54,7 @@ npx playwright install chromium
 npm run test:full
 ```
 
-`check` ejecuta lint, compilación TypeScript/Vite y 12 pruebas del cliente. La prueba de integración se omite si no se habilitó expresamente un entorno aislado. La suite cubre transporte WEB, configuración de URL, renovación concurrente, StrictMode, respuestas tardías, errores de red, logout, permisos de Soporte y adaptación de ubicaciones. Al cambiar una dirección se descartan coordenadas anteriores para evitar ubicaciones incorrectas.
+`check` ejecuta lint, compilación TypeScript/Vite y 14 pruebas del cliente. La prueba de integración se omite si no se habilitó expresamente un entorno aislado. La suite cubre transporte WEB, configuración de URL, renovación concurrente, StrictMode, respuestas tardías, errores de red, logout, permisos de Soporte y adaptación de ubicaciones. Al cambiar una dirección se descartan coordenadas anteriores para evitar ubicaciones incorrectas.
 
 `test:full` requiere Docker Compose, Python 3, Node/npm y puertos locales 18081 y 5173 libres. Construye API y PostgreSQL descartables, crea un ADMIN de prueba con contraseña aleatoria sin imprimirla, ejecuta integración REST y pruebas reales de navegador, y elimina sus contenedores y datos al finalizar o fallar. Usa exclusivamente `compose.test.yaml` y un nombre de proyecto nuevo; no utiliza producción ni sus credenciales. Para usar Chrome ya instalado en lugar de Chromium descargado:
 
@@ -54,11 +62,11 @@ npm run test:full
 TRACKIT_TEST_BROWSER_CHANNEL=chrome npm run test:full
 ```
 
-Playwright prueba altas, edición, rol único, estados, persistencia al recargar, cookie HttpOnly, ausencia de tokens en almacenamiento, acceso por los cinco roles, cierre entre pestañas, manejo de HTTP 500 y cambio de contraseña. Incluye vistas de escritorio y teléfono. Los resultados y capturas sintéticas se guardan en `test-results/`, excluido de Git; no se habilitan trazas con credenciales.
+Playwright prueba altas, edición, rol único, estados, persistencia al recargar, cookie HttpOnly, ausencia de tokens en almacenamiento, acceso por los cinco roles, cierre entre pestañas, manejo de HTTP 500 y cambio de contraseña. Incluye vistas de escritorio y teléfono. Los escenarios de inventario verifican creación/edición, duplicados globales, renovación, ubicación, historial, renombrado/desactivación de categorías, paginación y permisos por rol y recurso. Los resultados y capturas sintéticas se guardan en `test-results/`, excluido de Git; no se habilitan trazas con credenciales.
 
 `test:integration` y `test:e2e` pueden usarse por separado con `TRACKIT_TEST_ISOLATED=true`, `TRACKIT_TEST_API_URL` HTTP de loopback terminada en `/api/v1` y `TRACKIT_TEST_ADMIN_EMAIL`/`TRACKIT_TEST_ADMIN_PASSWORD` del entorno descartable. Crean usuarios sintéticos y cambian estados y contraseñas: no ejecutarlos contra una base con datos reales, aunque sea local.
 
-Validación realizada: lint sin advertencias, build, 12 pruebas del cliente, integración real contra Spring/PostgreSQL y cuatro escenarios de Chrome. Después de publicar y validar esta primera versión web, los siguientes bloques son inventario y asignaciones.
+Validación realizada: lint sin advertencias, build, 14 pruebas del cliente, integración real contra Spring/PostgreSQL y seis escenarios de Chrome. Después de publicar y validar esta primera versión web, el siguiente bloque es asignaciones y devoluciones.
 
 ## Limpieza de versiones anteriores
 
@@ -96,4 +104,6 @@ python3 -m unittest discover -s infra/production -p 'test_publication.py'
 
 Requiere Docker Compose con soporte de `!override`, Python 3, Node/npm, dependencias web instaladas, Chrome y el puerto loopback 18443 libre. Se puede omitir la variable de canal si Chromium de Playwright está instalado. El script usa dominios `.test` resueltos solo en sus procesos, credenciales aleatorias y un proyecto Docker separado, y elimina sus contenedores y volúmenes al terminar. No solicita certificados públicos ni usa datos o secretos de producción. Python verifica TLS con la CA local explícita; Chrome acepta únicamente en este contexto descartable el certificado local. La prueba comprueba CSP, login entre subdominios, cookie Secure/HttpOnly, limpieza de almacenamiento antiguo, alta persistente, recarga y logout sobre el build estático real.
 
-Validación del bloque de publicación: imagen construida, tres pruebas de configuración y prueba HTTPS completa aprobadas con API/PostgreSQL reales en un entorno aislado. El servidor público se verifica después del despliegue manual.
+Validación del bloque de publicación: imagen construida, cuatro pruebas de configuración y diagnóstico y prueba HTTPS completa aprobadas con API/PostgreSQL reales en un entorno aislado. El servidor público se verifica después del despliegue manual.
+
+Si `verify.py` falla, el resultado no es una advertencia: la comprobación no se completó. Tras reiniciar el proxy se puede repetir el mismo comando; un fallo persistente requiere revisar el diagnóstico y los logs. El verificador diferencia resolución DNS, certificado inválido, conexión rechazada y timeout, manteniendo la validación HTTPS. No imprime detalles internos de esas excepciones.

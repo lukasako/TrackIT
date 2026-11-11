@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Cpu, HardDrive, MapPin, Pencil, X } from "lucide-react";
 
+import { AssetHistory } from "./AssetHistory";
 import type { Asset } from "../types";
 import { ASSET_CONDITION_LABELS } from "../types";
 import { AssetConditionBadge, AssetStatusBadge } from "./AssetStatusBadge";
@@ -72,6 +73,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
               <Detail label="Usuario asignado" value={assignedUserName ?? "Sin asignar"} />
               <Detail label="Memoria RAM" value={asset.ram} />
               <Detail label="Almacenamiento" value={asset.storage} />
+              <Detail label="Fecha de renovación" value={asset.renewalDate ?? "Sin fecha prevista"} />
               <div className="sm:col-span-2">
                 <div className="flex items-start gap-3 rounded-lg border border-slate-200 px-3 py-3 dark:border-white/10">
                   <MapPin size={17} className="mt-0.5 shrink-0 text-slate-400" aria-hidden="true" />
@@ -97,6 +99,8 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
               <Detail label="Última modificación" value={dateFormatter.format(new Date(asset.updatedAt))} />
             </div>
           </section>
+
+          {!readOnly && <AssetHistory key={asset.id} id={asset.id} />}
 
           {asset.status === "LOST" && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-3 text-sm text-rose-800 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200">

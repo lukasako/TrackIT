@@ -1,5 +1,4 @@
-import { integrationPending } from "../features/integrationPending";
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -19,12 +18,16 @@ import {
 
 import { useAuth } from "../auth/useAuth";
 import { hasAnyRole } from "../auth/roles";
-import { loadUsers } from "../features/users/userStore";
+import { api } from "../api";
+import { errorMessage } from "../api/client";
+import { useApi } from "../hooks/useApi";
+import { useCatalog } from "../hooks/useCatalog";
+import type { ApiUser, Page } from "../features/users/api";
+import { assetInput, assetRecord, type ApiAsset, type Category, type EditorValues } from "../features/assets/api";
 import { AssetDetailsModal } from "../features/assets/components/AssetDetailsModal";
-import { loadAssetCategories } from "../features/assets/assetCategories";
 import { AssetFormModal } from "../features/assets/components/AssetFormModal";
 import { AssetConditionBadge, AssetStatusBadge } from "../features/assets/components/AssetStatusBadge";
-import { getAssetAssignedUserId, loadAssets } from "../features/assets/assetStore";
+import { getAssetAssignedUserId } from "../features/assets/assetStore";
 import {
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
@@ -33,7 +36,6 @@ import {
   type Asset,
   type AssetCategory,
   type AssetCondition,
-  type AssetFormValues,
   type AssetStatus,
 } from "../features/assets/types";
 
@@ -45,7 +47,7 @@ function MetricCard({
   accent = "indigo",
 }: {
   label: string;
-  value: number;
+  value: number | undefined;
   caption: string;
   icon: typeof Package;
   accent?: "indigo" | "emerald" | "amber";
@@ -61,7 +63,7 @@ function MetricCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400">{label}</p>
-          <p className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white">{value}</p>
+          <p className="mt-3 text-3xl font-bold tracking-tight text-slate-950 dark:text-white">{value ?? "—"}</p>
         </div>
         <div className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${accentStyles[accent]}`}>
           <Icon size={19} aria-hidden="true" />
@@ -76,9 +78,6 @@ const selectClass = "min-h-10 w-full rounded-lg border border-slate-200 bg-white
 
 export default function AssetsPage() {
   const { user: authenticatedUser } = useAuth();
-  const [assets] = useState<Asset[]>(() => loadAssets());
-  const [directoryUsers] = useState(() => loadUsers());
-  const [assetCategories] = useState(() => loadAssetCategories().filter((category) => category.active).map((category) => category.name));
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<AssetCategory | "ALL">("ALL");
   const [statusFilter, setStatusFilter] = useState<AssetStatus | "ALL">("ALL");
@@ -92,57 +91,50 @@ export default function AssetsPage() {
   const canManageAssets = hasAnyRole(userRoles, ["ADMIN", "IT_SUPPORT"]);
   const isHrReadOnly = !canManageAssets && userRoles.includes("HR");
   const isManagerScoped = !canManageAssets && !isHrReadOnly && userRoles.includes("MANAGER");
-  const subordinateIds = useMemo(
-    () => new Set(directoryUsers.filter((item) => item.managerId === authenticatedUser?.id).map((item) => item.id)),
-    [directoryUsers, authenticatedUser?.id],
-  );
-  const userNamesById = useMemo(
-    () => new Map<string, string>(directoryUsers.map((item) => [item.id, item.fullName] as const)),
-    [directoryUsers],
-  );
-  const accessibleAssets = useMemo(() => {
-    if (canManageAssets || isHrReadOnly) return assets;
-    if (isManagerScoped) {
-      return assets.filter((asset) => {
-        const assignedUserId = getAssetAssignedUserId(asset);
-        return assignedUserId !== null && subordinateIds.has(assignedUserId);
-      });
-    }
-    return [];
-  }, [assets, canManageAssets, isHrReadOnly, isManagerScoped, subordinateIds]);
-
-  const counts = useMemo(() => ({
-    total: accessibleAssets.length,
-    active: accessibleAssets.filter((asset) => asset.status === "ACTIVE").length,
-    review: accessibleAssets.filter((asset) => asset.condition === "FAIR" || asset.condition === "POOR" || asset.status === "LOST").length,
-  }), [accessibleAssets]);
-
-  const filteredAssets = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("es-AR");
-
-    return accessibleAssets.filter((asset) => {
-      const matchesQuery = !normalizedQuery || [
-        asset.code,
-        asset.name,
-        asset.model,
-        asset.serialNumber,
-        asset.location,
-        asset.category,
-      ].some((value) => value.toLocaleLowerCase("es-AR").includes(normalizedQuery));
-
-      const matchesCategory = categoryFilter === "ALL" || asset.category === categoryFilter;
-      const matchesStatus = statusFilter === "ALL" || asset.status === statusFilter;
-      const matchesCondition = conditionFilter === "ALL" || asset.condition === conditionFilter;
-      return matchesQuery && matchesCategory && matchesStatus && matchesCondition;
-    }).sort((a, b) => a.code.localeCompare(b.code, "es", { numeric: true }));
-  }, [accessibleAssets, categoryFilter, conditionFilter, query, statusFilter]);
-
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [userNamesById, setUserNamesById] = useState(new Map<string, string>());
+  useEffect(() => { const timer = setTimeout(() => { setSearch(query.trim()); setPage(0); }, 300); return () => clearTimeout(timer); }, [query]);
+  const params = new URLSearchParams({ page: String(page), size: "20", sort: "code", direction: "asc" });
+  if (search) params.set("q", search);
+  if (categoryFilter !== "ALL") params.set("categoryId", categoryFilter);
+  if (statusFilter !== "ALL") params.set("status", statusFilter);
+  if (conditionFilter !== "ALL") params.set("condition", conditionFilter);
+  const result = useApi<Page<ApiAsset>>(`/assets?${params}`);
+  const total = useApi<Page<ApiAsset>>("/assets?size=1");
+  const active = useApi<Page<ApiAsset>>("/assets?size=1&status=ACTIVE");
+  const available = useApi<Page<ApiAsset>>("/assets?size=1&status=ACTIVE&assigned=false");
+  const catalog = useCatalog<Category>(canManageAssets ? "/asset-categories" : null);
+  const assets = result.data?.items.map(assetRecord) ?? [];
+  const filteredAssets = assets;
+  const counts = { total: total.data?.totalElements, active: active.data?.totalElements, available: available.data?.totalElements };
+  const ids = result.data?.items.map(item => item.assignedUserId).filter(Boolean).join(",") ?? "";
+  useEffect(() => {
+    let mounted = true;
+    const controller = new AbortController();
+    void Promise.all([...new Set(ids.split(",").filter(Boolean))].map(async id => {
+      try { const item = await api.request<ApiUser>(`/users/${id}`, { signal: controller.signal }); return [id, item.fullName] as const; }
+      catch { return [id, "Usuario asignado"] as const; }
+    })).then(items => { if (mounted) setUserNamesById(new Map(items)); });
+    return () => { mounted = false; controller.abort(); };
+  }, [ids, authenticatedUser?.id]);
   const hasActiveFilters = Boolean(query.trim()) || categoryFilter !== "ALL" || statusFilter !== "ALL" || conditionFilter !== "ALL";
   const newCode = "Se genera al guardar";
-
-  function handleSave(values: AssetFormValues) {
-    void values;
-    return integrationPending();
+  function reload() { result.reload(); total.reload(); active.reload(); available.reload(); }
+  async function handleSave(values: EditorValues): Promise<string | void> {
+    try {
+      await api.request<ApiAsset>(editingAsset ? `/assets/${editingAsset.id}` : "/assets", { method: editingAsset ? "PUT" : "POST", body: JSON.stringify(assetInput(values)) });
+      setFormOpen(false); setEditingAsset(null); reload();
+      setNotice({ type: "success", text: editingAsset ? "Activo actualizado." : "Activo registrado." });
+    } catch (error) { return errorMessage(error); }
+  }
+  async function showDetails(asset: Asset) {
+    if (busy) return;
+    setBusy(true);
+    try { setDetailsAsset(assetRecord(await api.request<ApiAsset>(`/assets/${asset.id}`))); }
+    catch (error) { setNotice({ type: "warning", text: errorMessage(error) }); }
+    finally { setBusy(false); }
   }
 
   function openCreateForm() {
@@ -151,15 +143,17 @@ export default function AssetsPage() {
     setFormOpen(true);
   }
 
-  function openEditForm(asset: Asset) {
-    if (!canManageAssets) return;
-    setDetailsAsset(null);
-    setEditingAsset(asset);
-    setFormOpen(true);
+  async function openEditForm(asset: Asset) {
+    if (!canManageAssets || busy) return;
+    setBusy(true);
+    try { setEditingAsset(assetRecord(await api.request<ApiAsset>(`/assets/${asset.id}`))); setDetailsAsset(null); setFormOpen(true); }
+    catch (error) { setNotice({ type: "warning", text: errorMessage(error) }); }
+    finally { setBusy(false); }
   }
 
   function resetFilters() {
     setQuery("");
+    setPage(0);
     setCategoryFilter("ALL");
     setStatusFilter("ALL");
     setConditionFilter("ALL");
@@ -203,7 +197,7 @@ export default function AssetsPage() {
       <section aria-label="Resumen del inventario" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard label="Activos registrados" value={counts.total} caption="Equipos y periféricos en el inventario" icon={Package} />
         <MetricCard label="En estado activo" value={counts.active} caption="Registros con estado operativo activo" icon={CheckCircle2} accent="emerald" />
-        <MetricCard label="Para revisar" value={counts.review} caption="Condición regular/mala o estado perdido" icon={AlertTriangle} accent="amber" />
+        <MetricCard label="Disponibles" value={counts.available} caption="Activos sin asignación en el alcance autorizado" icon={AlertTriangle} accent="amber" />
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-950/[0.02] dark:border-white/10 dark:bg-[#11141b]">
@@ -211,7 +205,7 @@ export default function AssetsPage() {
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div>
               <h2 className="text-base font-semibold text-slate-950 dark:text-white">Inventario</h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{filteredAssets.length} {filteredAssets.length === 1 ? "resultado" : "resultados"} de {assets.length} activos</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{result.data?.totalElements ?? "—"} resultados</p>
             </div>
 
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -229,20 +223,20 @@ export default function AssetsPage() {
 
           {showFilters && (
             <div className="mt-4 grid grid-cols-1 gap-3 rounded-lg bg-slate-50 p-3 sm:grid-cols-3 sm:p-4 dark:bg-white/[0.03]">
-              <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Categoría
-                <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value as AssetCategory | "ALL")} className={`${selectClass} mt-1.5`}>
+              {canManageAssets && <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Categoría
+                <select value={categoryFilter} onChange={(event) => (setCategoryFilter(event.target.value as AssetCategory | "ALL"), setPage(0))} className={`${selectClass} mt-1.5`}>
                   <option value="ALL">Todas las categorías</option>
-                  {assetCategories.map((category) => <option value={category} key={category}>{category}</option>)}
+                  {catalog.items.map((category) => <option value={category.id} key={category.id}>{category.name}{category.active ? "" : " (inactiva)"}</option>)}
                 </select>
-              </label>
+              </label>}
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Estado operativo
-                <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as AssetStatus | "ALL")} className={`${selectClass} mt-1.5`}>
+                <select value={statusFilter} onChange={(event) => (setStatusFilter(event.target.value as AssetStatus | "ALL"), setPage(0))} className={`${selectClass} mt-1.5`}>
                   <option value="ALL">Todos los estados</option>
                   {ASSET_STATUSES.map((status) => <option value={status} key={status}>{ASSET_STATUS_LABELS[status]}</option>)}
                 </select>
               </label>
               <label className="text-xs font-semibold text-slate-500 dark:text-slate-400">Condición física
-                <select value={conditionFilter} onChange={(event) => setConditionFilter(event.target.value as AssetCondition | "ALL")} className={`${selectClass} mt-1.5`}>
+                <select value={conditionFilter} onChange={(event) => (setConditionFilter(event.target.value as AssetCondition | "ALL"), setPage(0))} className={`${selectClass} mt-1.5`}>
                   <option value="ALL">Todas las condiciones</option>
                   {ASSET_CONDITIONS.map((condition) => <option value={condition} key={condition}>{ASSET_CONDITION_LABELS[condition]}</option>)}
                 </select>
@@ -256,7 +250,8 @@ export default function AssetsPage() {
           )}
         </div>
 
-        {filteredAssets.length === 0 ? (
+        {(result.error || catalog.error || total.error || active.error || available.error) && <p role="alert" className="p-5 text-rose-600">{result.error || catalog.error || total.error || active.error || available.error} <button type="button" onClick={reload}>Actualizar</button></p>}
+        {result.loading || busy ? <p role="status" className="p-5">Cargando activos…</p> : result.error ? null : filteredAssets.length === 0 ? (
           <div className="flex flex-col items-center px-5 py-16 text-center">
             <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400"><Search size={21} aria-hidden="true" /></div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">No encontramos activos</h3>
@@ -279,7 +274,7 @@ export default function AssetsPage() {
                         <div className="flex items-center gap-3">
                           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-white/[0.06] dark:text-slate-300"><HardDrive size={18} aria-hidden="true" /></div>
                           <div className="min-w-0">
-                            <button type="button" onClick={() => setDetailsAsset(asset)} className="block max-w-[220px] truncate text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:underline dark:text-slate-100 dark:hover:text-indigo-300">{asset.name}</button>
+                            <button type="button" onClick={() => void showDetails(asset)} className="block max-w-[220px] truncate text-left text-sm font-semibold text-slate-900 hover:text-indigo-700 focus-visible:outline-none focus-visible:underline dark:text-slate-100 dark:hover:text-indigo-300">{asset.name}</button>
                             <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">{asset.code} · {asset.category}</p>
                           </div>
                         </div>
@@ -291,12 +286,12 @@ export default function AssetsPage() {
                       <td className="px-5 py-4">
                         <span className="inline-flex max-w-[190px] items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300"><MapPin size={14} className="shrink-0 text-slate-400" aria-hidden="true" /><span className="truncate">{asset.location}</span></span>
                       </td>
-                      <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{userNamesById.get(getAssetAssignedUserId(asset) ?? "") ?? "Sin asignar"}</td>
+                      <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{getAssetAssignedUserId(asset) ? userNamesById.get(getAssetAssignedUserId(asset)!) ?? "Usuario asignado" : "Sin asignar"}</td>
                       <td className="px-5 py-4"><AssetConditionBadge condition={asset.condition} /></td>
                       <td className="px-5 py-4"><AssetStatusBadge status={asset.status} /></td>
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-1">
-                          <button type="button" onClick={() => setDetailsAsset(asset)} aria-label={`Ver detalle de ${asset.code}`} title="Ver detalle" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"><Eye size={17} aria-hidden="true" /></button>
+                          <button type="button" onClick={() => void showDetails(asset)} aria-label={`Ver detalle de ${asset.code}`} title="Ver detalle" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"><Eye size={17} aria-hidden="true" /></button>
                           {canManageAssets && <button type="button" onClick={() => openEditForm(asset)} aria-label={`Editar ${asset.code}`} title="Editar activo" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-indigo-300"><Pencil size={16} aria-hidden="true" /></button>}
                         </div>
                       </td>
@@ -316,11 +311,11 @@ export default function AssetsPage() {
                       <h3 className="mt-2 break-words text-sm font-semibold text-slate-950 dark:text-white">{asset.name}</h3>
                       <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-400">{asset.model}</p>
                       <div className="mt-3 flex flex-wrap items-center gap-2"><AssetConditionBadge condition={asset.condition} /><span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"><MapPin size={13} aria-hidden="true" />{asset.location}</span></div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Asignado a: {userNamesById.get(getAssetAssignedUserId(asset) ?? "") ?? "Sin asignar"}</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Asignado a: {getAssetAssignedUserId(asset) ? userNamesById.get(getAssetAssignedUserId(asset)!) ?? "Usuario asignado" : "Sin asignar"}</p>
                     </div>
                   </div>
                   <div className="mt-3 flex justify-end gap-2">
-                    <button type="button" onClick={() => setDetailsAsset(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Eye size={14} aria-hidden="true" /> Ver detalle</button>
+                    <button type="button" onClick={() => void showDetails(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Eye size={14} aria-hidden="true" /> Ver detalle</button>
                     {canManageAssets && <button type="button" onClick={() => openEditForm(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Pencil size={14} aria-hidden="true" /> Editar</button>}
                   </div>
                 </article>
@@ -330,12 +325,12 @@ export default function AssetsPage() {
         )}
 
         <footer className="flex flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5 dark:border-white/10 dark:bg-white/[0.02]">
-          <p className="text-xs text-slate-500 dark:text-slate-500">Mostrando {filteredAssets.length} de {accessibleAssets.length} activos · Ordenados por identificador</p>
+          <p className="text-xs text-slate-500 dark:text-slate-500">Mostrando {filteredAssets.length} de {result.data?.totalElements ?? "—"} activos · Ordenados por identificador</p>
           <div className="flex flex-wrap items-center gap-3">
-            {canManageAssets && <>
-              <span className="hidden text-slate-300 dark:text-slate-700 sm:inline">|</span>
-            </>}
-            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500"><Filter size={13} aria-hidden="true" /> Filtros locales</span>
+            <button type="button" disabled={page === 0 || result.loading} onClick={() => setPage(value => value - 1)}>Anterior</button>
+            <span>Página {page + 1} de {Math.max(1, result.data?.totalPages ?? 1)}</span>
+            <button type="button" disabled={result.loading || page + 1 >= (result.data?.totalPages ?? 0)} onClick={() => setPage(value => value + 1)}>Siguiente</button>
+            <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500"><Filter size={13} aria-hidden="true" /> Filtros del inventario</span>
           </div>
         </footer>
       </section>
@@ -346,7 +341,7 @@ export default function AssetsPage() {
       </div>}
 
       {canManageAssets && formOpen && <AssetFormModal key={editingAsset?.id ?? "new-asset"} asset={editingAsset} nextCode={newCode} existingSerialNumbers={assets.filter((item) => item.id !== editingAsset?.id).map((item) => item.serialNumber).filter(Boolean)} onClose={() => { setFormOpen(false); setEditingAsset(null); }} onSave={handleSave} />}
-      {detailsAsset && <AssetDetailsModal asset={detailsAsset} assignedUserName={userNamesById.get(getAssetAssignedUserId(detailsAsset) ?? "") ?? "Sin asignar"} readOnly={!canManageAssets} onClose={() => setDetailsAsset(null)} onEdit={openEditForm} />}
+      {detailsAsset && <AssetDetailsModal asset={detailsAsset} assignedUserName={getAssetAssignedUserId(detailsAsset) ? userNamesById.get(getAssetAssignedUserId(detailsAsset)!) ?? "Usuario asignado" : "Sin asignar"} readOnly={!canManageAssets} onClose={() => setDetailsAsset(null)} onEdit={openEditForm} />}
     </div>
   );
 }

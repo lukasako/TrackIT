@@ -25,6 +25,7 @@ const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   IN_PROGRESS: "En curso",
   WAITING_USER: "Esperando al usuario",
   RESOLVED: "Resuelta",
+  CLOSED: "Cerrada",
   REJECTED: "Rechazada",
   CANCELLED: "Cancelada",
 };

@@ -1,0 +1,12 @@
+import type { RequestPriority, RequestStatus, RequestType } from './types';
+export type RequestSummary = { id: string; code: string; type: RequestType; priority: RequestPriority; status: RequestStatus; title: string; description: string; requesterId: string; requesterName: string; managerId: string | null; approvalManagerId: string | null; approvedByUserId: string | null; assignedToId: string | null; rejectionReason: string | null; approvalDate: string | null; createdAt: string; updatedAt: string; resolvedAt: string | null; allowedActions: string[] };
+export type RequestDetail = RequestSummary & { commentCount: number; requestedItems: { id: string; categoryId: string; category: string; description: string; quantity: number; position: number }[]; assets: RequestAsset[] };
+export type RequestAsset = { id: string; code: string; name: string; model: string };
+export type Comment = { id: string; authorId: string; authorName: string; body: string; createdAt: string };
+export type ItemInput = { categoryId: string; description: string; quantity: number };
+export const typeLabels: Record<RequestType, string> = { SUPPORT: 'Soporte IT', ASSET_CHANGE: 'Cambio de activo', NEW_ASSET: 'Nuevo activo', ACCESS_REQUEST: 'Acceso' };
+export const priorityLabels: Record<RequestPriority, string> = { LOW: 'Baja', MEDIUM: 'Media', HIGH: 'Alta', URGENT: 'Urgente' };
+export const statusLabels: Record<RequestStatus, string> = { SUBMITTED: 'Recibida', PENDING_APPROVAL: 'Pendiente de aprobación', APPROVED: 'Aprobada', REJECTED: 'Rechazada', IN_PROGRESS: 'En curso', WAITING_USER: 'Esperando al usuario', RESOLVED: 'Resuelta', CLOSED: 'Cerrada', CANCELLED: 'Cancelada' };
+export const workActions: Record<string, { label: string; status: RequestStatus }> = { START: { label: 'Iniciar atención', status: 'IN_PROGRESS' }, REOPEN: { label: 'Reabrir solicitud', status: 'IN_PROGRESS' }, WAIT_FOR_USER: { label: 'Esperar respuesta del usuario', status: 'WAITING_USER' }, RESOLVE: { label: 'Resolver solicitud', status: 'RESOLVED' }, CLOSE: { label: 'Cerrar solicitud', status: 'CLOSED' } };
+export const fieldClass = 'mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-[#0b0d12] dark:text-slate-100';
+export const buttonClass = 'min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-100 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5';

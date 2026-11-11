@@ -1,13 +1,10 @@
 import { test, expect, type Page as BrowserPage } from "@playwright/test";
-import { testClient, testEnvironment } from "../testApi";
+import { withFixtureAdmin } from "../testApi";
 import type { ApiUser } from "../../src/features/users/api";
 const password = "Browser-Only42!";
 const accounts: Record<string, ApiUser> = {};
 
-test.beforeAll(async () => {
-  const env = testEnvironment();
-  const admin = testClient(env.base);
-  await admin.login(env.email, env.password);
+test.beforeAll(async () => withFixtureAdmin(async (admin) => {
   const suffix = crypto.randomUUID().slice(0, 8);
   async function create(key: string, role: string, managerId?: string) {
     accounts[key] = await admin.request<ApiUser>("/users", {
@@ -22,7 +19,6 @@ test.beforeAll(async () => {
       }),
     });
   }
-  try {
     await create("Console", "ADMIN");
     await create("Tabs", "ADMIN");
     await create("Manager", "MANAGER");
@@ -32,10 +28,7 @@ test.beforeAll(async () => {
     await create("HR", "HR");
     await create("Support", "IT_SUPPORT");
     await create("Password", "EMPLOYEE");
-  } finally {
-    await admin.logout();
-  }
-});
+}));
 async function login(page: BrowserPage, account: ApiUser, secret = password) {
   await page.goto("/iniciar-sesion");
   await page

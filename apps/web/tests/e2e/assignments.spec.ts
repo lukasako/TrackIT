@@ -1,5 +1,5 @@
 import { test, expect, type Page as BrowserPage } from '@playwright/test';
-import { testClient, testEnvironment } from '../testApi';
+import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser, Page } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { ApiAssignment } from '../../src/features/assignments/api';
@@ -16,9 +16,7 @@ async function login(page: BrowserPage, role = 'ADMIN') {
   await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
   await expect(page).toHaveURL(role.startsWith('EMPLOYEE') ? /configuracion$/ : /usuarios$/);
 }
-test.beforeAll(async () => {
-  const env = testEnvironment(); const admin = testClient(env.base); await admin.login(env.email, env.password);
-  try {
+test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'EMPLOYEE_TWO']) {
       accounts[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Asignaciones ${suffix}`, lastName: key, email: `assign-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'EMPLOYEE_TWO' ? 'EMPLOYEE' : key, managerId: key.startsWith('EMPLOYEE') ? accounts.MANAGER.id : null }) });
     }
@@ -28,8 +26,7 @@ test.beforeAll(async () => {
       const item = await admin.request<ApiAssignment>('/assignments', { method: 'POST', body: JSON.stringify({ assetId: assets[5].id, userId: accounts.EMPLOYEE.id, notes: `Histórico ${suffix}` }) });
       await admin.request(`/assignments/${item.id}/return`, { method: 'POST', body: JSON.stringify({ returnedCondition: 'GOOD' }) });
     }
-  } finally { await admin.logout(); }
-});
+}));
 
 test('batch delivery, atomic reassignment and return preserve employee visibility and asset history', async ({ page }, info) => {
   await login(page); await page.goto('/asignaciones');

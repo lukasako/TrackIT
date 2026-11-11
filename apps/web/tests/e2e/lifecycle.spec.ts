@@ -1,5 +1,5 @@
 import { test, expect, type Page as BrowserPage } from '@playwright/test';
-import { testClient, testEnvironment } from '../testApi';
+import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { ApiAssignment } from '../../src/features/assignments/api';
@@ -7,9 +7,7 @@ import type { ProcessDetail } from '../../src/features/employee-lifecycle/api';
 const password = 'Lifecycle-Only42!'; const suffix = crypto.randomUUID().slice(0, 8);
 const users: Record<string, ApiUser> = {}; let category: Category; let asset: ApiAsset; let own: ProcessDetail; let outside: ProcessDetail; let protectedProcess: ProcessDetail;
 const dates = { startDate: '2026-11-01', targetDate: '2026-12-20' };
-test.beforeAll(async () => {
-  const env = testEnvironment(); const admin = testClient(env.base); await admin.login(env.email, env.password);
-  try {
+test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'OTHER_MANAGER', 'NEW', 'EMPLOYEE', 'OUTSIDE']) {
       const role = key === 'OTHER_MANAGER' ? 'MANAGER' : ['NEW', 'OUTSIDE'].includes(key) ? 'EMPLOYEE' : key;
       users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Ciclo ${suffix}`, lastName: key, email: `cycle-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : key === 'OUTSIDE' ? users.OTHER_MANAGER.id : null }) });
@@ -24,8 +22,7 @@ test.beforeAll(async () => {
       const item = await admin.request<ProcessDetail>('/employee-lifecycles', { method: 'POST', body: JSON.stringify({ userId: users.NEW.id, type: 'ONBOARDING', notes: `Listado ciclo ${suffix}`, ...dates }) });
       await admin.request(`/employee-lifecycles/${item.id}/cancel`, { method: 'POST' });
     }
-  } finally { await admin.logout(); }
-});
+}));
 async function login(page: BrowserPage, key: string) {
   await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(key === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);
 }

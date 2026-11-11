@@ -1,5 +1,5 @@
 import { test, expect, type Page as BrowserPage } from '@playwright/test';
-import { testClient, testEnvironment } from '../testApi';
+import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 const password = 'Inventory-Only42!';
@@ -9,9 +9,7 @@ let category: Category;
 let teamAsset: ApiAsset;
 let outsideAsset: ApiAsset;
 const location = { name: 'Sede de pruebas', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección sintética 10', type: 'OFFICE' };
-test.beforeAll(async () => {
- const env = testEnvironment(); const admin = testClient(env.base); await admin.login(env.email, env.password);
- try {
+test.beforeAll(async () => withFixtureAdmin(async (admin) => {
   for (const role of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE']) accounts[role] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Inventory', lastName: role, email: `inventory-${role.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: role === 'EMPLOYEE' ? accounts.MANAGER.id : null }) });
   category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Catálogo ${suffix}` }) });
   for (let index = 0; index < 22; index++) {
@@ -19,8 +17,7 @@ test.beforeAll(async () => {
    if (index === 0) { teamAsset = asset; await admin.request('/assignments', { method: 'POST', body: JSON.stringify({ assetId: asset.id, userId: accounts.EMPLOYEE.id }) }); }
    if (index === 1) outsideAsset = asset;
   }
- } finally { await admin.logout(); }
-});
+}));
 async function login(page: BrowserPage, role: string) {
  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(accounts[role].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
  await expect(page).toHaveURL(role === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);

@@ -16,13 +16,13 @@ orientada a pequeñas y medianas empresas.
 - React Native
 - TypeScript
 
-### Backend previsto
+### Backend
 - Kotlin
 - Spring Boot
 - Spring Security
 - JWT
 
-### Persistencia prevista
+### Persistencia
 - PostgreSQL
 - Hibernate + JPA
 
@@ -45,8 +45,11 @@ Desde la raíz del repositorio:
 ```bash
 cd apps/web
 npm ci
+test -f .env.local || cp .env.example .env.local
 npm run dev
 ```
+
+La web requiere la API local y su configuración de cookies/CORS. Consultar [README de web](apps/web/README.md) antes de iniciar; crear `.env.local` solo si no existe.
 
 ## Backend y PostgreSQL
 
@@ -59,7 +62,7 @@ node apps/api/scripts/configure-local-env.mjs
 docker compose up --build -d --wait
 ```
 
-El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web todavía conserva sus stores demostrativos; mobile consulta la API personal autenticada mediante su configuración por entorno.
+El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web integra autenticación, usuarios/roles y seguridad personal con la API; los módulos restantes se habilitan por etapas. Mobile consulta la API personal autenticada mediante su configuración por entorno.
 
 ## Ejecutar la aplicación mobile
 
@@ -71,7 +74,7 @@ npm ci
 npm start
 ```
 
-Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. Mobile usa autenticación real y consultas propias de la API. Para la configuración de Firebase, EAS y la APK Android, consultar [README de mobile](apps/mobile/README.md). La integración de la web se incorporará por módulos.
+Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. Mobile usa autenticación real y consultas propias de la API. Para la configuración de Firebase, EAS y la APK Android, consultar [README de mobile](apps/mobile/README.md). Para el estado, la ejecución y las pruebas de la integración web, consultar [README de web](apps/web/README.md).
 
 ## Configuración y datos privados
 

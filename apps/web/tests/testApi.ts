@@ -29,3 +29,10 @@ export function testClient(base: string) {
     return response;
   }) as typeof fetch);
 }
+let fixtureSession: { key: string; client: Promise<WebApi> } | undefined;
+export async function withFixtureAdmin(action: (admin: WebApi) => Promise<void>) {
+  const env = testEnvironment();
+  const key = `${env.base}:${env.email}`;
+  if (fixtureSession?.key !== key) fixtureSession = { key, client: (async () => { const admin = testClient(env.base); await admin.login(env.email, env.password); return admin; })() };
+  await action(await fixtureSession.client);
+}

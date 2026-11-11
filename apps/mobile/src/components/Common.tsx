@@ -1,4 +1,14 @@
 import { Pressable, Text, View } from "react-native";
+import {
+  Bell,
+  Boxes,
+  ChevronLeft,
+  ChevronRight,
+  House,
+  Package,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react-native";
 import { requestStatuses } from "../api/presentation";
 import { C, styles } from "../theme";
 import type { Asset, Notice, RequestItem, RequestStatus, Tab } from "../types";
@@ -11,10 +21,7 @@ export function BrandMark({ size = 44 }: { size?: number }) {
         { width: size, height: size, borderRadius: size * 0.28 },
       ]}
     >
-      <View style={styles.brandMarkInner}>
-        <View style={styles.brandMarkBar} />
-        <View style={styles.brandMarkDot} />
-      </View>
+      <Boxes size={size * 0.56} color={C.surface} strokeWidth={2} />
     </View>
   );
 }
@@ -89,7 +96,7 @@ export function TopBar({
         <BrandMark size={38} />
         <View>
           <Text style={styles.brandName}>
-            track<Text style={styles.brandNameAccent}>it</Text>
+            Track <Text style={styles.brandNameAccent}>IT</Text>
           </Text>
           <Text style={styles.brandCaption}>TU ESPACIO DE TRABAJO</Text>
         </View>
@@ -100,7 +107,7 @@ export function TopBar({
           onPress={onNotifications}
           accessibilityLabel="Ver notificaciones"
         >
-          <Text style={styles.headerIcon}>♧</Text>
+          <Bell size={20} color={C.ink} />
           {unreadCount > 0 ? <View style={styles.notificationDot} /> : null}
         </Pressable>
         <Pressable
@@ -124,11 +131,11 @@ export function BottomNavigation({
   onNavigate: (tab: Tab) => void;
   unreadCount: number;
 }) {
-  const tabs: { id: Tab; label: string; icon: string }[] = [
-    { id: "home", label: "Inicio", icon: "⌂" },
-    { id: "assets", label: "Mis activos", icon: "▣" },
-    { id: "requests", label: "Solicitudes", icon: "☷" },
-    { id: "notifications", label: "Avisos", icon: "♧" },
+  const tabs: { id: Tab; label: string; icon: LucideIcon }[] = [
+    { id: "home", label: "Inicio", icon: House },
+    { id: "assets", label: "Mis activos", icon: Package },
+    { id: "requests", label: "Solicitudes", icon: Workflow },
+    { id: "notifications", label: "Avisos", icon: Bell },
   ];
   return (
     <View style={styles.bottomNav}>
@@ -145,9 +152,11 @@ export function BottomNavigation({
             <View
               style={[styles.navIconWrap, selected && styles.navIconWrapActive]}
             >
-              <Text style={[styles.navIcon, selected && styles.navIconActive]}>
-                {tab.icon}
-              </Text>
+              <tab.icon
+                size={21}
+                color={selected ? C.primary : C.secondary}
+                strokeWidth={selected ? 2.4 : 2}
+              />
               {tab.id === "notifications" && unreadCount > 0 ? (
                 <View style={styles.navDot} />
               ) : null}
@@ -172,7 +181,7 @@ export function AssetRow({
   return (
     <View style={styles.listRow}>
       <View style={styles.assetIconBox}>
-        <Text style={styles.assetIcon}>{asset.icon}</Text>
+        <Package size={23} color={C.primary} />
       </View>
       <View style={styles.listRowContent}>
         <Text style={styles.listRowTitle}>{asset.name}</Text>
@@ -202,7 +211,7 @@ export function AssetRow({
             ]
           }
         </Text>
-        {!compact ? <Text style={styles.rowChevron}>›</Text> : null}
+        {!compact ? <ChevronRight size={19} color={C.muted} /> : null}
       </View>
     </View>
   );
@@ -218,7 +227,7 @@ export function RequestRow({ item }: { item: RequestItem }) {
             styles.requestIconGreen,
         ]}
       >
-        <Text style={styles.requestIcon}>{item.icon}</Text>
+        <Workflow size={20} color={C.primary} />
       </View>
       <View style={styles.requestContent}>
         <Text style={styles.listRowTitle}>{item.title}</Text>
@@ -238,7 +247,7 @@ export function NoticeRow({ notice }: { notice: Notice }) {
   return (
     <View style={[styles.noticeRow, !notice.read && styles.noticeUnread]}>
       <View style={styles.noticeIconBox}>
-        <Text style={styles.noticeIcon}>{notice.icon}</Text>
+        <Bell size={21} color={C.primary} />
       </View>
       <View style={styles.noticeContent}>
         <View style={styles.noticeTitleLine}>
@@ -264,8 +273,13 @@ export function Header({
   return (
     <View style={styles.pageHeader}>
       {onBack ? (
-        <Pressable onPress={onBack} style={styles.backButton}>
-          <Text style={styles.backArrow}>‹</Text>
+        <Pressable
+          onPress={onBack}
+          style={styles.backButton}
+          accessibilityRole="button"
+          accessibilityLabel="Volver"
+        >
+          <ChevronLeft size={22} color={C.ink} />
         </Pressable>
       ) : null}
       <View style={styles.pageHeaderText}>

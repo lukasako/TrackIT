@@ -75,6 +75,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       "expo-router",
       "expo-secure-store",
       [
+        "expo-splash-screen",
+        {
+          image: "./assets/splash-icon.png",
+          imageWidth: 96,
+          backgroundColor: "#F8FAFC",
+        },
+      ],
+      [
         "expo-build-properties",
         {
           android: { usesCleartextTraffic: !release },
@@ -90,7 +98,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
               {
                 defaultChannel: "trackit",
                 icon: "./assets/notification-icon.png",
-                color: "#087F8C",
+                color: "#4F39F6",
               },
             ] as [string, Record<string, unknown>],
           ]

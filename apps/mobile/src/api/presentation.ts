@@ -43,18 +43,15 @@ export const assetView = (asset: PersonalAsset) => ({
   ]
     .filter(Boolean)
     .join(" · "),
-  icon: "▣",
 });
 export const requestView = (item: PersonalRequest) => ({
   ...item,
   category: requestTypes[item.type],
   date: dateLabel(item.createdAt),
-  icon: "☷",
 });
 export const noticeView = (item: Notification) => ({
   ...item,
   description: item.message,
   time: dateLabel(item.createdAt),
-  icon: "♧",
   read: item.readAt !== null,
 });

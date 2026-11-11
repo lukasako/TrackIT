@@ -1,4 +1,5 @@
 import { Pressable, Text, View } from "react-native";
+import { Package, Workflow } from "lucide-react-native";
 import { router } from "expo-router";
 import { useSession } from "../auth/SessionProvider";
 import { useResource } from "../hooks/useResource";
@@ -6,7 +7,7 @@ import { RemoteState } from "../components/RemoteState";
 import { AssetRow, RequestRow, SectionTitle } from "../components/Common";
 import { assetView, requestView } from "../api/presentation";
 import type { Page, PersonalAsset, PersonalRequest } from "../api/contracts";
-import { styles } from "../theme";
+import { C, styles } from "../theme";
 export function DashboardScreen() {
   const { user } = useSession();
   const assets = useResource<Page<PersonalAsset>>("/me/assets?size=2");
@@ -48,6 +49,7 @@ export function DashboardScreen() {
           style={[styles.metricCard, styles.metricCardPrimary]}
           onPress={() => router.push("/assets")}
         >
+          <Package size={24} color={C.surface} />
           <Text style={[styles.metricValue, styles.metricValuePrimary]}>
             {assets.data?.totalElements ?? "—"}
           </Text>
@@ -59,6 +61,7 @@ export function DashboardScreen() {
           style={styles.metricCard}
           onPress={() => router.push("/requests")}
         >
+          <Workflow size={24} color={C.primary} />
           <Text style={styles.metricValue}>{counts ?? "—"}</Text>
           <Text style={styles.metricCaption}>pendientes de cierre</Text>
         </Pressable>

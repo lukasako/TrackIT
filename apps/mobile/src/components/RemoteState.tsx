@@ -15,7 +15,7 @@ export function RemoteState({
     <View style={{ paddingVertical: 16, gap: 12 }}>
       {loading ? (
         <ActivityIndicator
-          color={C.teal}
+          color={C.primary}
           accessibilityLabel="Cargando información"
         />
       ) : error ? (
@@ -65,7 +65,9 @@ export function Pagination({
         onPress={previous}
         accessibilityRole="button"
       >
-        <Text style={{ color: page === 0 ? C.muted : C.teal }}>Anterior</Text>
+        <Text style={{ color: page === 0 ? C.muted : C.primary }}>
+          Anterior
+        </Text>
       </Pressable>
       <Text>
         {page + 1} / {totalPages}
@@ -75,7 +77,7 @@ export function Pagination({
         onPress={next}
         accessibilityRole="button"
       >
-        <Text style={{ color: page + 1 >= totalPages ? C.muted : C.teal }}>
+        <Text style={{ color: page + 1 >= totalPages ? C.muted : C.primary }}>
           Siguiente
         </Text>
       </Pressable>

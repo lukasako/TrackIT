@@ -17,6 +17,8 @@ Configurar `EXPO_PUBLIC_API_BASE_URL` con la URL completa terminada en `/api/v1`
 
 El usuario debe existir y estar activo en backend. No hay registro público. Solicitar la cuenta a ADMIN/Soporte. En cualquier rol la companion muestra consultas personales; los permisos administrativos no se amplían desde el cliente.
 
+La versión 1.0.1 unifica la identidad visual con web: índigo y slate de Tailwind 4 convertidos a RGB para React Native, marca Boxes e íconos Lucide en formularios, navegación y listados. El ícono de instalación, su variante adaptable/monocroma, la pantalla de inicio y las notificaciones usan la misma marca. Los vectores fuente están en `assets`; se conserva la licencia Lucide en `assets/LUCIDE-LICENSE.txt`. Android usa versionCode 2 y conserva el paquete y la firma del build anterior para permitir su actualización.
+
 ## Sesión y datos
 
 El login envía `clientType: MOBILE`. Solo el refresh token se persiste con SecureStore, asociado al origen de la API y disponible con el dispositivo desbloqueado; el access token vive en memoria. Las contraseñas no se persisten. Una única renovación atiende las peticiones concurrentes. Antes de rotar se guarda una marca de operación pendiente: si la app se interrumpe o la respuesta es incierta se exige nuevo login, evitando repetir un refresh de un solo uso. Cambiar de API descarta la sesión anterior.

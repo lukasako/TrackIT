@@ -1,5 +1,12 @@
 import { useState } from "react";
 import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  LockKeyhole,
+  Mail,
+} from "lucide-react-native";
+import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -56,7 +63,7 @@ export function LoginScreen() {
             <BrandMark size={58} />
             <View>
               <Text style={styles.loginBrandName}>
-                track<Text style={styles.brandNameAccent}>it</Text>
+                Track <Text style={styles.brandNameAccent}>IT</Text>
               </Text>
               <Text style={styles.loginBrandCaption}>
                 GESTIÓN DE ACTIVOS IT
@@ -76,7 +83,7 @@ export function LoginScreen() {
             <Text style={styles.loginFormTitle}>Iniciá sesión</Text>
             <Text style={styles.inputLabel}>Correo electrónico</Text>
             <View style={styles.inputWrap}>
-              <Text style={styles.inputLeadingIcon}>✉</Text>
+              <Mail size={18} color={C.muted} />
               <TextInput
                 value={email}
                 onChangeText={(value) => {
@@ -97,7 +104,7 @@ export function LoginScreen() {
             </View>
             <Text style={styles.inputLabel}>Contraseña</Text>
             <View style={styles.inputWrap}>
-              <Text style={styles.inputLeadingIcon}>⌑</Text>
+              <LockKeyhole size={18} color={C.muted} />
               <TextInput
                 value={password}
                 onChangeText={(value) => {
@@ -119,10 +126,16 @@ export function LoginScreen() {
               <Pressable
                 onPress={() => setShowPassword((current) => !current)}
                 hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                }
               >
-                <Text style={styles.showPasswordText}>
-                  {showPassword ? "Ocultar" : "Ver"}
-                </Text>
+                {showPassword ? (
+                  <EyeOff size={20} color={C.secondary} />
+                ) : (
+                  <Eye size={20} color={C.secondary} />
+                )}
               </Pressable>
             </View>
             {error || sessionError ? (
@@ -142,7 +155,11 @@ export function LoginScreen() {
               <Text style={styles.loginButtonText}>
                 {busy ? "Ingresando…" : "Ingresar"}
               </Text>
-              <Text style={styles.loginButtonArrow}>›</Text>
+              <ArrowRight
+                size={20}
+                color={C.surface}
+                style={{ position: "absolute", right: 18 }}
+              />
             </Pressable>
             <Text style={styles.loginHelper}>
               ¿Problemas para ingresar? Contactá al equipo de IT.

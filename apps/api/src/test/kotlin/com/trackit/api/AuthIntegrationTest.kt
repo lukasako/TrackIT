@@ -41,6 +41,7 @@ class AuthIntegrationTest {
     @Autowired lateinit var encoder: JwtEncoder
     @Autowired lateinit var properties: AuthProperties
     @Autowired lateinit var bootstrap: BootstrapAdministrator
+    @Autowired lateinit var recovery: AdministratorRecovery
     @Autowired lateinit var flyway: Flyway
     @Value("\${local.server.port}") var port: Int = 0
 
@@ -342,6 +343,47 @@ class AuthIntegrationTest {
         val exception = assertThrows(ApiFailure::class.java) { bootstrap.create("Test", "Other", "other@example.invalid", password) }
         assertThat(exception.status).isEqualTo(409)
         assertThat(jdbc.queryForObject("select count(*) from trackit.user_roles where user_id = ?", Long::class.java, id)).isEqualTo(1)
+    }
+
+    @Test
+    fun `server recovery replaces admin password and revokes mobile and web sessions`() {
+        val admin = fixture(RoleName.ADMIN)
+        val mobile = tokens(login(admin))
+        val web = login(admin, clientType = "WEB", headers = webHeaders())
+        assertThat(web.statusCode()).isEqualTo(200)
+        val password = "Recovered-${UUID.randomUUID()}!2"
+        recovery.recover(" ${admin.email.uppercase()} ", password)
+        assertThat(login(admin).statusCode()).isEqualTo(401)
+        assertThat(refresh(mobile.refresh).statusCode()).isEqualTo(401)
+        assertThat(request("GET", "/api/v1/me", access = mobile.access).statusCode()).isEqualTo(401)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.auth_sessions where user_id = ? and revoked_at is null",
+            Long::class.java, admin.id)).isZero()
+        assertThat(login(admin, password = password).statusCode()).isEqualTo(200)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where user_id = ? and action = 'USER_PASSWORD_RECOVERED'",
+            Long::class.java, admin.id)).isEqualTo(1)
+        val history = jdbc.queryForObject("select description from trackit.audit_logs where user_id = ? and action = 'USER_PASSWORD_RECOVERED'",
+            String::class.java, admin.id)!!
+        assertThat(history).doesNotContain(password, admin.password)
+    }
+
+    @Test
+    fun `server recovery refuses unknown inactive and non admin accounts and weak passwords without changing credentials`() {
+        val employee = fixture()
+        val inactive = fixture(RoleName.ADMIN)
+        jdbc.update("update trackit.users set status = 'INACTIVE' where id = ?", inactive.id)
+        for (email in listOf(employee.email, inactive.email, "missing@example.invalid")) {
+            assertThrows(ApiFailure::class.java) { recovery.recover(email, "RecoveredOnly42!") }
+        }
+        val admin = fixture(RoleName.ADMIN)
+        val active = tokens(login(admin))
+        assertThrows(ApiFailure::class.java) { recovery.recover(admin.email, "weak") }
+        assertThat(request("GET", "/api/v1/me", access = active.access).statusCode()).isEqualTo(200)
+        assertThat(login(admin).statusCode()).isEqualTo(200)
+        assertThat(login(employee).statusCode()).isEqualTo(200)
+        for (id in listOf(admin.id, employee.id, inactive.id)) {
+            assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where user_id = ? and action = 'USER_PASSWORD_RECOVERED'",
+                Long::class.java, id)).isZero()
+        }
     }
 
     private fun fixture(role: RoleName = RoleName.EMPLOYEE): Fixture {

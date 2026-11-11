@@ -2,6 +2,7 @@ import argparse
 import json
 import re
 import ssl
+import socket
 import urllib.error
 import urllib.request
 from urllib.parse import urlsplit
@@ -62,5 +63,19 @@ try:
                     raise RuntimeError('Respuesta inesperada al comprobar archivos privados.')
 except Exception as error:
     detail = str(error) if type(error) is RuntimeError else 'Revisar proxy, certificados y estado de la API.'
+    if isinstance(error, urllib.error.HTTPError):
+        detail = f'Respuesta HTTP {error.code} inesperada durante la verificación.'
+    elif isinstance(error, urllib.error.URLError):
+        reason = error.reason
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            detail = 'El certificado HTTPS no pudo validarse. Revisar dominio, cadena de confianza y certificados del proxy; no desactivar TLS.'
+        elif isinstance(reason, socket.gaierror):
+            detail = 'No se pudo resolver el dominio por DNS desde este equipo.'
+        elif isinstance(reason, ConnectionRefusedError):
+            detail = 'La conexión fue rechazada. Si el proxy acaba de reiniciarse, repetir la verificación; si persiste, revisar su estado y logs.'
+        elif isinstance(reason, TimeoutError):
+            detail = 'Se agotó el tiempo de conexión HTTPS. Revisar conectividad, firewall y proxy.'
+        else:
+            detail = 'No se pudo establecer la conexión HTTPS. Si el proxy acaba de reiniciarse, repetir la verificación; si persiste, revisar DNS, certificados y logs.'
     raise SystemExit(f'Verificación fallida ({type(error).__name__}): {detail}') from None
 print('HTTPS válido, API lista y perfil protegido con HTTP 401 JSON.' + (' Web, rutas SPA, assets y cabeceras verificados.' if args.web_origin else ''))

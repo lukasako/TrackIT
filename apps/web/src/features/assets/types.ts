@@ -10,6 +10,9 @@ export type AssetCondition = (typeof ASSET_CONDITIONS)[number];
 
 export type Asset = {
   id: string;
+  categoryId?: string;
+  locationId?: string;
+  renewalDate?: string | null;
   code: string;
   name: string;
   model: string;

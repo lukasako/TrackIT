@@ -1,16 +1,17 @@
 import { useState, type FormEvent } from "react";
-import { Check, MapPin, Package, X } from "lucide-react";
+import { Check, Package, X } from "lucide-react";
 
-import { loadAssetCategories } from "../assetCategories";
+import { useCatalog } from "../../../hooks/useCatalog";
+import type { Category, EditorValues, LocationOption } from "../api";
 import {
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
   ASSET_STATUS_LABELS,
   EMPTY_ASSET_FORM,
   type Asset,
-  type AssetCategory,
+
   type AssetCondition,
-  type AssetFormValues,
+
   type AssetStatus,
 } from "../types";
 
@@ -18,7 +19,7 @@ type AssetFormModalProps = {
   asset: Asset | null;
   nextCode: string;
   onClose: () => void;
-  onSave: (values: AssetFormValues) => void;
+  onSave: (values: EditorValues) => Promise<string | void>;
   existingSerialNumbers: string[];
 };
 
@@ -28,8 +29,10 @@ const fieldClassName =
 const labelClassName = "text-sm font-medium text-slate-700 dark:text-slate-300";
 
 export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSerialNumbers }: AssetFormModalProps) {
-  const [form, setForm] = useState<AssetFormValues>(() =>
-    asset
+  const [form, setForm] = useState<EditorValues>(() => ({
+    categoryId: asset?.categoryId ?? "", locationId: asset?.locationId ?? "",
+    locationMode: asset ? "existing" : "new", locationType: "OFFICE", country: "", province: "", city: "", address: "", postalCode: "",
+    ...(asset
       ? {
           name: asset.name,
           model: asset.model,
@@ -42,23 +45,28 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
           location: asset.location,
           notes: asset.notes,
         }
-      : { ...EMPTY_ASSET_FORM },
-  );
+      : { ...EMPTY_ASSET_FORM }),
+    renewalDate: asset?.renewalDate ?? "",
+  }));
   const [error, setError] = useState("");
-  const activeCategories = loadAssetCategories().filter((category) => category.active || category.name === asset?.category);
+  const [busy, setBusy] = useState(false);
+  const categories = useCatalog<Category>("/asset-categories?active=true");
+  const locations = useCatalog<LocationOption>("/map/locations");
+  const activeCategories = categories.items;
 
-  function updateField<K extends keyof AssetFormValues>(key: K, value: AssetFormValues[K]) {
+  function updateField<K extends keyof EditorValues>(key: K, value: EditorValues[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const cleanedName = form.name.trim();
     const cleanedModel = form.model.trim();
     const cleanedLocation = form.location.trim();
 
-    if (!cleanedName || !cleanedModel || !cleanedLocation) {
+    if (busy) return;
+    if (!cleanedName || !cleanedModel || !form.categoryId || (form.locationMode === "new" && (!cleanedLocation || !form.country.trim() || !form.province.trim() || !form.city.trim() || !form.address.trim())) || (form.locationMode === "existing" && !form.locationId)) {
       setError("Completá el nombre, el modelo y la ubicación base para continuar.");
       return;
     }
@@ -74,7 +82,8 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
       return;
     }
 
-    onSave({
+    setBusy(true);
+    const failure = await onSave({
       ...form,
       name: cleanedName,
       model: cleanedModel,
@@ -84,13 +93,15 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
       storage: form.storage.trim(),
       notes: form.notes.trim(),
     });
+    setBusy(false);
+    if (failure) setError(failure);
   }
 
   return (
     <div
       className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-5"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (!busy && event.target === event.currentTarget) onClose();
       }}
     >
       <section
@@ -109,11 +120,11 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
                 {asset ? "Editar activo" : "Registrar activo"}
               </h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                {asset ? `Actualizá los datos de ${asset.code}.` : `Se generará el identificador ${nextCode}.`}
+                {asset ? `Actualizá los datos de ${asset.code}.` : `El identificador ${nextCode.toLowerCase()}.`}
               </p>
             </div>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar formulario" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">
+          <button type="button" disabled={busy} onClick={onClose} aria-label="Cerrar formulario" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">
             <X size={19} aria-hidden="true" />
           </button>
         </header>
@@ -134,8 +145,10 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
 
               <label className={labelClassName}>
                 Categoría <span className="text-rose-600">*</span>
-                <select className={fieldClassName} value={form.category} onChange={(event) => updateField("category", event.target.value as AssetCategory)} required>
-                  {activeCategories.map((category) => <option value={category.name} key={category.id}>{category.name}{category.active ? "" : " (inactiva)"}</option>)}
+                <select className={fieldClassName} value={form.categoryId} onChange={(event) => updateField("categoryId", event.target.value)} required>
+                  <option value="">Seleccioná una categoría</option>
+                  {asset?.categoryId && !activeCategories.some(item => item.id === asset.categoryId) && <option value={asset.categoryId}>{asset.category} (actual)</option>}
+                  {activeCategories.map((category) => <option value={category.id} key={category.id}>{category.name}{category.active ? "" : " (inactiva)"}</option>)}
                 </select>
               </label>
 
@@ -171,14 +184,23 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
                 </select>
               </label>
 
-              <label className={`${labelClassName} sm:col-span-2`}>
-                Ubicación base <span className="text-rose-600">*</span>
-                <span className="relative block">
-                  <MapPin size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-                  <input className={`${fieldClassName} pl-9`} value={form.location} onChange={(event) => updateField("location", event.target.value)} maxLength={160} required placeholder="Ej. Depósito central" />
-                </span>
-                <span className="mt-1 block text-xs font-normal text-slate-500">Es la ubicación registrada del activo en stock, no una ubicación GPS en tiempo real.</span>
+              <label className={labelClassName}>Fecha de renovación (opcional)
+                <input type="date" className={fieldClassName} value={form.renewalDate} onChange={event => updateField("renewalDate", event.target.value)} />
               </label>
+              <label className={labelClassName}>Ubicación base
+                <select className={fieldClassName} value={form.locationMode} onChange={event => updateField("locationMode", event.target.value as "existing" | "new")}><option value="new">Registrar nueva ubicación</option><option value="existing">Usar ubicación registrada</option></select>
+              </label>
+              {form.locationMode === "existing" ? <label className={`${labelClassName} sm:col-span-2`}>Ubicación registrada
+                <select className={fieldClassName} required value={form.locationId} onChange={event => updateField("locationId", event.target.value)}><option value="">Seleccioná una ubicación</option>
+                  {asset?.locationId && !locations.items.some(item => item.id === asset.locationId) && <option value={asset.locationId}>{asset.location} (actual)</option>}
+                  {locations.items.filter(item => item.status === "ACTIVE" || item.id === asset?.locationId).map(item => <option key={item.id} value={item.id}>{item.name} · {item.city} · {item.address}</option>)}
+                </select>
+              </label> : <>
+                <label className={labelClassName}>Nombre de ubicación<input required maxLength={160} className={fieldClassName} value={form.location} onChange={event => updateField("location", event.target.value)} /></label>
+                <label className={labelClassName}>Tipo de ubicación<select className={fieldClassName} value={form.locationType} onChange={event => updateField("locationType", event.target.value as EditorValues["locationType"])}><option value="OFFICE">Oficina</option><option value="WAREHOUSE">Depósito</option><option value="HOME">Domicilio</option></select></label>
+                {([['country', 'País', 80], ['province', 'Provincia', 80], ['city', 'Ciudad', 80], ['address', 'Dirección', 160], ['postalCode', 'Código postal (opcional)', 20]] as const).map(([key, label, max]) => <label key={key} className={labelClassName}>{label}<input required={key !== "postalCode"} maxLength={max} className={fieldClassName} value={form[key]} onChange={event => updateField(key, event.target.value)} /></label>)}
+              </>}
+              <p className="text-xs text-slate-500 sm:col-span-2">La ubicación base no modifica el domicilio del usuario ni realiza seguimiento GPS.</p>
 
               <label className={`${labelClassName} sm:col-span-2`}>
                 Observaciones <span className="font-normal text-slate-400">(opcional)</span>
@@ -186,6 +208,8 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
               </label>
             </div>
 
+            {(categories.loading || locations.loading) && <p role="status">Cargando categorías y ubicaciones…</p>}
+            {(categories.error || locations.error) && <p role="alert">{categories.error || locations.error}</p>}
             {error && (
               <p role="alert" className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-300">
                 {error}
@@ -194,12 +218,12 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
           </div>
 
           <footer className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:justify-end sm:px-6 dark:border-white/10 dark:bg-white/[0.02]">
-            <button type="button" onClick={onClose} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]">
+            <button type="button" disabled={busy} onClick={onClose} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]">
               Cancelar
             </button>
-            <button type="submit" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11141b]">
+            <button disabled={busy || categories.loading || !!categories.error || (form.locationMode === "existing" && (locations.loading || !!locations.error))} type="submit" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11141b]">
               <Check size={16} aria-hidden="true" />
-              {asset ? "Guardar cambios" : "Registrar activo"}
+              {busy ? "Guardando…" : asset ? "Guardar cambios" : "Registrar activo"}
             </button>
           </footer>
         </form>

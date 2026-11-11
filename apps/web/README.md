@@ -1,6 +1,6 @@
 # Track IT Web
 
-Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos y categorías. El diseño responsive y los temas claro/oscuro se conservan.
+Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos, categorías, asignaciones y devoluciones. El diseño responsive y los temas claro/oscuro se conservan.
 
 ## Estado de integración
 
@@ -14,7 +14,17 @@ Categorías usa altas, edición y activación/desactivación reales. Los víncul
 
 El formulario de activos permite elegir una ubicación registrada o registrar nombre, tipo, país, provincia, ciudad y dirección, con código postal opcional. No inventa coordenadas ni modifica ubicaciones compartidas al editar un equipo. La edición conserva por defecto la referencia existente. Las listas de selección recorren todas las páginas del catálogo autorizado, sin truncar silenciosamente a cien registros. La fecha de renovación opcional se envía al mecanismo unificado del backend, y se conserva al editar. Los números de serie duplicados se rechazan globalmente en el servidor, incluso si el duplicado está fuera de la página visible.
 
-ADMIN/IT_SUPPORT consultan la trazabilidad desde el detalle del activo, con paginación, fecha, actor, acción y resultado. No se agrega una pantalla de auditoría transversal. Los flujos web de asignaciones/devoluciones, Excel, referencias documentales y gestión avanzada de renovaciones se integran en sus bloques correspondientes; este bloque no los presenta como funcionales.
+ADMIN/IT_SUPPORT consultan la trazabilidad desde el detalle del activo, con paginación, fecha, actor, acción y resultado. No se agrega una pantalla de auditoría transversal. Los flujos web de Excel, referencias documentales y gestión avanzada de renovaciones se integran en sus bloques correspondientes; este bloque no los presenta como funcionales.
+
+Asignaciones usa el directorio operativo reservado a ADMIN/IT_SUPPORT. Permite entrega individual o de hasta 50 activos a una persona activa, devolución y reasignación mediante los endpoints transaccionales existentes. Una entrega múltiple es atómica; si uno de los activos no está disponible, no queda una entrega parcial. Una reasignación utiliza una única operación backend que cierra la asignación anterior y abre la nueva, conservando ambos registros. No se genera ningún movimiento, fecha o vínculo localmente.
+
+La devolución requiere indicar la condición física observada; permite elegir una ubicación de recepción existente o conservar la ubicación base. Actualiza la condición y la ubicación del activo, sin alterar su estado operativo. Al reasignar se elige una persona activa distinta de la actual. El backend comprueba disponibilidad, reservas de envíos, usuarios activos y ausencia de otra asignación vigente, aunque el formulario se haya abierto antes de un cambio realizado por otro operador.
+
+El listado usa búsqueda y paginación del servidor y filtros Vigentes/Devueltas/Todas. Los contadores usan los totales completos de la API, incluyendo devoluciones registradas; no se presenta un cálculo mensual que el endpoint no ofrece. Los datos de equipo, destinatario y operadores provienen de cada respuesta, sin reconstruirlos desde una página parcial del inventario o de usuarios. El detalle muestra observaciones de entrega/devolución, responsables, condiciones y fechas.
+
+Desde un activo, ADMIN/IT_SUPPORT consultan cronológicamente sus entregas/devoluciones y pueden abrir el directorio filtrado por ese activo. HR/MANAGER conservan sus consultas de inventario y reportes aprobadas, sin acceso al directorio operativo ni a estos historiales. EMPLOYEE conserva exclusivamente sus consultas personales: las asignaciones y devoluciones se reflejan en `/me/assets`, compartido con mobile. Estos movimientos también generan las notificaciones previstas en el backend; la entrega real de FCM en Android se valida manualmente con el dispositivo registrado y su configuración de producción.
+
+No se reintentan escrituras automáticamente. Ante un HTTP 500 o una conexión interrumpida, el formulario no anuncia éxito ni inventa un registro: ofrece cerrar y actualizar para consultar el resultado antes de intentar otra operación. Los controles quedan bloqueados mientras se procesa una escritura. Los datos de selección pueden actualizarse explícitamente si falló su carga.
 
 Se eliminaron las credenciales y el servicio de autenticación demo. Los módulos operativos restantes conservan su código de referencia, pero sus rutas muestran una sección temporalmente no disponible hasta completar la integración de cada módulo. Se eliminaron sus registros y stores demostrativos. Sus adaptadores pendientes rechazan operaciones hasta conectar cada módulo con la API; conservan tipos y componentes de interfaz. No habilitar esas pantallas contra sesiones reales antes de adaptar sus lecturas y escrituras. El indicador de notificaciones consulta el contador real; su centro completo se integra en el bloque correspondiente.
 
@@ -62,11 +72,11 @@ npm run test:full
 TRACKIT_TEST_BROWSER_CHANNEL=chrome npm run test:full
 ```
 
-Playwright prueba altas, edición, rol único, estados, persistencia al recargar, cookie HttpOnly, ausencia de tokens en almacenamiento, acceso por los cinco roles, cierre entre pestañas, manejo de HTTP 500 y cambio de contraseña. Incluye vistas de escritorio y teléfono. Los escenarios de inventario verifican creación/edición, duplicados globales, renovación, ubicación, historial, renombrado/desactivación de categorías, paginación y permisos por rol y recurso. Los resultados y capturas sintéticas se guardan en `test-results/`, excluido de Git; no se habilitan trazas con credenciales.
+Playwright prueba altas, edición, rol único, estados, persistencia al recargar, cookie HttpOnly, ausencia de tokens en almacenamiento, acceso por los cinco roles, cierre entre pestañas, manejo de HTTP 500 y cambio de contraseña. Incluye vistas de escritorio y teléfono. Los escenarios de inventario verifican creación/edición, duplicados globales, renovación, ubicación, historial, renombrado/desactivación de categorías, paginación y permisos por rol y recurso. Los escenarios de asignaciones verifican entrega múltiple, devolución, reasignación atómica, ubicaciones, condiciones y estado operativo, historial por activo, consultas personales, paginación, rechazo de lote con conflicto, conflictos entre operadores, permisos de los cinco roles y respuesta incierta después de persistir una escritura sin reintento. Los resultados y capturas sintéticas se guardan en `test-results/`, excluido de Git; no se habilitan trazas con credenciales.
 
 `test:integration` y `test:e2e` pueden usarse por separado con `TRACKIT_TEST_ISOLATED=true`, `TRACKIT_TEST_API_URL` HTTP de loopback terminada en `/api/v1` y `TRACKIT_TEST_ADMIN_EMAIL`/`TRACKIT_TEST_ADMIN_PASSWORD` del entorno descartable. Crean usuarios sintéticos y cambian estados y contraseñas: no ejecutarlos contra una base con datos reales, aunque sea local.
 
-Validación realizada: lint sin advertencias, build, 14 pruebas del cliente, integración real contra Spring/PostgreSQL y seis escenarios de Chrome. Después de publicar y validar esta primera versión web, el siguiente bloque es asignaciones y devoluciones.
+Validación realizada: lint sin advertencias, build, 14 pruebas del cliente, integración real contra Spring/PostgreSQL y nueve escenarios de Chrome. Después de publicar y validar esta primera versión web, el siguiente bloque es onboarding y offboarding.
 
 ## Limpieza de versiones anteriores
 

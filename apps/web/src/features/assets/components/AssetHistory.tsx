@@ -9,7 +9,7 @@ function Actor({ id }: { id: string }) {
 export function AssetHistory({ id }: { id: string }) {
   const [page, setPage] = useState(0);
   const result = useApi<Page<HistoryEvent>>(`/assets/${id}/history?page=${page}&size=10`);
-  const actions: Record<string, string> = { ASSET_CREATED: 'Activo registrado', ASSET_UPDATED: 'Datos actualizados', ASSET_STATE_CHANGED: 'Estado o condición actualizados', ASSET_RENEWAL_SCHEDULED: 'Renovación programada', ASSET_RENEWAL_UPDATED: 'Renovación actualizada', ASSET_RENEWAL_COMPLETED: 'Renovación completada', ASSET_RENEWAL_CANCELLED: 'Renovación cancelada', ASSET_REFERENCE_ADDED: 'Referencia documental agregada', ASSET_REFERENCE_UPDATED: 'Referencia documental actualizada' };
+  const actions: Record<string, string> = { ASSET_ASSIGNED: 'Equipo asignado', ASSET_RETURNED: 'Equipo devuelto', ASSET_CREATED: 'Activo registrado', ASSET_UPDATED: 'Datos actualizados', ASSET_STATE_CHANGED: 'Estado o condición actualizados', ASSET_RENEWAL_SCHEDULED: 'Renovación programada', ASSET_RENEWAL_UPDATED: 'Renovación actualizada', ASSET_RENEWAL_COMPLETED: 'Renovación completada', ASSET_RENEWAL_CANCELLED: 'Renovación cancelada', ASSET_REFERENCE_ADDED: 'Referencia documental agregada', ASSET_REFERENCE_UPDATED: 'Referencia documental actualizada' };
   return <section aria-label="Historial del activo" className="space-y-3">
     <h3 className="text-sm font-semibold">Historial del activo</h3>
     {result.loading && <p role="status">Cargando historial…</p>}

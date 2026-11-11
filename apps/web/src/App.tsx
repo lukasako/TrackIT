@@ -7,6 +7,7 @@ import { AppLayout } from "./layout/AppLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { LoginPage } from "./pages/LoginPage";
 const UsersPage = lazy(() => import("./pages/UsersPage"));
+const AssignmentsPage = lazy(() => import("./pages/AssignmentsPage"));
 const AssetsPage = lazy(() => import("./pages/AssetsPage"));
 const AssetCategoriesPage = lazy(() => import("./pages/AssetCategoriesPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
@@ -51,6 +52,7 @@ export default function App() {
                 </RoleGuard>
               }
             />
+            <Route path="asignaciones" element={<RoleGuard allowedRoles={["ADMIN", "IT_SUPPORT"]}><AssignmentsPage /></RoleGuard>} />
             <Route path="activos" element={<RoleGuard allowedRoles={["ADMIN", "IT_SUPPORT", "HR", "MANAGER"]}><AssetsPage /></RoleGuard>} />
             <Route path="categorias-activos" element={<RoleGuard allowedRoles={["ADMIN", "IT_SUPPORT"]}><AssetCategoriesPage /></RoleGuard>} />
             <Route path="configuracion" element={<SettingsPage />} />

@@ -6,9 +6,15 @@ import type { Role } from "./roles";
 import { hasAnyRole } from "./roles";
 
 export function ProtectedRoute() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
+  if (loading)
+    return (
+      <p role="status" className="p-8 text-center text-slate-500">
+        Procesando sesión…
+      </p>
+    );
   if (!isAuthenticated) {
     return (
       <Navigate

@@ -69,7 +69,7 @@ const navigationGroups: NavigationGroup[] = [
         label: "Usuarios",
         to: "/usuarios",
         icon: Users,
-        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR"],
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"],
       },
       {
         label: "Asignaciones",
@@ -81,7 +81,7 @@ const navigationGroups: NavigationGroup[] = [
         label: "Ingresos y egresos",
         to: "/ciclo-empleado",
         icon: UserRoundCog,
-        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR"],
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"],
       },
     ],
   },
@@ -223,11 +223,11 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <div className="mb-1 flex items-center gap-2">
             <span className="size-2 rounded-full bg-emerald-500" />
             <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Entorno de desarrollo
+              Track IT
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-500">
-            Sesión de demostración
+            Acceso según tu rol
           </p>
         </div>
       </div>

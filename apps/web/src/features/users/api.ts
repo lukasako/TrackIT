@@ -1,0 +1,112 @@
+import type { Role } from "../../auth/roles.ts";
+import type { UserRecord } from "./types.ts";
+export type Page<T> = {
+  items: T[];
+  page: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+};
+export type UserLocation = {
+  id: string;
+  name: string;
+  type: "HOME" | "OFFICE" | "WAREHOUSE";
+  country: string;
+  province: string;
+  city: string;
+  address: string;
+  postalCode: string | null;
+  latitude: number | null;
+  longitude: number | null;
+};
+export type ApiUser = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  employeeId: string | null;
+  department: string | null;
+  position: string | null;
+  managerId: string | null;
+  role: Role;
+  roles: Role[];
+  status: "ACTIVE" | "INACTIVE";
+  location: UserLocation | null;
+  createdAt: string;
+  updatedAt: string;
+};
+export function userRecord(user: ApiUser): UserRecord {
+  return {
+    ...user,
+    phone: user.phone ?? "",
+    department: user.department ?? "",
+    position: user.position ?? "",
+    address: user.location?.address ?? "",
+    city: user.location?.city ?? "",
+    province: user.location?.province ?? "",
+  };
+}
+export function assignableRoles(actor: Role): Role[] {
+  return actor === "ADMIN"
+    ? ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"]
+    : actor === "IT_SUPPORT"
+      ? ["HR", "MANAGER", "EMPLOYEE"]
+      : [];
+}
+export function canEditUser(actor: Role, target: Role): boolean {
+  return (
+    actor === "ADMIN" ||
+    (actor === "IT_SUPPORT" && !["ADMIN", "IT_SUPPORT"].includes(target))
+  );
+}
+export const passwordValid = (value: string) =>
+  value.length >= 8 &&
+  new TextEncoder().encode(value).length <= 72 &&
+  /\p{Lu}/u.test(value) &&
+  /\p{Ll}/u.test(value) &&
+  /\p{Nd}/u.test(value) &&
+  /[^\p{L}\p{N}\s]/u.test(value) &&
+  !Array.from(value).some((char) => {
+    const code = char.codePointAt(0)!;
+    return code < 32 || (code >= 127 && code <= 159);
+  });
+
+export function userInput(
+  values: import("./types.ts").UserFormValues,
+  current: ApiUser | null,
+) {
+  const previous = current?.location;
+  const fields = {
+    country: values.country.trim(),
+    province: values.province.trim(),
+    city: values.city.trim(),
+    address: values.address.trim(),
+    postalCode: values.postalCode.trim() || null,
+  };
+  const sameAddress =
+    previous &&
+    Object.entries(fields).every(
+      ([key, value]) => previous[key as keyof UserLocation] === value,
+    );
+  return {
+    firstName: values.firstName.trim(),
+    lastName: values.lastName.trim(),
+    email: values.email.trim().toLowerCase(),
+    phone: values.phone.trim() || null,
+    employeeId: values.employeeId.trim() || null,
+    department: values.department.trim() || null,
+    position: values.position.trim() || null,
+    managerId: values.managerId || null,
+    location: fields.address
+      ? {
+          ...fields,
+          name: previous?.name ?? "Domicilio registrado",
+          type: previous?.type ?? "HOME",
+          latitude: sameAddress ? previous.latitude : null,
+          longitude: sameAddress ? previous.longitude : null,
+        }
+      : null,
+  };
+}

@@ -14,14 +14,15 @@ export function AppLayout() {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  function handleLogout() {
-    logout();
+  async function handleLogout() {
+    await logout();
     setSidebarOpen(false);
     navigate("/iniciar-sesion", { replace: true });
   }
 
   const userInitial = user?.fullName.trim().charAt(0).toUpperCase() ?? "U";
-  const roleLabel = user?.roles.map((role) => ROLE_LABELS[role]).join(" · ") ?? "Usuario";
+  const roleLabel =
+    user?.roles.map((role) => ROLE_LABELS[role]).join(" · ") ?? "Usuario";
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors dark:bg-[#0b0d12] dark:text-slate-100">
@@ -51,7 +52,11 @@ export function AppLayout() {
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              aria-label={sidebarOpen ? "Cerrar menú de navegación" : "Abrir menú de navegación"}
+              aria-label={
+                sidebarOpen
+                  ? "Cerrar menú de navegación"
+                  : "Abrir menú de navegación"
+              }
               aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen((open) => !open)}
               className="flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-white/10 lg:hidden"
@@ -73,11 +78,23 @@ export function AppLayout() {
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              aria-label={
+                theme === "dark"
+                  ? "Cambiar a modo claro"
+                  : "Cambiar a modo oscuro"
+              }
+              title={
+                theme === "dark"
+                  ? "Cambiar a modo claro"
+                  : "Cambiar a modo oscuro"
+              }
               className="flex size-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/10"
             >
-              {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+              {theme === "dark" ? (
+                <Sun size={18} aria-hidden="true" />
+              ) : (
+                <Moon size={18} aria-hidden="true" />
+              )}
             </button>
 
             <NavLink
@@ -126,7 +143,9 @@ export function AppLayout() {
         </header>
 
         <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <Outlet />
+          <div key={user?.id}>
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

@@ -24,13 +24,7 @@ export function hasAnyRole(
 }
 
 export function getDefaultRoute(roles: readonly Role[]): string {
-  if (hasAnyRole(roles, ["ADMIN", "IT_SUPPORT", "MANAGER"])) {
-    return "/";
-  }
-
-  if (roles.includes("HR")) {
-    return "/ciclo-empleado";
-  }
-
-  return "/solicitudes";
+  return hasAnyRole(roles, ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"])
+    ? "/usuarios"
+    : "/configuracion";
 }

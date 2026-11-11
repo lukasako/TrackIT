@@ -20,6 +20,12 @@ export type UserRecord = {
 };
 
 export type UserFormValues = {
+  firstName: string;
+  lastName: string;
+  password: string;
+  country: string;
+  postalCode: string;
+  employeeId: string;
   fullName: string;
   email: string;
   phone: string;

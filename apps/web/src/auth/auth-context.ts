@@ -5,9 +5,12 @@ import type { AuthenticatedUser } from "./roles";
 export type AuthContextValue = {
   user: AuthenticatedUser | null;
   isAuthenticated: boolean;
+  loading: boolean;
+  error: string;
   login: (email: string, password: string) => Promise<AuthenticatedUser>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
-export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
+export const AuthContext = createContext<AuthContextValue | undefined>(
+  undefined,
+);

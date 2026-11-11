@@ -1,0 +1,255 @@
+import { test, expect, type Page as BrowserPage } from "@playwright/test";
+import { testClient, testEnvironment } from "../testApi";
+import type { ApiUser } from "../../src/features/users/api";
+const password = "Browser-Only42!";
+const accounts: Record<string, ApiUser> = {};
+
+test.beforeAll(async () => {
+  const env = testEnvironment();
+  const admin = testClient(env.base);
+  await admin.login(env.email, env.password);
+  const suffix = crypto.randomUUID().slice(0, 8);
+  async function create(key: string, role: string, managerId?: string) {
+    accounts[key] = await admin.request<ApiUser>("/users", {
+      method: "POST",
+      body: JSON.stringify({
+        firstName: key,
+        lastName: "Browser",
+        email: `${key.toLowerCase()}-${suffix}@example.invalid`,
+        password,
+        role,
+        managerId,
+      }),
+    });
+  }
+  try {
+    await create("Console", "ADMIN");
+    await create("Tabs", "ADMIN");
+    await create("Manager", "MANAGER");
+    await create("OtherManager", "MANAGER");
+    await create("Team", "EMPLOYEE", accounts.Manager.id);
+    await create("OtherTeam", "EMPLOYEE", accounts.OtherManager.id);
+    await create("HR", "HR");
+    await create("Support", "IT_SUPPORT");
+    await create("Password", "EMPLOYEE");
+  } finally {
+    await admin.logout();
+  }
+});
+async function login(page: BrowserPage, account: ApiUser, secret = password) {
+  await page.goto("/iniciar-sesion");
+  await page
+    .getByLabel("Correo electrónico", { exact: true })
+    .fill(account.email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(secret);
+  await page
+    .getByRole("button", { name: "Ingresar a Track IT", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    account.role === "EMPLOYEE" ? /\/configuracion$/ : /\/usuarios$/,
+  );
+}
+
+test("admin creates edits changes role and inactivates a persisted user", async ({
+  page,
+  context,
+}, info) => {
+  await login(page, accounts.Console);
+  await expect(
+    page.getByRole("heading", { name: "Usuarios y roles" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Nuevo usuario" }).click();
+  const form = page.getByRole("dialog", { name: "Nuevo usuario" });
+  const email = `created-${crypto.randomUUID()}@example.invalid`;
+  await form.getByLabel("Nombre", { exact: true }).fill("BrowserCreated");
+  await form.getByLabel("Apellido", { exact: true }).fill("Persisted");
+  await form.getByLabel("Correo electrónico", { exact: true }).fill(email);
+  await form.getByLabel("Contraseña inicial").fill(password);
+  await form
+    .getByRole("button", { name: "Crear usuario", exact: true })
+    .click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Usuario creado" }),
+  ).toBeVisible();
+  await page.getByLabel("Buscar usuarios").fill(email);
+  const row = page.getByRole("row").filter({ hasText: email });
+  await row.getByRole("button", { name: "Editar", exact: true }).click();
+  const edit = page.getByRole("dialog", { name: "Editar usuario" });
+  await edit.getByLabel("Nombre", { exact: true }).fill("UpdatedBrowser");
+  await edit.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(row).toContainText("UpdatedBrowser");
+  await row.getByRole("button", { name: "Cambiar rol" }).click();
+  const role = page.getByRole("dialog", { name: "Cambiar rol", exact: true });
+  await role.getByLabel("Nuevo rol").selectOption("HR");
+  await role.getByRole("button", { name: "Cambiar rol", exact: true }).click();
+  await expect(role).not.toBeVisible();
+  await expect(row).toContainText("Recursos Humanos");
+  await row.getByRole("button", { name: "Inactivar", exact: true }).click();
+  await expect(row).toContainText("Inactivo");
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Usuarios y roles" }),
+  ).toBeVisible();
+  await page.getByLabel("Buscar usuarios").fill(email);
+  await expect(row).toContainText("UpdatedBrowser");
+  await expect(row).toContainText("Inactivo");
+  const cookie = (await context.cookies()).find(
+    (cookie) => cookie.name === "trackit_refresh",
+  );
+  expect(cookie?.httpOnly).toBe(true);
+  expect(cookie?.sameSite).toBe("Strict");
+  const storage = await page.evaluate(() => ({
+    ...localStorage,
+    ...sessionStorage,
+  }));
+  expect(JSON.stringify(storage)).not.toMatch(
+    /accessToken|refreshToken|track-it-users-demo|Browser-Only42/,
+  );
+  await expect(
+    page.getByText("1 usuarios · Página 1 de 1", { exact: true }),
+  ).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("usuarios-escritorio.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    page.getByRole("article").filter({ hasText: email }),
+  ).toContainText("Inactivo");
+  await page.screenshot({
+    path: info.outputPath("usuarios-mobile.png"),
+    fullPage: true,
+    animations: "disabled",
+  });
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Cerrar sesión", exact: true })
+    .click();
+  await expect(page).toHaveURL(/iniciar-sesion/);
+});
+
+test("HR is read only support cannot edit administrators and manager sees only direct team", async ({
+  page,
+}) => {
+  for (const key of ["HR", "Support", "Manager", "Team"]) {
+    await login(page, accounts[key]);
+    if (key === "Team") {
+      await page.goto("/usuarios");
+      await expect(page).toHaveURL(/acceso-denegado/);
+      await page.goto("/configuracion");
+    } else {
+      await expect(
+        page.getByRole("heading", { name: "Usuarios y roles" }),
+      ).toBeVisible();
+      if (key === "HR" || key === "Manager")
+        await expect(
+          page.getByRole("button", { name: "Nuevo usuario" }),
+        ).toHaveCount(0);
+      if (key === "Manager") {
+        await expect(
+          page.getByRole("row").filter({ hasText: accounts.Team.email }),
+        ).toBeVisible();
+        await expect(
+          page.getByRole("row").filter({ hasText: accounts.OtherTeam.email }),
+        ).toHaveCount(0);
+      }
+      if (key === "Support") {
+        await page.getByLabel("Buscar usuarios").fill(accounts.Console.email);
+        const row = page
+          .getByRole("row")
+          .filter({ hasText: accounts.Console.email });
+        await expect(
+          row.getByRole("button", { name: "Editar", exact: true }),
+        ).toHaveCount(0);
+        await expect(
+          row.getByRole("button", { name: "Ver detalle" }),
+        ).toBeVisible();
+        await page.getByRole("button", { name: "Nuevo usuario" }).click();
+        const form = page.getByRole("dialog", { name: "Nuevo usuario" });
+        await expect(
+          form.getByRole("radio", { name: "Administrador", exact: true }),
+        ).toHaveCount(0);
+        await expect(
+          form.getByRole("radio", { name: "Soporte IT", exact: true }),
+        ).toHaveCount(0);
+        await form.getByRole("button", { name: "Cancelar" }).click();
+      }
+    }
+    await page
+      .getByRole("banner")
+      .getByRole("button", { name: "Cerrar sesión", exact: true })
+      .click();
+    await expect(page).toHaveURL(/iniciar-sesion/);
+  }
+});
+
+test("logout invalidates other tabs and server errors expose retry without demo fallback", async ({
+  page,
+  context,
+}) => {
+  await login(page, accounts.Tabs);
+  await expect(
+    page.getByRole("heading", { name: "Usuarios y roles" }),
+  ).toBeVisible();
+  await page.route("**/api/v1/users?**", (route) =>
+    route.fulfill({
+      status: 500,
+      contentType: "application/json",
+      body: JSON.stringify({
+        code: "INTERNAL_ERROR",
+        message: "Internal details must stay hidden",
+      }),
+    }),
+  );
+  await page.getByLabel("Buscar usuarios").fill("failure");
+  await expect(
+    page
+      .getByText("Ocurrió un problema en el servidor.", { exact: false })
+      .first(),
+  ).toBeVisible();
+  await expect(page.getByText("Internal details must stay hidden")).toHaveCount(
+    0,
+  );
+  await page.unroute("**/api/v1/users?**");
+  await page
+    .getByRole("button", { name: "Reintentar", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByText("No se encontraron usuarios", { exact: true }),
+  ).toBeVisible();
+  const second = await context.newPage();
+  await second.goto("/usuarios");
+  await expect(
+    second.getByRole("heading", { name: "Usuarios y roles" }),
+  ).toBeVisible();
+  await page
+    .getByRole("banner")
+    .getByRole("button", { name: "Cerrar sesión", exact: true })
+    .click();
+  await expect(second).toHaveURL(/iniciar-sesion/);
+});
+
+test("password changes close the session and permit login only with the new password", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, accounts.Password);
+  await expect(
+    page.getByRole("heading", { name: "Configuración personal" }),
+  ).toBeVisible();
+  await page.getByLabel("Contraseña actual", { exact: true }).fill(password);
+  await page
+    .getByLabel("Nueva contraseña", { exact: true })
+    .fill("Changed-Browser42!");
+  await page
+    .getByLabel("Repetir nueva contraseña", { exact: true })
+    .fill("Changed-Browser42!");
+  await page.getByRole("button", { name: "Actualizar contraseña" }).click();
+  await expect(page).toHaveURL(/iniciar-sesion/);
+  await login(page, accounts.Password, "Changed-Browser42!");
+  await expect(
+    page.getByRole("heading", { name: "Configuración personal" }),
+  ).toBeVisible();
+});

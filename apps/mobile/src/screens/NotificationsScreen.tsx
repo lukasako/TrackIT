@@ -1,22 +1,77 @@
-import { Pressable, Text, View } from 'react-native';
-import { Header, NoticeRow } from '../components/Common';
-import { styles } from '../theme';
-import type { Notice } from '../types';
-
-type Props = { notices: Notice[]; onMarkAllAsRead: () => void };
-
-export function NotificationsScreen({ notices, onMarkAllAsRead }: Props) {
-  const unreadCount = notices.filter((notice) => !notice.read).length;
-
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Header, NoticeRow } from "../components/Common";
+import { Pagination, RemoteState } from "../components/RemoteState";
+import { usePage, useResource } from "../hooks/useResource";
+import { noticeView } from "../api/presentation";
+import type { Notification } from "../api/contracts";
+import { useSession } from "../auth/SessionProvider";
+import { invalidateResource } from "../api/resourceEvents";
+import { errorMessage } from "../api/client";
+import { styles } from "../theme";
+export function NotificationsScreen() {
+  const { client } = useSession();
+  const result = usePage<Notification>("/me/notifications");
+  const unread = useResource<{ count: number }>(
+    "/me/notifications/unread-count",
+  );
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const markAll = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await client!.request("/me/notifications/read-all", { method: "POST" });
+      await invalidateResource("/me/notifications");
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <>
-      <Header title="Notificaciones" subtitle="Novedades importantes sobre tu espacio IT." />
+      <Header
+        title="Notificaciones"
+        subtitle="Novedades sobre tu espacio IT."
+      />
       <View style={styles.noticeSummary}>
-        <View><Text style={styles.noticeSummaryTitle}>{unreadCount === 0 ? 'Estás al día' : `Tenés ${unreadCount} avisos sin leer`}</Text><Text style={styles.noticeSummarySubtitle}>Te avisamos cuando algo requiere tu atención.</Text></View>
-        {unreadCount > 0 ? <Pressable onPress={onMarkAllAsRead}><Text style={styles.textAction}>Marcar leídas</Text></Pressable> : null}
+        <Text style={styles.noticeSummaryTitle}>
+          {unread.data
+            ? `${unread.data.count} sin leer`
+            : "Notificaciones personales"}
+        </Text>
+        <Pressable disabled={busy || !unread.data?.count} onPress={markAll}>
+          <Text style={styles.textAction}>
+            {busy ? "Guardando…" : "Marcar leídas"}
+          </Text>
+        </Pressable>
       </View>
-      <View style={styles.card}>{notices.map((notice, index) => <View key={notice.id}>{index > 0 ? <View style={styles.rowDivider} /> : null}<NoticeRow notice={notice} /></View>)}</View>
-      <Text style={styles.demoFootnote}>Vista demostrativa · Las notificaciones push se integrarán en una etapa posterior.</Text>
+      {error ? (
+        <Text accessibilityRole="alert" style={styles.loginError}>
+          {error}
+        </Text>
+      ) : null}
+      <RemoteState {...result} empty={result.data?.totalElements === 0} />
+      <View style={styles.card}>
+        {result.data?.items.map((item) => (
+          <Pressable
+            key={item.id}
+            accessibilityRole="button"
+            onPress={() =>
+              router.push({
+                pathname: "/notifications/[id]",
+                params: { id: item.id },
+              })
+            }
+          >
+            <NoticeRow notice={noticeView(item)} />
+          </Pressable>
+        ))}
+      </View>
+      <Pagination {...result} totalPages={result.data?.totalPages ?? 0} />
     </>
   );
 }

@@ -1,0 +1,43 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "node": "24.22.1",
+      "env": {
+        "TRACKIT_APP_IDENTIFIER": "com.trackit.trackit",
+        "TRACKIT_FIREBASE_PROJECT_ID": "trackit-dv",
+        "TRACKIT_PUSH_ENABLED": "true"
+      }
+    },
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "node": "24.22.1",
+      "environment": "preview",
+      "env": {
+        "TRACKIT_APP_IDENTIFIER": "com.trackit.trackit",
+        "TRACKIT_FIREBASE_PROJECT_ID": "trackit-dv",
+        "TRACKIT_PUSH_ENABLED": "true"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "apk"
+      },
+      "node": "24.22.1",
+      "environment": "production",
+      "env": {
+        "TRACKIT_APP_IDENTIFIER": "com.trackit.trackit",
+        "TRACKIT_FIREBASE_PROJECT_ID": "trackit-dv",
+        "TRACKIT_PUSH_ENABLED": "true"
+      }
+    }
+  }
+}

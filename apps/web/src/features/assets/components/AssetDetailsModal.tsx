@@ -106,7 +106,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
 
           <div className="flex items-start gap-2 rounded-lg border border-slate-200 px-3 py-3 text-xs leading-5 text-slate-500 dark:border-white/10 dark:text-slate-400">
             <Cpu size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-            El estado operativo y la condición física son datos diferentes. Los cambios de este prototipo se guardan en este navegador y todavía no generan auditoría en el backend.
+            El estado operativo y la condición física son datos diferentes. Los cambios autorizados conservan la trazabilidad del activo.
           </div>
         </div>
 

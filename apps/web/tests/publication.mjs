@@ -1,0 +1,41 @@
+import { chromium, expect } from '@playwright/test';
+if (process.env.TRACKIT_PUBLICATION_TEST !== 'true' || !process.env.PUBLICATION_TEST_PASSWORD) throw Error('Esta prueba requiere el entorno HTTPS descartable.');
+const browser = await chromium.launch({ channel: process.env.TRACKIT_TEST_BROWSER_CHANNEL || 'chromium', args: ['--host-resolver-rules=MAP trackit.test 127.0.0.1, MAP api.trackit.test 127.0.0.1', '--no-proxy-server'] });
+try {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await context.addInitScript(() => {
+    localStorage.setItem('track-it-users-demo-v1', '[{"id":"obsolete-account"}]');
+    sessionStorage.setItem('track-it-demo-account-id', 'obsolete-account');
+    localStorage.setItem('track-it-theme', 'light');
+  });
+  await page.goto('https://trackit.test:18443/iniciar-sesion');
+  await page.getByLabel('Correo electrónico', { exact: true }).fill('publication-admin@example.invalid');
+  await page.getByLabel('Contraseña', { exact: true }).fill(process.env.PUBLICATION_TEST_PASSWORD);
+  await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
+  await expect(page).toHaveURL('https://trackit.test:18443/usuarios');
+  await expect(page.getByRole('heading', { name: 'Usuarios y roles' })).toBeVisible();
+  const cookie = (await context.cookies()).find(item => item.name === 'trackit_refresh');
+  expect(cookie?.secure).toBe(true); expect(cookie?.httpOnly).toBe(true); expect(cookie?.sameSite).toBe('Strict');
+  expect(cookie?.domain).toBe('api.trackit.test');
+  expect(await page.evaluate(() => localStorage.getItem('track-it-users-demo-v1'))).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem('track-it-demo-account-id'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('track-it-theme'))).toBe('light');
+  await page.getByRole('button', { name: 'Nuevo usuario' }).click();
+  const form = page.getByRole('dialog', { name: 'Nuevo usuario' });
+  await form.getByLabel('Nombre', { exact: true }).fill('Publicación');
+  await form.getByLabel('Apellido', { exact: true }).fill('Verificada');
+  await form.getByLabel('Correo electrónico', { exact: true }).fill('publication-employee@example.invalid');
+  await form.getByLabel('Contraseña inicial').fill('Publication-Only42!');
+  await form.getByRole('button', { name: 'Crear usuario', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Usuario creado' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('row').filter({ hasText: 'publication-employee@example.invalid' })).toBeVisible();
+  await page.getByRole('banner').getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+  await expect(page).toHaveURL(/iniciar-sesion/);
+  expect((await context.cookies()).filter(item => item.name === 'trackit_refresh')).toHaveLength(0);
+  expect(errors).toEqual([]);
+  console.log('Build publicado verificado en Chrome: CSP, login HTTPS entre subdominios, cookie Secure/HttpOnly, limpieza, alta, recarga y logout.');
+} finally { await browser.close(); }

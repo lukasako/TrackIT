@@ -1,11 +1,4 @@
-export const ASSET_CATEGORIES = [
-  "Notebook",
-  "Monitor",
-  "Periférico",
-  "Celular",
-  "Almacenamiento",
-  "Otro",
-] as const;
+export const ASSET_CATEGORIES: readonly string[] = [];
 
 export type AssetCategory = string;
 
@@ -51,7 +44,7 @@ export const ASSET_CONDITION_LABELS: Record<AssetCondition, string> = {
 export const EMPTY_ASSET_FORM: AssetFormValues = {
   name: "",
   model: "",
-  category: "Notebook",
+  category: "",
   serialNumber: "",
   ram: "",
   storage: "",

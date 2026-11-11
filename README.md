@@ -16,13 +16,13 @@ orientada a pequeñas y medianas empresas.
 - React Native
 - TypeScript
 
-### Backend previsto
+### Backend
 - Kotlin
 - Spring Boot
 - Spring Security
 - JWT
 
-### Persistencia prevista
+### Persistencia
 - PostgreSQL
 - Hibernate + JPA
 
@@ -45,8 +45,11 @@ Desde la raíz del repositorio:
 ```bash
 cd apps/web
 npm ci
+test -f .env.local || cp .env.example .env.local
 npm run dev
 ```
+
+La web requiere la API local y su configuración de cookies/CORS. Consultar [README de web](apps/web/README.md) antes de iniciar; crear `.env.local` solo si no existe.
 
 ## Backend y PostgreSQL
 
@@ -59,7 +62,7 @@ node apps/api/scripts/configure-local-env.mjs
 docker compose up --build -d --wait
 ```
 
-El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile siguen ejecutándose fuera de Docker y todavía usan sus datos demostrativos.
+El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web integra autenticación, usuarios/roles y seguridad personal con la API; los módulos restantes se habilitan por etapas. Mobile consulta la API personal autenticada mediante su configuración por entorno.
 
 ## Ejecutar la aplicación mobile
 
@@ -71,12 +74,14 @@ npm ci
 npm start
 ```
 
-Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. La API ya dispone de autenticación real; su integración en los clientes se incorporará por módulos. Actualmente web y mobile conservan sus datos demostrativos.
+Para probarla en un teléfono, seguir las indicaciones de Expo en esa terminal y usar una versión de Expo Go compatible con el SDK del proyecto. Mobile usa autenticación real y consultas propias de la API. Para la configuración de Firebase, EAS y la APK Android, consultar [README de mobile](apps/mobile/README.md). Para el estado, la ejecución y las pruebas de la integración web, consultar [README de web](apps/web/README.md).
 
 ## Configuración y datos privados
 
 Cada entorno debe crear su propio `.env` a partir de `.env.example`, sin sobrescribir una configuración existente. No incluir contraseñas, datos personales ni archivos privados en Git. Las pruebas del backend utilizan una base temporal separada y datos sintéticos; no se necesita compartir una base con datos reales para ejecutarlas.
 
-## Desplegar API y PostgreSQL en Cloud Server
+## Desplegar web, API y PostgreSQL en Cloud Server
 
-El entorno público usa `compose.production.yaml`, separado del Compose local. Incluye proxy HTTPS, migraciones previas con credenciales separadas, límites de recursos y scripts de respaldo. Seguir la sección **Despliegue del MVP en Cloud Server** del [README de la API](apps/api/README.md); el primer paso es generar `.secrets/production.env` sin imprimir secretos.
+El entorno público usa `compose.production.yaml`, separado del Compose local. Incluye web estática sin registros demo, proxy HTTPS para web/API, migraciones previas con credenciales separadas, límites de recursos y scripts de respaldo. Seguir la sección **Despliegue del MVP en Cloud Server** del [README de la API](apps/api/README.md); el primer paso es generar `.secrets/production.env` sin imprimir secretos.
+
+Para publicar la primera versión web en `https://trackit.uno`, seguir [Publicación HTTPS](apps/web/README.md#publicación-https). Autenticación y usuarios/roles ya usan datos reales; las secciones restantes se integrarán por módulos y no muestran datos ficticios.

@@ -3,7 +3,7 @@ import { AlertCircle, CalendarDays, CheckCircle2, ChevronDown, Clock3, Eye, MapP
 
 import { useAuth } from "../auth/useAuth";
 import { hasAnyRole } from "../auth/roles";
-import { loadDemoAssets, getAssetAssignedUserId } from "../features/assets/mockAssets";
+import { loadAssets, getAssetAssignedUserId } from "../features/assets/assetStore";
 import type { Asset } from "../features/assets/types";
 import { loadUsers } from "../features/users/userStore";
 import type { UserRecord } from "../features/users/types";
@@ -66,7 +66,7 @@ export default function ShipmentsPage() {
   const { user } = useAuth();
   const [shipments, setShipments] = useState<ShipmentRecord[]>(() => loadShipments());
   const [users] = useState<UserRecord[]>(() => loadUsers());
-  const [assets] = useState<Asset[]>(() => loadDemoAssets());
+  const [assets] = useState<Asset[]>(() => loadAssets());
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | ShipmentStatus>("ALL");
   const [methodFilter, setMethodFilter] = useState<"ALL" | DeliveryMethod>("ALL");
@@ -104,7 +104,7 @@ export default function ShipmentsPage() {
 
   function saveShipments(next: ShipmentRecord[], message: string) {
     if (!persistShipments(next)) {
-      setFeedback({ type: "error", message: "No se pudieron guardar los cambios en este navegador." });
+      setFeedback({ type: "error", message: "No se pudo confirmar el guardado." });
       return false;
     }
     setShipments(next);

@@ -15,6 +15,8 @@ if len(arguments.domain) > 253 or '.' not in arguments.domain or not all(re.full
 origin = urlsplit(arguments.web_origin)
 if any(ord(character) < 32 for character in arguments.web_origin) or origin.scheme != 'https' or not origin.hostname or origin.username or origin.password or origin.path not in ('', '/') or origin.query or origin.fragment:
     parser.error('El origen web debe ser HTTPS y no contener rutas, credenciales ni parámetros.')
+if origin.port not in (None, 443) or origin.hostname == arguments.domain or not all(re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', label) for label in origin.hostname.split('.')) or '.' not in origin.hostname:
+    parser.error('El dominio web debe ser público, diferente de la API y utilizar HTTPS en el puerto estándar.')
 root = Path(__file__).resolve().parents[2]
 directory = root / '.secrets'
 directory.mkdir(mode=0o700, exist_ok=True)
@@ -29,8 +31,9 @@ if not re.fullmatch(r'[^\s=@]+@[^\s=@]+\.[^\s=@]+', email):
     parser.error('Correo inválido.')
 values = {
     'API_DOMAIN': arguments.domain,
+    'WEB_DOMAIN': origin.hostname,
     'ACME_EMAIL': email,
-    'CORS_ALLOWED_ORIGINS': arguments.web_origin.rstrip('/'),
+    'CORS_ALLOWED_ORIGINS': 'https://' + origin.hostname,
     'DB_POSTGRES_PASSWORD': secrets.token_urlsafe(32),
     'DB_MIGRATOR_PASSWORD': secrets.token_urlsafe(32),
     'DB_APP_PASSWORD': secrets.token_urlsafe(32),

@@ -272,7 +272,7 @@ export default function MapLocationsPage() {
       </section>
 
       <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-        Las coordenadas se estiman a nivel de localidad para este prototipo. Los registros que no coincidan con una localidad conocida permanecen visibles en “Sin geolocalizar”. El mapa utiliza OpenStreetMap y requiere conexión a internet.
+        Las ubicaciones corresponden a los registros autorizados del sistema. El mapa utiliza OpenStreetMap y requiere conexión a internet.
       </p>
     </div>
   );

@@ -13,12 +13,12 @@ import {
 import { Navigate, useLocation, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/useAuth";
-import { getDemoAccounts } from "../auth/mockAuthService";
+import { errorMessage } from "../api/client";
 import { getDefaultRoute } from "../auth/roles";
 import { useTheme } from "../hooks/useTheme";
 
 export function LoginPage() {
-  const { login, user } = useAuth();
+  const { login, user, loading, error: sessionError } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
@@ -29,7 +29,12 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const demoAccounts = getDemoAccounts();
+  if (loading)
+    return (
+      <p role="status" className="p-8 text-center text-slate-500">
+        Procesando sesión…
+      </p>
+    );
 
   if (user) {
     return <Navigate to={getDefaultRoute(user.roles)} replace />;
@@ -52,10 +57,9 @@ export function LoginPage() {
       navigate(safeRequestedPath ?? getDefaultRoute(authenticatedUser.roles), {
         replace: true,
       });
-    } catch {
-      setError(
-        "No pudimos validar el acceso. Revisá el correo y la contraseña e intentá nuevamente.",
-      );
+    } catch (failure) {
+      setPassword("");
+      setError(errorMessage(failure));
     } finally {
       setIsSubmitting(false);
     }
@@ -88,12 +92,15 @@ export function LoginPage() {
 
             <h1 className="mt-7 text-4xl font-bold leading-tight tracking-tight xl:text-5xl">
               Tu operación IT,
-              <span className="mt-2 block text-indigo-300">más clara y conectada.</span>
+              <span className="mt-2 block text-indigo-300">
+                más clara y conectada.
+              </span>
             </h1>
 
             <p className="mt-6 max-w-lg text-base leading-7 text-slate-300">
-              Inventario, asignaciones, solicitudes y seguimiento operativo en un
-              solo lugar. Menos tareas dispersas, más trazabilidad para tu equipo.
+              Inventario, asignaciones, solicitudes y seguimiento operativo en
+              un solo lugar. Menos tareas dispersas, más trazabilidad para tu
+              equipo.
             </p>
 
             <div className="mt-9 space-y-4">
@@ -102,7 +109,10 @@ export function LoginPage() {
                 "Seguimiento de solicitudes y envíos",
                 "Información organizada según cada rol",
               ].map((benefit) => (
-                <div key={benefit} className="flex items-center gap-3 text-sm text-slate-200">
+                <div
+                  key={benefit}
+                  className="flex items-center gap-3 text-sm text-slate-200"
+                >
                   <CheckCircle2
                     size={18}
                     className="shrink-0 text-emerald-300"
@@ -116,7 +126,7 @@ export function LoginPage() {
 
           <div className="relative flex items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-slate-500">
             <span>Track IT · Plataforma de gestión IT</span>
-            <span>Prototipo de interfaz</span>
+            <span>Gestión tecnológica</span>
           </div>
         </section>
 
@@ -127,15 +137,24 @@ export function LoginPage() {
                 <Boxes size={20} aria-hidden="true" />
               </div>
               <span className="font-bold tracking-tight text-slate-950 dark:text-white">
-                Track <span className="text-indigo-600 dark:text-indigo-400">IT</span>
+                Track{" "}
+                <span className="text-indigo-600 dark:text-indigo-400">IT</span>
               </span>
             </div>
 
             <button
               type="button"
               onClick={toggleTheme}
-              aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-              title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+              aria-label={
+                theme === "dark"
+                  ? "Cambiar a modo claro"
+                  : "Cambiar a modo oscuro"
+              }
+              title={
+                theme === "dark"
+                  ? "Cambiar a modo claro"
+                  : "Cambiar a modo oscuro"
+              }
               className="flex size-10 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/10"
             >
               {theme === "dark" ? (
@@ -163,7 +182,20 @@ export function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5" noValidate={false}>
+            {new URLSearchParams(location.search).get("passwordChanged") ===
+              "1" && (
+              <p
+                role="status"
+                className="mb-4 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-700"
+              >
+                Contraseña actualizada. Iniciá sesión nuevamente.
+              </p>
+            )}
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-5"
+              noValidate={false}
+            >
               <div>
                 <label
                   htmlFor="email"
@@ -181,6 +213,7 @@ export function LoginPage() {
                     id="email"
                     name="email"
                     type="email"
+                    maxLength={160}
                     autoComplete="username"
                     inputMode="email"
                     placeholder="nombre@empresa.com"
@@ -216,6 +249,7 @@ export function LoginPage() {
                   <input
                     id="password"
                     name="password"
+                    maxLength={72}
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     placeholder="Ingresá tu contraseña"
@@ -232,7 +266,9 @@ export function LoginPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((visible) => !visible)}
-                    aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+                    aria-label={
+                      showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+                    }
                     className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10"
                   >
                     {showPassword ? (
@@ -244,13 +280,13 @@ export function LoginPage() {
                 </div>
               </div>
 
-              {error && (
+              {(error || sessionError) && (
                 <div
                   id="login-error"
                   role="alert"
                   className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-sm text-rose-800 dark:border-rose-400/20 dark:bg-rose-500/10 dark:text-rose-200"
                 >
-                  {error}
+                  {error || sessionError}
                 </div>
               )}
 
@@ -263,54 +299,14 @@ export function LoginPage() {
               </button>
             </form>
 
-            <section className="mt-7 rounded-xl border border-indigo-200/80 bg-indigo-50/70 p-4 dark:border-indigo-400/15 dark:bg-indigo-500/[0.06]">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                    Cuentas de demostración
-                  </h3>
-                  <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">
-                    Seleccioná un perfil ficticio para completar el formulario.
-                  </p>
-                </div>
-                <span className="rounded-md bg-white px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-indigo-700 dark:bg-white/10 dark:text-indigo-300">
-                  Demo
-                </span>
-              </div>
-
-              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {demoAccounts.map((account) => (
-                  <button
-                    key={account.id}
-                    type="button"
-                    onClick={() => {
-                      setEmail(account.email);
-                      setPassword(account.password);
-                      setError("");
-                    }}
-                    className="flex min-h-10 items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-xs font-medium text-slate-700 transition-colors hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-200 dark:hover:border-indigo-400/40 dark:hover:bg-white/[0.07]"
-                  >
-                    <span className="min-w-0 truncate">{account.label}</span>
-                    <span className="shrink-0 text-indigo-700 dark:text-indigo-300">
-                      Usar
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <p className="mt-3 text-[11px] leading-5 text-slate-500 dark:text-slate-500">
-                Solo para desarrollo local. Esta pantalla no se conecta aún con
-                el servicio real de autenticación.
-              </p>
-            </section>
-
             <p className="mt-8 text-center text-xs leading-5 text-slate-500 dark:text-slate-500">
-              Al continuar, accederás según los permisos del perfil de demostración seleccionado.
+              Accedé con tu cuenta de la organización. Si necesitás ayuda,
+              contactá al equipo de IT.
             </p>
           </div>
 
           <footer className="mt-auto py-4 text-center text-xs text-slate-500 dark:text-slate-600">
-            Track IT · Prototipo de interfaz
+            Track IT · Gestión tecnológica
           </footer>
         </section>
       </div>

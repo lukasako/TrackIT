@@ -124,7 +124,6 @@ export default function AlertsPage() {
         {filteredAlerts.map((alert) => <AlertItem key={alert.id} alert={alert} acknowledged={acknowledgedIds.includes(alert.id)} onToggle={toggleAcknowledged} />)}
         {filteredAlerts.length === 0 && <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center dark:border-white/15 dark:bg-[#11141b]"><span className="mx-auto flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-300"><Check size={22} aria-hidden="true" /></span><h2 className="mt-4 font-semibold text-slate-900 dark:text-white">No hay alertas para mostrar</h2><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Probá cambiar los filtros o actualizá las alertas para revisar los datos más recientes.</p></div>}
       </section>
-      <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">Las alertas se calculan a partir de los datos de demostración guardados en este navegador. Marcar una alerta como revisada solo registra el seguimiento visual; no modifica el estado del activo, envío o solicitud asociado.</p>
     </div>
   );
 }

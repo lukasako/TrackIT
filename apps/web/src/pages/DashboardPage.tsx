@@ -2,13 +2,8 @@ import {
   Activity,
   ArrowDownRight,
   ArrowUpRight,
-  AlertTriangle,
-  ClipboardList,
-  Clock3,
   FileBarChart,
   Package,
-  Truck,
-  Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
@@ -25,40 +20,7 @@ type Metric = {
   direction: "up" | "down";
 };
 
-const metrics: Metric[] = [
-  {
-    label: "Activos registrados",
-    value: "248",
-    description: "Inventario total",
-    icon: Package,
-    variation: "+8,2 %",
-    direction: "up",
-  },
-  {
-    label: "Activos asignados",
-    value: "186",
-    description: "A cargo de usuarios",
-    icon: Users,
-    variation: "+3,4 %",
-    direction: "up",
-  },
-  {
-    label: "Solicitudes pendientes",
-    value: "12",
-    description: "Requieren seguimiento",
-    icon: ClipboardList,
-    variation: "-2,1 %",
-    direction: "down",
-  },
-  {
-    label: "Envíos en curso",
-    value: "7",
-    description: "Todavía no entregados",
-    icon: Truck,
-    variation: "+1 esta semana",
-    direction: "up",
-  },
-];
+const metrics: Metric[] = [];
 
 type AlertStyle = "amber" | "indigo" | "rose";
 
@@ -70,29 +32,7 @@ type DashboardAlert = {
   style: AlertStyle;
 };
 
-const alerts: DashboardAlert[] = [
-  {
-    title: "Devoluciones pendientes",
-    description: "Hay activos que requieren seguimiento de devolución.",
-    detail: "4 pendientes",
-    icon: Clock3,
-    style: "amber",
-  },
-  {
-    title: "Stock por revisar",
-    description: "Algunas categorías podrían estar por debajo del mínimo.",
-    detail: "Revisar inventario",
-    icon: Package,
-    style: "indigo",
-  },
-  {
-    title: "Entrega demorada",
-    description: "Un envío de incorporación requiere verificar su estado.",
-    detail: "1 para revisar",
-    icon: AlertTriangle,
-    style: "rose",
-  },
-];
+const alerts: DashboardAlert[] = [];
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -132,16 +72,7 @@ export function DashboardPage() {
         </Link>
       </section>
 
-      <div
-        role="note"
-        className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400"
-      >
-        <span className="font-semibold text-slate-800 dark:text-slate-200">
-          Vista de demostración:
-        </span>{" "}
-        los indicadores y alertas que aparecen a continuación son ilustrativos.
-        Todavía no están conectados al backend.
-      </div>
+
 
       <section aria-label="Indicadores generales">
         <div className="mb-4 flex items-center justify-between gap-4">
@@ -201,7 +132,7 @@ export function DashboardPage() {
               Atención y seguimiento
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Situaciones ilustrativas que pueden requerir acción.
+              Alertas relevantes para la operación.
             </p>
           </div>
 

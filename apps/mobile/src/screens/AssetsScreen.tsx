@@ -1,23 +1,38 @@
-import { Text, View } from 'react-native';
-import { AssetRow, Header, Pill, SectionTitle } from '../components/Common';
-import { demoAssets } from '../data/demo';
-import { styles } from '../theme';
-
+import { Pressable, View } from "react-native";
+import { router } from "expo-router";
+import { AssetRow, Header } from "../components/Common";
+import { Pagination, RemoteState } from "../components/RemoteState";
+import { usePage } from "../hooks/useResource";
+import { assetView } from "../api/presentation";
+import type { PersonalAsset } from "../api/contracts";
+import { styles } from "../theme";
 export function AssetsScreen() {
+  const result = usePage<PersonalAsset>("/me/assets");
   return (
     <>
-      <Header title="Mis activos" subtitle="Los equipos y recursos asignados a vos." />
-      <View style={styles.summaryStrip}>
-        <View style={styles.summaryStripIcon}><Text style={styles.summaryStripIconText}>▣</Text></View>
-        <View style={styles.summaryStripText}><Text style={styles.summaryStripTitle}>{demoAssets.length} activos asignados</Text><Text style={styles.summaryStripSubtitle}>Todos tus recursos en un solo lugar.</Text></View>
-        <Pill label="Al día" tone="green" />
+      <Header
+        title="Mis activos"
+        subtitle="Los equipos y recursos asignados a vos."
+      />
+      <RemoteState {...result} empty={result.data?.totalElements === 0} />
+      <View style={styles.card}>
+        {result.data?.items.map((asset) => (
+          <Pressable
+            key={asset.id}
+            accessibilityRole="button"
+            accessibilityLabel={`Ver ${asset.name}`}
+            onPress={() =>
+              router.push({
+                pathname: "/assets/[id]",
+                params: { id: asset.id },
+              })
+            }
+          >
+            <AssetRow asset={assetView(asset)} />
+          </Pressable>
+        ))}
       </View>
-      <View style={styles.sectionBlock}>
-        <SectionTitle title="Inventario personal" />
-        <View style={styles.card}>{demoAssets.map((asset, index) => <View key={asset.id}>{index > 0 ? <View style={styles.rowDivider} /> : null}<AssetRow asset={asset} /></View>)}</View>
-      </View>
-      <View style={styles.infoBanner}><Text style={styles.infoBannerIcon}>i</Text><Text style={styles.infoBannerText}>Si un equipo no aparece o los datos no son correctos, contactá al equipo de soporte IT.</Text></View>
-      <Text style={styles.demoFootnote}>Datos de ejemplo · La información real se mostrará al conectar el backend.</Text>
+      <Pagination {...result} totalPages={result.data?.totalPages ?? 0} />
     </>
   );
 }

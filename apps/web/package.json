@@ -7,7 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --experimental-transform-types --test tests/*.test.ts",
+    "check": "npm run lint && npm run build && npm test",
+    "test:integration": "node --experimental-transform-types --test tests/api.integration.test.ts",
+    "test:e2e": "playwright test",
+    "test:full": "sh scripts/test-real-api.sh"
   },
   "dependencies": {
     "lucide-react": "^1.55.0",
@@ -16,6 +21,7 @@
     "react-router": "^8.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",

@@ -1,25 +1,79 @@
-import { Pressable, Text, View } from 'react-native';
-import { Header } from '../components/Common';
-import { C, styles } from '../theme';
-
-type Props = { email: string; onBack: () => void; onSignOut: () => void; assetCount: number; openRequestCount: number };
-
-export function ProfileScreen({ email, onBack, onSignOut, assetCount, openRequestCount }: Props) {
+import { useState } from "react";
+import { Alert, Pressable, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Header } from "../components/Common";
+import { RemoteState } from "../components/RemoteState";
+import { useSession } from "../auth/SessionProvider";
+import { useResource } from "../hooks/useResource";
+import { initials, roles } from "../api/presentation";
+import type { Profile } from "../api/contracts";
+import { styles } from "../theme";
+import { PushSettings } from "../push/PushProvider";
+export function ProfileScreen() {
+  const { logout } = useSession();
+  const result = useResource<Profile>("/me");
+  const [busy, setBusy] = useState(false);
+  const signOut = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const revoked = await logout();
+      if (!revoked)
+        Alert.alert(
+          "Sesión cerrada en este dispositivo",
+          "No se pudo confirmar la revocación en el servidor. Podés revocar esa sesión desde otra sesión activa al recuperar conexión.",
+        );
+    } catch {
+      Alert.alert(
+        "Almacenamiento seguro",
+        "No se pudo confirmar la eliminación local de la sesión. Volvé a intentar.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+  const user = result.data;
   return (
     <>
-      <Header title="Mi perfil" subtitle="Tu cuenta en Track IT." onBack={onBack} />
-      <View style={styles.profileCard}>
-        <View style={styles.profileAvatar}><Text style={styles.profileAvatarText}>SM</Text></View>
-        <Text style={styles.profileName}>Sofía Martínez</Text>
-        <Text style={styles.profileRole}>Empleado</Text>
-        <Text style={styles.profileEmail}>{email || 'sofia.martinez@empresa.com'}</Text>
-        <View style={styles.profileDivider} />
-        <View style={styles.profileDetailRow}><Text style={styles.profileDetailLabel}>Organización</Text><Text style={styles.profileDetailValue}>Empresa Demo</Text></View>
-        <View style={styles.profileDetailRow}><Text style={styles.profileDetailLabel}>Activos asignados</Text><Text style={styles.profileDetailValue}>{assetCount}</Text></View>
-        <View style={styles.profileDetailRow}><Text style={styles.profileDetailLabel}>Solicitudes abiertas</Text><Text style={styles.profileDetailValue}>{openRequestCount}</Text></View>
-      </View>
-      <View style={styles.infoBanner}><Text style={[styles.infoBannerIcon, { color: C.blue }]}>i</Text><Text style={styles.infoBannerText}>Perfil demostrativo. La identidad y los permisos se obtendrán del inicio de sesión real al integrar el backend.</Text></View>
-      <Pressable style={styles.signOutButton} onPress={onSignOut}><Text style={styles.signOutText}>Cerrar sesión</Text></Pressable>
+      <Header
+        title="Mi perfil"
+        subtitle="Tu cuenta en Track IT."
+        onBack={() => router.back()}
+      />
+      <RemoteState {...result} />
+      {user ? (
+        <View style={styles.profileCard}>
+          <View style={styles.profileAvatar}>
+            <Text style={styles.profileAvatarText}>
+              {initials(user.firstName, user.lastName)}
+            </Text>
+          </View>
+          <Text style={styles.profileName}>{user.fullName}</Text>
+          <Text style={styles.profileRole}>
+            {user.roles.map((role) => roles[role]).join(", ")}
+          </Text>
+          <Text style={styles.profileEmail}>{user.email}</Text>
+          {[
+            ["Legajo", user.employeeId],
+            ["Área", user.department],
+            ["Puesto", user.position],
+            ["Teléfono", user.phone],
+          ].map(([label, value]) => (
+            <View key={label} style={styles.profileDetailRow}>
+              <Text style={styles.profileDetailLabel}>{label}</Text>
+              <Text style={styles.profileDetailValue}>
+                {value || "Sin informar"}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <PushSettings />
+      <Pressable disabled={busy} style={styles.signOutButton} onPress={signOut}>
+        <Text style={styles.signOutText}>
+          {busy ? "Cerrando…" : "Cerrar sesión"}
+        </Text>
+      </Pressable>
     </>
   );
 }

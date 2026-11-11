@@ -18,7 +18,7 @@ import {
   renameAssetsCategory,
   type AssetCategoryRecord,
 } from "../features/assets/assetCategories";
-import { loadDemoAssets } from "../features/assets/mockAssets";
+import { loadAssets } from "../features/assets/assetStore";
 
 const inputClass = "mt-1.5 block min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-[#0b0d12] dark:text-slate-100 dark:placeholder:text-slate-600 dark:focus:border-indigo-400";
 const labelClass = "text-sm font-medium text-slate-700 dark:text-slate-300";
@@ -43,7 +43,7 @@ export default function AssetCategoriesPage() {
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState<{ type: "success" | "warning"; text: string } | null>(null);
   const [showInactive, setShowInactive] = useState(true);
-  const [assets, setAssets] = useState(() => loadDemoAssets());
+  const [assets, setAssets] = useState(() => loadAssets());
 
   const countsByCategory = useMemo(() => {
     return assets.reduce<Record<string, number>>((counts, asset) => {
@@ -69,7 +69,7 @@ export default function AssetCategoriesPage() {
       setCategories(nextCategories);
       setNotice({ type: "success", text: successText });
     } else {
-      setNotice({ type: "warning", text: "No se pudieron guardar los cambios en este navegador." });
+      setNotice({ type: "warning", text: "No se pudo confirmar el guardado." });
     }
   }
 
@@ -124,7 +124,7 @@ export default function AssetCategoriesPage() {
           setFormError("No se pudo actualizar la categoría asociada a los activos. Intentá nuevamente.");
           return;
         }
-        setAssets(loadDemoAssets());
+        setAssets(loadAssets());
       }
 
       const nextCategories = categories.map((category) =>
@@ -180,9 +180,7 @@ export default function AssetCategoriesPage() {
         </button>
       </section>
 
-      <div role="note" className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400">
-        <span className="font-semibold text-slate-800 dark:text-slate-200">Modo de demostración:</span> las categorías y sus cambios se guardan localmente en este navegador. Todavía no se sincronizan con PostgreSQL.
-      </div>
+
 
       {notice && (
         <div role="status" className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${notice.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300" : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300"}`}>
@@ -205,7 +203,7 @@ export default function AssetCategoriesPage() {
         <article className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/10 dark:bg-[#11141b]">
           <div className="flex items-center justify-between gap-3"><p className="text-sm font-medium text-slate-600 dark:text-slate-400">Activos inventariados</p><Archive size={18} className="text-slate-500 dark:text-slate-400" aria-hidden="true" /></div>
           <p className="mt-3 text-3xl font-bold text-slate-950 dark:text-white">{assignedCount}</p>
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">Registros de activos en el navegador</p>
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">Registros de activos en el sistema</p>
         </article>
       </section>
 

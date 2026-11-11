@@ -72,7 +72,7 @@ export default function EmployeeLifecyclePage() {
 
   function saveItems(nextItems: EmployeeLifecycle[], message: string) {
     if (!persistLifecycles(nextItems)) {
-      setNotice({ type: "warning", text: "No se pudieron guardar los cambios en este navegador. Revisá el almacenamiento disponible." });
+      setNotice({ type: "warning", text: "No se pudo confirmar el guardado." });
       return false;
     }
     setItems(nextItems);
@@ -165,7 +165,7 @@ export default function EmployeeLifecyclePage() {
       {canManage && <button type="button" onClick={() => { setForm({ ...blankForm, startDate: getCurrentDate() }); setShowCreate(true); }} className="inline-flex min-h-10 items-center justify-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-700"><Plus size={17} />Nuevo proceso</button>}
     </section>
 
-    <div role="note" className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300"><span className="font-semibold text-slate-800 dark:text-slate-100">Modo de demostración:</span> los procesos se guardan en este navegador. El cierre de un egreso inactiva el usuario en el registro local y exige que no tenga asignaciones activas. La revocación real de accesos deberá integrarse con la API y los sistemas corporativos.</div>
+
     {!canManage && <div role="note" className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">Vista de solo lectura. Podés consultar los procesos y sus checklists, pero no modificar su estado.</div>}
     {notice && <div role="status" className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${notice.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-300" : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-300"}`}><span>{notice.text}</span><button type="button" onClick={() => setNotice(null)} aria-label="Cerrar aviso"><X size={16} /></button></div>}
 

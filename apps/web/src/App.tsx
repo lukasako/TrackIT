@@ -1,68 +1,56 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes } from "react-router";
-
+import { Navigate, Route, Routes } from "react-router";
 import { ProtectedRoute, RoleGuard } from "./auth/ProtectedRoute";
-import type { Role } from "./auth/roles";
+import { getDefaultRoute } from "./auth/roles";
+import { useAuth } from "./auth/useAuth";
 import { AppLayout } from "./layout/AppLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
-import { DashboardPage } from "./pages/DashboardPage";
 import { LoginPage } from "./pages/LoginPage";
-
-const ModulePlaceholder = lazy(() => import("./pages/ModulePlaceholder").then((module) => ({ default: module.ModulePlaceholder })));
-const AssetsPage = lazy(() => import("./pages/AssetsPage"));
-const AssetCategoriesPage = lazy(() => import("./pages/AssetCategoriesPage"));
 const UsersPage = lazy(() => import("./pages/UsersPage"));
-const AssignmentsPage = lazy(() => import("./pages/AssignmentsPage"));
-const EmployeeLifecyclePage = lazy(() => import("./pages/EmployeeLifecyclePage"));
-const ShipmentsPage = lazy(() => import("./pages/ShipmentsPage"));
-const RequestsPage = lazy(() => import("./pages/RequestsPage"));
-const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
-const MapLocationsPage = lazy(() => import("./pages/MapLocationsPage"));
-const ReportsPage = lazy(() => import("./pages/ReportsPage"));
-const AlertsPage = lazy(() => import("./pages/AlertsPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
-
-const ALL_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"];
-const OPERATIONS_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "MANAGER"];
-const SUPPORT_ROLES: Role[] = ["ADMIN", "IT_SUPPORT"];
-const USER_ADMIN_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR"];
-const ASSET_VIEW_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"];
-const MAP_VIEW_ROLES: Role[] = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"];
-
-function LoadingPage() {
+function Home() {
+  const { user } = useAuth();
+  return <Navigate to={getDefaultRoute(user!.roles)} replace />;
+}
+function Unavailable() {
   return (
-    <div className="flex min-h-[40vh] items-center justify-center">
-      <div className="flex flex-col items-center gap-3" role="status" aria-live="polite">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-current border-r-transparent" />
-        <p className="text-sm text-slate-500 dark:text-slate-400">Cargando módulo...</p>
-      </div>
-    </div>
+    <section className="rounded-xl border border-slate-200 bg-white p-8 dark:border-white/10 dark:bg-[#11141b]">
+      <h1 className="text-xl font-semibold">
+        Sección temporalmente no disponible
+      </h1>
+      <p className="mt-3 text-sm text-slate-500">
+        Podrás acceder a esta sección en una próxima actualización.
+      </p>
+    </section>
   );
 }
-
 export default function App() {
   return (
-    <Suspense fallback={<LoadingPage />}>
+    <Suspense
+      fallback={
+        <p role="status" className="p-8">
+          Cargando sección…
+        </p>
+      }
+    >
       <Routes>
         <Route path="/iniciar-sesion" element={<LoginPage />} />
         <Route path="/acceso-denegado" element={<AccessDeniedPage />} />
-
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route index element={<RoleGuard allowedRoles={OPERATIONS_ROLES}><DashboardPage /></RoleGuard>} />
-            <Route path="activos" element={<RoleGuard allowedRoles={ASSET_VIEW_ROLES}><AssetsPage /></RoleGuard>} />
-            <Route path="categorias-activos" element={<RoleGuard allowedRoles={SUPPORT_ROLES}><AssetCategoriesPage /></RoleGuard>} />
-            <Route path="usuarios" element={<RoleGuard allowedRoles={USER_ADMIN_ROLES}><UsersPage /></RoleGuard>} />
-            <Route path="asignaciones" element={<RoleGuard allowedRoles={SUPPORT_ROLES}><AssignmentsPage /></RoleGuard>} />
-            <Route path="ciclo-empleado" element={<RoleGuard allowedRoles={USER_ADMIN_ROLES}><EmployeeLifecyclePage /></RoleGuard>} />
-            <Route path="envios" element={<RoleGuard allowedRoles={ALL_ROLES}><ShipmentsPage /></RoleGuard>} />
-            <Route path="solicitudes" element={<RoleGuard allowedRoles={ALL_ROLES}><RequestsPage /></RoleGuard>} />
-            <Route path="notificaciones" element={<RoleGuard allowedRoles={ALL_ROLES}><NotificationsPage /></RoleGuard>} />
-            <Route path="alertas" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><AlertsPage /></RoleGuard>} />
-            <Route path="mapa" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><MapLocationsPage /></RoleGuard>} />
-            <Route path="reportes" element={<RoleGuard allowedRoles={MAP_VIEW_ROLES}><ReportsPage /></RoleGuard>} />
-            <Route path="configuracion" element={<RoleGuard allowedRoles={ALL_ROLES}><SettingsPage /></RoleGuard>} />
-            <Route path="*" element={<ModulePlaceholder title="Página no encontrada" description="La dirección ingresada no corresponde a una sección disponible." />} />
+            <Route index element={<Home />} />
+            <Route
+              path="usuarios"
+              element={
+                <RoleGuard
+                  allowedRoles={["ADMIN", "IT_SUPPORT", "HR", "MANAGER"]}
+                >
+                  <UsersPage />
+                </RoleGuard>
+              }
+            />
+            <Route path="configuracion" element={<SettingsPage />} />
+            <Route path="*" element={<Unavailable />} />
           </Route>
         </Route>
       </Routes>

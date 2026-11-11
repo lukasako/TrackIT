@@ -41,9 +41,16 @@ pnpm-debug.log*
 *.keystore
 *.jks
 key.properties
+
+# Configuración local de Firebase
+**/google-services.json
+**/GoogleService-Info.plist
 !apps/api/gradle/wrapper/gradle-wrapper.jar
 
 .secrets/
 *firebase-adminsdk*.json
 
 .backups/
+
+google-services.json
+GoogleService-Info.plist

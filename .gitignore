@@ -47,3 +47,6 @@ key.properties
 *firebase-adminsdk*.json
 
 .backups/
+
+google-services.json
+GoogleService-Info.plist

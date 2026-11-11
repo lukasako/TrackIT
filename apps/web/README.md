@@ -8,9 +8,9 @@ Usuarios usa la API para búsqueda, filtros, paginación y totales. Permite alta
 
 ADMIN gestiona todos los roles, sujeto a las protecciones de cuentas del servidor. IT_SUPPORT gestiona HR/MANAGER/EMPLOYEE y no puede modificar cuentas ADMIN/IT_SUPPORT. HR consulta globalmente; MANAGER consulta su cuenta y su equipo directo. EMPLOYEE accede a su configuración personal. La API autoriza cada operación y recurso, aunque se manipule la interfaz o el identificador.
 
-Se eliminaron las credenciales y el servicio de autenticación demo. Los módulos operativos restantes conservan su código de referencia, pero sus rutas muestran una sección temporalmente no disponible hasta completar la integración de cada módulo. Sus stores demo no se importan en el bundle activo. No habilitar esas pantallas contra sesiones reales antes de adaptar sus lecturas y escrituras. El indicador de notificaciones consulta el contador real; su centro completo se integra en el bloque correspondiente.
+Se eliminaron las credenciales y el servicio de autenticación demo. Los módulos operativos restantes conservan su código de referencia, pero sus rutas muestran una sección temporalmente no disponible hasta completar la integración de cada módulo. Se eliminaron sus registros y stores demostrativos. Sus adaptadores pendientes rechazan operaciones hasta conectar cada módulo con la API; conservan tipos y componentes de interfaz. No habilitar esas pantallas contra sesiones reales antes de adaptar sus lecturas y escrituras. El indicador de notificaciones consulta el contador real; su centro completo se integra en el bloque correspondiente.
 
-Esta rama contiene también el backend actualizado y la versión mobile ya validada. La publicación web en `https://trackit.uno` todavía requiere preparar y verificar el servicio estático y la configuración del proxy; este bloque no modifica el servidor público.
+Esta rama contiene también el backend actualizado y la versión mobile ya validada. La publicación web en `https://trackit.uno` está preparada con Docker y el proxy HTTPS compartido. Los cambios locales deben revisarse, subirse y fusionarse a main antes de desplegarlos; no modifican automáticamente el servidor público.
 
 ## Versiones y ejecución local
 
@@ -46,7 +46,7 @@ npx playwright install chromium
 npm run test:full
 ```
 
-`check` ejecuta lint, compilación TypeScript/Vite y 10 pruebas del cliente. La prueba de integración se omite si no se habilitó expresamente un entorno aislado. La suite cubre transporte WEB, configuración de URL, renovación concurrente, StrictMode, respuestas tardías, errores de red, logout, permisos de Soporte y adaptación de ubicaciones. Al cambiar una dirección se descartan coordenadas anteriores para evitar ubicaciones incorrectas.
+`check` ejecuta lint, compilación TypeScript/Vite y 12 pruebas del cliente. La prueba de integración se omite si no se habilitó expresamente un entorno aislado. La suite cubre transporte WEB, configuración de URL, renovación concurrente, StrictMode, respuestas tardías, errores de red, logout, permisos de Soporte y adaptación de ubicaciones. Al cambiar una dirección se descartan coordenadas anteriores para evitar ubicaciones incorrectas.
 
 `test:full` requiere Docker Compose, Python 3, Node/npm y puertos locales 18081 y 5173 libres. Construye API y PostgreSQL descartables, crea un ADMIN de prueba con contraseña aleatoria sin imprimirla, ejecuta integración REST y pruebas reales de navegador, y elimina sus contenedores y datos al finalizar o fallar. Usa exclusivamente `compose.test.yaml` y un nombre de proyecto nuevo; no utiliza producción ni sus credenciales. Para usar Chrome ya instalado en lugar de Chromium descargado:
 
@@ -58,4 +58,42 @@ Playwright prueba altas, edición, rol único, estados, persistencia al recargar
 
 `test:integration` y `test:e2e` pueden usarse por separado con `TRACKIT_TEST_ISOLATED=true`, `TRACKIT_TEST_API_URL` HTTP de loopback terminada en `/api/v1` y `TRACKIT_TEST_ADMIN_EMAIL`/`TRACKIT_TEST_ADMIN_PASSWORD` del entorno descartable. Crean usuarios sintéticos y cambian estados y contraseñas: no ejecutarlos contra una base con datos reales, aunque sea local.
 
-Validación realizada: lint sin advertencias, build, 10 pruebas del cliente, integración real contra Spring/PostgreSQL y cuatro escenarios de Chrome. El siguiente bloque es la publicación HTTPS de esta primera versión web y, después, inventario y asignaciones.
+Validación realizada: lint sin advertencias, build, 12 pruebas del cliente, integración real contra Spring/PostgreSQL y cuatro escenarios de Chrome. Después de publicar y validar esta primera versión web, los siguientes bloques son inventario y asignaciones.
+
+## Limpieza de versiones anteriores
+
+Al iniciar se eliminan de localStorage y sessionStorage las claves antiguas del namespace `track-it-` que contienen `demo`. La limpieza es idempotente, no lee los valores y conserva la preferencia de tema y las claves ajenas. Solo puede limpiar el origen donde se abre la aplicación: una instalación anterior en localhost se limpia al abrir allí la versión actual. No borra usuarios ni datos reales de PostgreSQL. Los datos sintéticos de tests permanecen exclusivamente en entornos descartables.
+
+También se retiraron métricas fijas, catálogos simulados, coordenadas inventadas, generadores locales de registros y recursos visuales de la plantilla React/Vite. Las secciones todavía pendientes no muestran datos ficticios.
+
+## Publicación HTTPS
+
+El Dockerfile compila con Node 24.22.1 y sirve únicamente `dist` con Caddy, ejecutado como usuario no root y con filesystem de solo lectura. La imagen final no incluye Node, npm, fuentes, tests ni archivos de entorno. `VITE_API_BASE_URL` es una URL pública incorporada durante la compilación; no es un secreto. Compose la obtiene de `API_DOMAIN`.
+
+El servicio `web` solo es accesible desde la red del proxy. El proxy publica `https://trackit.uno` y `https://api.trackit.uno`, con certificados automáticos y una política CSP que autoriza la API configurada. HTML usa `no-cache`; los assets con hash usan caché inmutable. La navegación directa de React Router funciona y las rutas de archivos privados o assets inexistentes responden 404.
+
+Antes de desplegar, ambos registros DNS deben apuntar al servidor y los puertos 80/443 deben estar disponibles. El origen HTTPS de `WEB_DOMAIN` debe figurar en `CORS_ALLOWED_ORIGINS`. La configuración existente conserva todos sus secretos; si falta `WEB_DOMAIN`, se usa `trackit.uno`. No volver a inicializar la base ni ejecutar `create-admin.sh` cuando ya hay usuarios.
+
+Una vez revisados los commits, subir `frontend-web` y fusionar el PR hacia `main`. En el servidor, como `deploy`:
+
+```sh
+cd /opt/trackit
+git switch main
+git pull --ff-only origin main
+python3 infra/production/validate-web.py
+sh infra/production/deploy.sh
+python3 infra/production/verify.py https://api.trackit.uno --web-origin https://trackit.uno
+```
+
+Después, ingresar con la cuenta ADMIN existente, crear un usuario, recargar y comprobar persistencia y cierre de sesión. El despliegue respalda PostgreSQL y aplica migraciones sin borrar sus volúmenes. Hay una breve interrupción de API/proxy durante la actualización.
+
+Para reproducir la prueba del build publicado, desde la raíz:
+
+```sh
+TRACKIT_TEST_BROWSER_CHANNEL=chrome sh infra/production/test-web-local.sh
+python3 -m unittest discover -s infra/production -p 'test_publication.py'
+```
+
+Requiere Docker Compose con soporte de `!override`, Python 3, Node/npm, dependencias web instaladas, Chrome y el puerto loopback 18443 libre. Se puede omitir la variable de canal si Chromium de Playwright está instalado. El script usa dominios `.test` resueltos solo en sus procesos, credenciales aleatorias y un proyecto Docker separado, y elimina sus contenedores y volúmenes al terminar. No solicita certificados públicos ni usa datos o secretos de producción. Python verifica TLS con la CA local explícita; Chrome acepta únicamente en este contexto descartable el certificado local. La prueba comprueba CSP, login entre subdominios, cookie Secure/HttpOnly, limpieza de almacenamiento antiguo, alta persistente, recarga y logout sobre el build estático real.
+
+Validación del bloque de publicación: imagen construida, tres pruebas de configuración y prueba HTTPS completa aprobadas con API/PostgreSQL reales en un entorno aislado. El servidor público se verifica después del despliegue manual.

@@ -54,6 +54,13 @@ test("admin creates edits changes role and inactivates a persisted user", async 
   page,
   context,
 }, info) => {
+  await context.addInitScript(() => {
+    localStorage.setItem(
+      "track-it-users-demo-v1",
+      JSON.stringify([{ id: "obsolete-record" }]),
+    );
+    sessionStorage.setItem("track-it-demo-account-id", "obsolete-account");
+  });
   await login(page, accounts.Console);
   await expect(
     page.getByRole("heading", { name: "Usuarios y roles" }),
@@ -102,6 +109,8 @@ test("admin creates edits changes role and inactivates a persisted user", async 
     ...localStorage,
     ...sessionStorage,
   }));
+  expect(Object.keys(storage)).not.toContain("track-it-demo-account-id");
+  expect(Object.keys(storage)).not.toContain("track-it-users-demo-v1");
   expect(JSON.stringify(storage)).not.toMatch(
     /accessToken|refreshToken|track-it-users-demo|Browser-Only42/,
   );

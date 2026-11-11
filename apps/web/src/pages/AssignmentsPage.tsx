@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { ArrowDownToLine, ClipboardCheck, Clock3, Laptop, Plus, Search, UserRound, X } from "lucide-react";
 import { useAuth } from "../auth/useAuth";
-import { loadDemoAssets, persistDemoAssets } from "../features/assets/mockAssets";
+import { loadAssets, persistAssets } from "../features/assets/assetStore";
 import { ASSET_CONDITION_LABELS, type Asset, type AssetCondition } from "../features/assets/types";
 import { loadUsers } from "../features/users/userStore";
 import type { UserRecord } from "../features/users/types";
@@ -33,7 +33,7 @@ function Metric({ label, value, icon: Icon }: { label: string; value: number; ic
 
 export default function AssignmentsPage() {
   const { user: authenticatedUser } = useAuth();
-  const [assets, setAssets] = useState<Asset[]>(() => loadDemoAssets());
+  const [assets, setAssets] = useState<Asset[]>(() => loadAssets());
   const [users] = useState<UserRecord[]>(() => loadUsers());
   const [assignments, setAssignments] = useState<AssetAssignment[]>(() => loadAssignments());
   const [query, setQuery] = useState("");
@@ -90,15 +90,15 @@ export default function AssignmentsPage() {
       setNotice({ type: "warning", text: "Elegí una persona activa para recibir el activo." });
       return;
     }
-    const assignment = createAssignment(form, assets, authenticatedUser?.id ?? "demo-support");
+    const assignment = createAssignment(form, assets, authenticatedUser!.id);
     const nextAsset = updateAssetAssignment(asset, recipient.id);
     const nextAssets = assets.map((item) => item.id === nextAsset.id ? nextAsset : item);
     const nextAssignments = [assignment, ...assignments];
-    const assetsSaved = persistDemoAssets(nextAssets);
+    const assetsSaved = persistAssets(nextAssets);
     const assignmentsSaved = persistAssignments(nextAssignments);
     setAssets(nextAssets);
     setAssignments(nextAssignments);
-    setNotice({ type: assetsSaved && assignmentsSaved ? "success" : "warning", text: assetsSaved && assignmentsSaved ? `Se asignó ${asset.code} a ${recipient.fullName}. Se registró el evento en el historial local.` : "La asignación se reflejó en pantalla, pero no se pudo confirmar el guardado completo en el navegador." });
+    setNotice({ type: assetsSaved && assignmentsSaved ? "success" : "warning", text: assetsSaved && assignmentsSaved ? `Se asignó ${asset.code} a ${recipient.fullName}. Se registró el evento en el historial.` : "No se pudo confirmar la asignación." });
     closeModal();
   }
 
@@ -115,11 +115,11 @@ export default function AssignmentsPage() {
     const nextAssignments = assignments.map((item) => item.id === assignment.id ? { ...item, status: "RETURNED" as const, returnedAt: timestamp, returnedCondition: returnCondition, returnNotes: returnNotes.trim() } : item);
     const asset = assets.find((item) => item.id === assignment.assetId);
     const nextAssets = asset ? assets.map((item) => item.id === asset.id ? { ...item, assignedUserId: null, condition: returnCondition, updatedAt: timestamp } : item) : assets;
-    const assetsSaved = persistDemoAssets(nextAssets);
+    const assetsSaved = persistAssets(nextAssets);
     const assignmentsSaved = persistAssignments(nextAssignments);
     setAssets(nextAssets);
     setAssignments(nextAssignments);
-    setNotice({ type: assetsSaved && assignmentsSaved ? "success" : "warning", text: assetsSaved && assignmentsSaved ? "Se registró la devolución y se actualizó el estado del activo." : "La devolución se reflejó en pantalla, pero no se pudo confirmar el guardado completo en el navegador." });
+    setNotice({ type: assetsSaved && assignmentsSaved ? "success" : "warning", text: assetsSaved && assignmentsSaved ? "Se registró la devolución y se actualizó el estado del activo." : "No se pudo confirmar la devolución." });
     closeModal();
   }
 

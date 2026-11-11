@@ -3,7 +3,7 @@ import { Activity, Download, FileBarChart, Package, Search, Ticket, Users } from
 
 import { useAuth } from "../auth/useAuth";
 import type { Role } from "../auth/roles";
-import { getAssetAssignedUserId, loadDemoAssets } from "../features/assets/mockAssets";
+import { getAssetAssignedUserId, loadAssets } from "../features/assets/assetStore";
 import type { Asset } from "../features/assets/types";
 import { loadAssignments } from "../features/assignments/assignmentStore";
 import type { AssetAssignment } from "../features/assignments/types";
@@ -108,7 +108,7 @@ export default function ReportsPage() {
   const { user } = useAuth();
   const [reportKind, setReportKind] = useState<ReportKind>("ASSETS");
   const [search, setSearch] = useState("");
-  const [assets] = useState<Asset[]>(() => loadDemoAssets());
+  const [assets] = useState<Asset[]>(() => loadAssets());
   const [users] = useState<UserRecord[]>(() => loadUsers());
   const [assignments] = useState<AssetAssignment[]>(() => loadAssignments());
   const [requests] = useState<RequestRecord[]>(() => loadRequests());
@@ -223,7 +223,7 @@ export default function ReportsPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex flex-col gap-2 border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between"><span>Datos de demostración almacenados en este navegador.</span><span>La exportación incluye los registros filtrados visibles.</span></div>
+        <div className="flex flex-col gap-2 border-t border-slate-200 px-5 py-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400 sm:flex-row sm:items-center sm:justify-between"><span>Los reportes respetan el alcance de acceso del usuario.</span><span>La exportación incluye los registros filtrados visibles.</span></div>
       </section>
     </div>
   );

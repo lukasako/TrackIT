@@ -30,7 +30,7 @@ const STATUS_STYLES: Record<RequestStatus, string> = {
   REJECTED: "bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-400/10 dark:text-rose-300",
   CANCELLED: "bg-slate-100 text-slate-600 ring-slate-500/20 dark:bg-white/10 dark:text-slate-300",
 };
-const EMPTY_FORM: RequestFormValues = { type: "SUPPORT", title: "", description: "", priority: "MEDIUM", requestedItems: [{ category: "Notebook", description: "", quantity: 1 }] };
+const EMPTY_FORM: RequestFormValues = { type: "SUPPORT", title: "", description: "", priority: "MEDIUM", requestedItems: [{ category: "", description: "", quantity: 1 }] };
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -77,7 +77,7 @@ export default function RequestsPage() {
 
   function saveRequests(next: RequestRecord[], message: string) {
     if (!persistRequests(next)) {
-      setFeedback({ type: "error", message: "No se pudieron guardar los cambios en este navegador." });
+      setFeedback({ type: "error", message: "No se pudo confirmar el guardado." });
       return false;
     }
     setRequests(next);

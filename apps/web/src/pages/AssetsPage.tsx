@@ -1,3 +1,4 @@
+import { integrationPending } from "../features/integrationPending";
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
@@ -23,7 +24,7 @@ import { AssetDetailsModal } from "../features/assets/components/AssetDetailsMod
 import { loadAssetCategories } from "../features/assets/assetCategories";
 import { AssetFormModal } from "../features/assets/components/AssetFormModal";
 import { AssetConditionBadge, AssetStatusBadge } from "../features/assets/components/AssetStatusBadge";
-import { INITIAL_DEMO_ASSETS, getAssetAssignedUserId, loadDemoAssets, persistDemoAssets } from "../features/assets/mockAssets";
+import { getAssetAssignedUserId, loadAssets } from "../features/assets/assetStore";
 import {
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
@@ -35,21 +36,6 @@ import {
   type AssetFormValues,
   type AssetStatus,
 } from "../features/assets/types";
-
-function createId(): string {
-  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-    return crypto.randomUUID();
-  }
-  return `asset-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-function nextAssetCode(assets: Asset[]): string {
-  const highestNumber = assets.reduce((highest, asset) => {
-    const match = asset.code.match(/^AST-(\d+)$/);
-    return match ? Math.max(highest, Number(match[1])) : highest;
-  }, 0);
-  return `AST-${String(highestNumber + 1).padStart(4, "0")}`;
-}
 
 function MetricCard({
   label,
@@ -90,7 +76,7 @@ const selectClass = "min-h-10 w-full rounded-lg border border-slate-200 bg-white
 
 export default function AssetsPage() {
   const { user: authenticatedUser } = useAuth();
-  const [assets, setAssets] = useState<Asset[]>(() => loadDemoAssets());
+  const [assets] = useState<Asset[]>(() => loadAssets());
   const [directoryUsers] = useState(() => loadUsers());
   const [assetCategories] = useState(() => loadAssetCategories().filter((category) => category.active).map((category) => category.name));
   const [query, setQuery] = useState("");
@@ -152,42 +138,11 @@ export default function AssetsPage() {
   }, [accessibleAssets, categoryFilter, conditionFilter, query, statusFilter]);
 
   const hasActiveFilters = Boolean(query.trim()) || categoryFilter !== "ALL" || statusFilter !== "ALL" || conditionFilter !== "ALL";
-  const newCode = useMemo(() => nextAssetCode(assets), [assets]);
-
-  function commitAssets(nextAssets: Asset[], message: string) {
-    setAssets(nextAssets);
-    const persisted = persistDemoAssets(nextAssets);
-    setNotice({
-      type: persisted ? "success" : "warning",
-      text: persisted
-        ? `${message} Los cambios se guardaron en este navegador.`
-        : `${message} No se pudo guardar la copia local; mantené esta pestaña abierta para conservar los cambios durante la sesión.`,
-    });
-  }
+  const newCode = "Se genera al guardar";
 
   function handleSave(values: AssetFormValues) {
-    if (!canManageAssets) return;
-    const now = new Date().toISOString();
-
-    if (editingAsset) {
-      const updatedAssets = assets.map((asset) =>
-        asset.id === editingAsset.id ? { ...asset, ...values, updatedAt: now } : asset,
-      );
-      commitAssets(updatedAssets, `Se actualizaron los datos de ${editingAsset.code}.`);
-    } else {
-      const newAsset: Asset = {
-        ...values,
-        id: createId(),
-        code: newCode,
-        createdAt: now,
-        updatedAt: now,
-      };
-      commitAssets([newAsset, ...assets], `Se registró el activo ${newAsset.code}.`);
-    }
-
-    setFormOpen(false);
-    setEditingAsset(null);
-    setDetailsAsset(null);
+    void values;
+    return integrationPending();
   }
 
   function openCreateForm() {
@@ -210,14 +165,6 @@ export default function AssetsPage() {
     setConditionFilter("ALL");
   }
 
-  function resetDemoData() {
-    if (!canManageAssets) return;
-    const confirmed = window.confirm("¿Querés restaurar el inventario de demostración? Se perderán las altas y modificaciones locales de este prototipo.");
-    if (!confirmed) return;
-    const restored = INITIAL_DEMO_ASSETS;
-    commitAssets(restored, "Se restauraron los datos iniciales de demostración.");
-    resetFilters();
-  }
 
   return (
     <div className="space-y-6 sm:space-y-8">
@@ -234,13 +181,7 @@ export default function AssetsPage() {
         </button>}
       </section>
 
-      <div role="note" className="flex items-start gap-3 rounded-lg border border-indigo-200 bg-indigo-50/70 px-4 py-3 dark:border-indigo-400/20 dark:bg-indigo-500/[0.07]">
-        <CheckCircle2 size={17} className="mt-0.5 shrink-0 text-indigo-700 dark:text-indigo-300" aria-hidden="true" />
-        <div className="text-sm leading-5 text-indigo-950 dark:text-indigo-100">
-          <p className="font-semibold">Modo de demostración local</p>
-          <p className="mt-0.5 text-indigo-800/90 dark:text-indigo-200/80">Los datos son ilustrativos y se guardan solo en este navegador. Todavía no se sincronizan con el backend ni generan auditoría real.</p>
-        </div>
-      </div>
+
 
       {!canManageAssets && (
         <div role="note" className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
@@ -392,7 +333,6 @@ export default function AssetsPage() {
           <p className="text-xs text-slate-500 dark:text-slate-500">Mostrando {filteredAssets.length} de {accessibleAssets.length} activos · Ordenados por identificador</p>
           <div className="flex flex-wrap items-center gap-3">
             {canManageAssets && <>
-              <button type="button" onClick={resetDemoData} className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white"><RotateCcw size={13} aria-hidden="true" /> Restaurar datos demo</button>
               <span className="hidden text-slate-300 dark:text-slate-700 sm:inline">|</span>
             </>}
             <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-500"><Filter size={13} aria-hidden="true" /> Filtros locales</span>

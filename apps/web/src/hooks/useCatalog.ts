@@ -6,7 +6,8 @@ import type { Page } from '../features/users/api';
 export function useCatalog<T>(path: string | null) {
   const { user } = useAuth();
   const userId = user?.id;
-  const key = `${userId}:${path}`;
+  const [revision, setRevision] = useState(0);
+  const key = `${userId}:${path}:${revision}`;
   const [state, setState] = useState<{ key: string; items: T[]; error: string }>({ key: '', items: [], error: '' });
   useEffect(() => {
     if (!path || !userId) return;
@@ -23,5 +24,5 @@ export function useCatalog<T>(path: string | null) {
     })().catch(error => { if (active) setState({ key, items: [], error: errorMessage(error) }); });
     return () => { active = false; controller.abort(); };
   }, [key, path, userId]);
-  return state.key === key ? { ...state, loading: false } : { items: [] as T[], error: '', loading: !!path };
+  return { ...(state.key === key ? { ...state, loading: false } : { items: [] as T[], error: '', loading: !!path }), reload: () => setRevision(value => value + 1) };
 }

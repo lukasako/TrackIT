@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Cpu, HardDrive, MapPin, Pencil, X } from "lucide-react";
 
+import { AssetAssignmentHistory } from "../../assignments/components/AssetAssignmentHistory";
 import { AssetHistory } from "./AssetHistory";
 import type { Asset } from "../types";
 import { ASSET_CONDITION_LABELS } from "../types";
@@ -100,6 +101,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
             </div>
           </section>
 
+          {!readOnly && <AssetAssignmentHistory key={`assignments-${asset.id}`} assetId={asset.id} />}
           {!readOnly && <AssetHistory key={asset.id} id={asset.id} />}
 
           {asset.status === "LOST" && (

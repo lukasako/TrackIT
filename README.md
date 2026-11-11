@@ -62,7 +62,7 @@ node apps/api/scripts/configure-local-env.mjs
 docker compose up --build -d --wait
 ```
 
-El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web integra autenticación, usuarios/roles, seguridad personal, activos y categorías con la API; los módulos restantes se habilitan por etapas. Mobile consulta la API personal autenticada mediante su configuración por entorno.
+El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web integra autenticación, usuarios/roles, seguridad personal, activos, categorías, asignaciones y devoluciones con la API; los módulos restantes se habilitan por etapas. Mobile consulta la API personal autenticada mediante su configuración por entorno.
 
 ## Ejecutar la aplicación mobile
 
@@ -84,4 +84,4 @@ Cada entorno debe crear su propio `.env` a partir de `.env.example`, sin sobresc
 
 El entorno público usa `compose.production.yaml`, separado del Compose local. Incluye web estática sin registros demo, proxy HTTPS para web/API, migraciones previas con credenciales separadas, límites de recursos y scripts de respaldo. Seguir la sección **Despliegue del MVP en Cloud Server** del [README de la API](apps/api/README.md); el primer paso es generar `.secrets/production.env` sin imprimir secretos.
 
-Para publicar la primera versión web en `https://trackit.uno`, seguir [Publicación HTTPS](apps/web/README.md#publicación-https). Autenticación, usuarios/roles, activos y categorías ya usan datos reales; las secciones restantes se integrarán por módulos y no muestran datos ficticios.
+Para publicar la primera versión web en `https://trackit.uno`, seguir [Publicación HTTPS](apps/web/README.md#publicación-https). Autenticación, usuarios/roles, activos, categorías, asignaciones y devoluciones ya usan datos reales; las secciones restantes se integrarán por módulos y no muestran datos ficticios.

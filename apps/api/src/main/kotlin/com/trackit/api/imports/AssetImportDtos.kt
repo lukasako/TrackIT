@@ -18,3 +18,5 @@ data class ImportedAsset(val rowNumber:Int,val assetId:UUID,val code:String)
 data class ImportRejectedRow(val rowNumber:Int,val errors:List<ImportIssue>)
 data class ImportResult(val id:UUID,val importedCount:Int,val skippedCount:Int,val assets:List<ImportedAsset>,val rejectedRows:List<ImportRejectedRow>)
 data class ParsedImportRow(val rowNumber:Int,val values:Map<String,String>,val errors:List<ImportIssue>)
+
+data class ImportBatchSummary(val id:UUID,val status:String,val createdAt:Instant,val expiresAt:Instant,val totalRows:Int,val validRows:Int,val importedCount:Int?)

@@ -102,6 +102,31 @@ class AssetImportIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings=["ADMIN","IT_SUPPORT"])
+    fun `operators list only their own import batches before pagination`(role:String) {
+        val actor=fixture(RoleName.valueOf(role));val other=fixture(RoleName.ADMIN);val defaults=defaults()
+        val id=json(upload(actor,workbook(listOf(listOf("Equipo","Modelo","GOOD"))),defaults))["id"]
+        upload(actor,workbook(listOf(listOf("Otro","Modelo","NEW"))),defaults)
+        upload(other,workbook(listOf(listOf("Ajeno","Modelo","NEW"))),defaults)
+        val response=request("GET","/api/v1/asset-imports?size=1",actor=actor)
+        assertThat(response.statusCode()).isEqualTo(200)
+        assertThat(json(response)["totalElements"]).isEqualTo(2)
+        assertThat(json(response)["items"] as List<*>).hasSize(1)
+        assertThat(request("POST","/api/v1/asset-imports/$id/confirm",mapOf("selectedRows" to listOf(2)),actor).statusCode()).isEqualTo(200)
+        val rows=json(request("GET","/api/v1/asset-imports",actor=actor))["items"] as List<*>
+        assertThat(rows.map { (it as Map<*,*>)["id"] }).contains(id)
+        assertThat(rows.map { it as Map<*,*> }.single { it["id"]==id }["importedCount"]).isEqualTo(1)
+        assertThat(request("GET","/api/v1/asset-imports?page=-1",actor=actor).statusCode()).isEqualTo(400)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings=["HR","MANAGER","EMPLOYEE"])
+    fun `batch listing cannot bypass import role permissions`(role:String) {
+        assertThat(request("GET","/api/v1/asset-imports",actor=fixture(RoleName.valueOf(role))).statusCode()).isEqualTo(403)
+        assertThat(request("GET","/api/v1/asset-imports").statusCode()).isEqualTo(401)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings=["ADMIN","IT_SUPPORT"])
     fun `operators preview Excel without creating assets then confirm chosen valid rows atomically`(role:String) {
         val actor=fixture(RoleName.valueOf(role));val defaults=defaults()
         val response=upload(actor,workbook(listOf(listOf("Notebook","Model","GOOD"),listOf("","Model","GOOD"),listOf("Monitor","Model","NEW"))),defaults)

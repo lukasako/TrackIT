@@ -206,6 +206,20 @@ class AnalyticsIntegrationTest {
         if(kind!="USERS") assertThat(items(request("GET","/api/v1/reports/$kind?userId=${outsider.id}",actor=manager))).isEmpty()
     }
 
+    @ParameterizedTest
+    @ValueSource(strings=["ASSETS","ASSIGNMENTS","USERS","REQUESTS"])
+    fun `report searches match full names without widening the actor scope`(kind:String) {
+        val admin=fixture(RoleName.ADMIN);val manager=fixture(RoleName.MANAGER)
+        val member=fixture(RoleName.EMPLOYEE);val outsider=fixture(RoleName.EMPLOYEE)
+        jdbc.update("update trackit.users set first_name='Nombre',last_name='Completo',manager_id=? where id=?",manager.id,member.id)
+        jdbc.update("update trackit.users set first_name='Nombre',last_name='Completo' where id=?",outsider.id)
+        assign(admin,asset(),member);assign(admin,asset(),outsider);supportRequest(member);supportRequest(outsider)
+        val response=request("GET","/api/v1/reports/$kind?q=Nombre%20Completo",actor=manager)
+        assertThat(response.statusCode()).isEqualTo(200)
+        assertThat(json(response)["totalElements"]).isEqualTo(1)
+        assertThat(items(request("GET","/api/v1/reports/$kind?q=Nombre%20Completo",actor=admin))).hasSize(2)
+    }
+
     @Test
     fun `HR has global assignment reports but only own requests and no export privilege`() {
         val admin=fixture(RoleName.ADMIN);val hr=fixture(RoleName.HR);val user=fixture(RoleName.EMPLOYEE)

@@ -62,7 +62,7 @@ class AnalyticsQueries(private val access:InventoryAccess) {
             else { where+=" and ${when(kind) { ReportKind.ASSETS -> "a";ReportKind.USERS -> "u";else -> "t" }}.status=?";args.add(it) }
         }
         inventorySearch(filter.q)?.let { term ->
-            val columns=when(kind) { ReportKind.ASSETS -> listOf("a.asset_tag","a.name","c.name","a.status","l.name","l.address","u.first_name","u.last_name");ReportKind.ASSIGNMENTS -> listOf("a.asset_tag","u.first_name","u.last_name");ReportKind.USERS -> listOf("u.first_name","u.last_name","u.email","u.department","u.position","u.status");ReportKind.REQUESTS -> listOf("t.code","t.title","t.type","t.priority","t.status","u.first_name","u.last_name") }
+            val columns=when(kind) { ReportKind.ASSETS -> listOf("a.asset_tag","a.name","c.name","a.status","l.name","l.address","concat_ws(' ',u.first_name,u.last_name)");ReportKind.ASSIGNMENTS -> listOf("a.asset_tag","concat_ws(' ',u.first_name,u.last_name)");ReportKind.USERS -> listOf("concat_ws(' ',u.first_name,u.last_name)","u.email","u.department","u.position","u.status");ReportKind.REQUESTS -> listOf("t.code","t.title","t.type","t.priority","t.status","concat_ws(' ',u.first_name,u.last_name)") }
             where+=" and ("+columns.joinToString(" or ") { "lower($it) like ? escape '\\'" }+")";args.addAll(columns.map { term })
         }
         return ReportQuery(select,source,where,args,"$date desc,$key desc")

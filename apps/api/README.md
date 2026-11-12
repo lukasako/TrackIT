@@ -516,11 +516,11 @@ Disponible significa ACTIVE, sin asignación abierta ni reserva pendiente. Asign
 
 Las métricas se calculan dentro de una misma fotografía transaccional. Un Manager sin equipo obtiene ceros y distribuciones vacías; no recibe el stock global. HR participa del dashboard con solicitudes propias. No se generan porcentajes de variación ni indicadores ilustrativos sin una base histórica definida. La integración reemplazará los valores fijos del dashboard web por estos resultados.
 
-El bloque siguiente implementa importación XLSX y referencias/comentarios de documentación con el alcance aprobado; los adjuntos físicos quedan fuera de esta etapa.
+La API y la web integran importación XLSX y referencias/comentarios de documentación con el alcance aprobado; los adjuntos físicos quedan fuera de esta etapa.
 
 ### Importación de inventario desde Excel
 
-V12 incorpora asset_import_batches como soporte técnico del flujo de revisión/confirmación y agrega comments a asset_documents. Conserva los activos, referencias y migraciones anteriores. La lectura XLSX usa Apache POI 6.0.0, versión estable comprobada en la [publicación oficial](https://poi.apache.org/download.cgi). No incorpora cambios en las maquetas web/mobile.
+V12 incorpora asset_import_batches como soporte técnico del flujo de revisión/confirmación y agrega comments a asset_documents. Conserva los activos, referencias y migraciones anteriores. La lectura XLSX usa Apache POI 6.0.0, versión estable comprobada en la [publicación oficial](https://poi.apache.org/download.cgi). La web integra los endpoints de importación y referencias; mobile conserva su alcance companion.
 
 ADMIN/IT_SUPPORT pueden descargar la plantilla, revisar un Excel y confirmar sus filas válidas. Cada fila representa un activo físico: 50 filas seleccionadas crean 50 activos con UUID y código AST propio. No hay columna cantidad ni generación implícita de múltiples unidades desde una fila. Los nombres pueden repetirse; las series no.
 
@@ -570,7 +570,7 @@ El alcance aprobado para esta etapa comprende metadatos, enlaces y comentarios. 
 | GET, POST | /api/v1/assets/{assetId}/references | Consulta paginada o registra referencia |
 | GET, PUT | /api/v1/assets/{assetId}/references/{id} | Consulta o reemplaza los metadatos |
 
-Todas las operaciones están reservadas a ADMIN/IT_SUPPORT según el CU de documentación. POST/PUT recibe name (hasta 255), url HTTPS válida (hasta 2048, sin credenciales incrustadas), type=INVOICE/PHOTO/WARRANTY/OTHER y comments opcional (hasta 1000). PUT reemplaza esos campos y limpia comments si se omite. El backend valida el formato del enlace, sin abrirlo ni afirmar que el documento externo está disponible. La protección y disponibilidad del destino corresponden a ese servicio y sus permisos.
+La web integra estas operaciones dentro del detalle del activo, con consulta paginada, alta, edición y comentarios. Todas las operaciones están reservadas a ADMIN/IT_SUPPORT según el CU de documentación. POST/PUT recibe name (hasta 255), url HTTPS válida (hasta 2048, sin credenciales incrustadas), type=INVOICE/PHOTO/WARRANTY/OTHER y comments opcional (hasta 1000). PUT reemplaza esos campos y limpia comments si se omite. El backend valida el formato del enlace, sin abrirlo ni afirmar que el documento externo está disponible. La protección y disponibilidad del destino corresponden a ese servicio y sus permisos.
 
 Las respuestas devuelven id, assetId, name, url, type, comments, recordedByUserId y createdAt. No aceptan actor/fecha arbitrarios. Se evita registrar la misma URL nuevamente dentro del activo. Una referencia de otro activo responde 404. La consulta usa page/size habituales, orden cronológico y Cache-Control: no-store. No hay borrado físico por API. Las altas/cambios registran ASSET_REFERENCE_ADDED/UPDATED en el historial del activo; una edición sin cambios no agrega eventos. Ese historial conserva referencias técnicas y campos modificados, sin copiar URLs ni comentarios privados.
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Cpu, HardDrive, MapPin, Pencil, X } from "lucide-react";
 
+import { AssetReferences } from "../../references/AssetReferences";
 import { AssetRenewals } from "../../alerts/components/AssetRenewals";
 import { AssetAssignmentHistory } from "../../assignments/components/AssetAssignmentHistory";
 import { AssetHistory } from "./AssetHistory";
@@ -27,7 +28,11 @@ function Detail({ label, value }: { label: string; value: string }) {
 }
 
 export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, onClose, onEdit, onChanged }: AssetDetailsModalProps) {
-  const [busy, setBusy] = useState(false);
+  const [renewalBusy, setRenewalBusy] = useState(false);
+  const [referenceBusy, setReferenceBusy] = useState(false);
+  const [historyRevision, setHistoryRevision] = useState(0);
+  const busy = renewalBusy || referenceBusy;
+  function changed() { setHistoryRevision(value => value + 1); onChanged(); }
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape" && !busy) onClose();
@@ -104,9 +109,10 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
             </div>
           </section>
 
-          <AssetRenewals assetId={asset.id} canManage={!readOnly} hasPending={!!asset.renewalDate} onChanged={onChanged} onBusy={setBusy} />
+          <fieldset disabled={referenceBusy}><AssetRenewals assetId={asset.id} canManage={!readOnly} hasPending={!!asset.renewalDate} onChanged={changed} onBusy={setRenewalBusy} /></fieldset>
+          {!readOnly && <fieldset disabled={renewalBusy}><AssetReferences key={asset.id} assetId={asset.id} onBusy={setReferenceBusy} onChanged={() => setHistoryRevision(value => value + 1)} /></fieldset>}
           {!readOnly && <AssetAssignmentHistory key={`assignments-${asset.id}`} assetId={asset.id} />}
-          {!readOnly && <AssetHistory key={asset.id} id={asset.id} />}
+          {!readOnly && <AssetHistory key={`${asset.id}:${historyRevision}`} id={asset.id} />}
 
           {asset.status === "LOST" && (
             <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-3 text-sm text-rose-800 dark:border-rose-400/20 dark:bg-rose-400/10 dark:text-rose-200">

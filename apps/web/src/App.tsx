@@ -6,6 +6,7 @@ import { useAuth } from "./auth/useAuth";
 import { AppLayout } from "./layout/AppLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { LoginPage } from "./pages/LoginPage";
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const UsersPage = lazy(() => import("./pages/UsersPage"));
 const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
 const AlertsPage = lazy(() => import("./pages/AlertsPage"));
@@ -18,7 +19,8 @@ const AssetCategoriesPage = lazy(() => import("./pages/AssetCategoriesPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 function Home() {
   const { user } = useAuth();
-  return <Navigate to={getDefaultRoute(user!.roles)} replace />;
+  const route = getDefaultRoute(user!.roles);
+  return route === "/" ? <DashboardPage /> : <Navigate to={route} replace />;
 }
 function Unavailable() {
   return (

@@ -20,7 +20,7 @@ test.beforeAll(async () => withFixtureAdmin(async (admin) => {
 }));
 async function login(page: BrowserPage, role: string) {
  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(accounts[role].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
- await expect(page).toHaveURL(role === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);
+ await expect(page).toHaveURL(role === 'EMPLOYEE' ? /configuracion$/ : /\/$/);
 }
 test('categories and assets persist with server pagination, duplicate validation, locations, renewal and history', async ({ page }, info) => {
  await login(page, 'ADMIN'); await page.goto('/categorias-activos');

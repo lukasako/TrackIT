@@ -24,7 +24,7 @@ test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     }
 }));
 async function login(page: BrowserPage, key: string) {
-  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(key === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);
+  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(key === 'EMPLOYEE' ? /configuracion$/ : /\/$/);
 }
 async function create(page: BrowserPage, type: 'ONBOARDING' | 'OFFBOARDING') {
   await page.goto('/ciclo-empleado'); await page.getByRole('button', { name: 'Nuevo proceso', exact: true }).click(); const form = page.getByRole('dialog', { name: 'Iniciar proceso' });

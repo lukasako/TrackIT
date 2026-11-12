@@ -1,8 +1,10 @@
 # Track IT Web
 
-Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos, categorías, asignaciones, devoluciones, onboarding, offboarding, solicitudes, aprobaciones, envíos, seguimiento, notificaciones y alertas. El diseño responsive y los temas claro/oscuro se conservan.
+Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos, categorías, asignaciones, devoluciones, onboarding, offboarding, solicitudes, aprobaciones, envíos, seguimiento, notificaciones, alertas y dashboard. El diseño responsive y los temas claro/oscuro se conservan.
 
 ## Estado de integración
+
+El panel operativo es el inicio de ADMIN/Soporte/HR/Manager y consulta `/dashboard`. Muestra métricas, distribuciones y seguimiento calculados en una instantánea consistente del servidor; no genera tendencias ni porcentajes de crecimiento. Cada tarjeta explica su alcance: HR consulta solicitudes propias y Manager combina equipo directo con consultas propias donde corresponde. EMPLOYEE conserva su inicio personal, sin solicitar métricas administrativas. Las fechas de vencimiento se calculan en UTC. Hay estados de carga, error, reintento y ausencia de registros; los fallos no se convierten en contadores cero. El panel se actualiza al volver a la pestaña y cada minuto mientras está visible, además del botón manual.
 
 Usuarios usa la API para búsqueda, filtros, paginación y totales. Permite altas con contraseña inicial, edición, cambio de rol único, inactivación y reactivación. Los cambios se guardan en PostgreSQL; no se usan stores del navegador para estas operaciones. El cambio de rol es una acción independiente de la edición de datos. Un cambio del propio rol cierra la sesión web para volver a ingresar con los nuevos permisos.
 
@@ -112,7 +114,7 @@ Playwright prueba altas, edición, rol único, estados, persistencia al recargar
 
 `test:integration` y `test:e2e` pueden usarse por separado con `TRACKIT_TEST_ISOLATED=true`, `TRACKIT_TEST_API_URL` HTTP de loopback terminada en `/api/v1` y `TRACKIT_TEST_ADMIN_EMAIL`/`TRACKIT_TEST_ADMIN_PASSWORD` del entorno descartable. Crean usuarios sintéticos y cambian estados y contraseñas: no ejecutarlos contra una base con datos reales, aunque sea local.
 
-Validación realizada: lint sin advertencias, build, 18 pruebas del cliente, integración real contra Spring/PostgreSQL y veinte escenarios de Chrome. Después de publicar y validar esta primera versión web, el siguiente bloque es el dashboard con indicadores reales.
+Validación realizada: lint sin advertencias, build, 18 pruebas del cliente, integración real contra Spring/PostgreSQL y veintitrés escenarios de Chrome. El dashboard incluye pruebas de alcance por rol, recuperación de errores y ausencia de datos simulados. Los siguientes bloques pendientes son mapas, reportes/exportación, importación Excel y referencias/comentarios de activos.
 
 ## Limpieza de versiones anteriores
 

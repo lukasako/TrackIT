@@ -15,7 +15,9 @@ try {
   await page.getByLabel('Correo electrónico', { exact: true }).fill('publication-admin@example.invalid');
   await page.getByLabel('Contraseña', { exact: true }).fill(process.env.PUBLICATION_TEST_PASSWORD);
   await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
-  await expect(page).toHaveURL('https://trackit.test:18443/usuarios');
+  await expect(page).toHaveURL('https://trackit.test:18443/');
+  await expect(page.getByRole('heading', { name: 'Resumen de operaciones' })).toBeVisible();
+  await page.goto('https://trackit.test:18443/usuarios');
   await expect(page.getByRole('heading', { name: 'Usuarios y roles' })).toBeVisible();
   const cookie = (await context.cookies()).find(item => item.name === 'trackit_refresh');
   expect(cookie?.secure).toBe(true); expect(cookie?.httpOnly).toBe(true); expect(cookie?.sameSite).toBe('Strict');

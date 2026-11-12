@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Check, UserRound, X } from "lucide-react";
 
+import { coordinateInputValid } from "../../locations/mapData";
 import { passwordValid, type ApiUser } from "../api";
 import { ROLE_LABELS, type Role } from "../../../auth/roles";
 import type { UserFormValues, UserRecord } from "../types";
@@ -17,6 +18,8 @@ const emptyValues: UserFormValues = {
   password: "",
   country: "",
   postalCode: "",
+  latitude: "",
+  longitude: "",
   employeeId: "",
   email: "",
   phone: "",
@@ -53,6 +56,8 @@ export function UserFormModal({
           password: "",
           country: user.location?.country ?? "",
           postalCode: user.location?.postalCode ?? "",
+          latitude: user.location?.latitude?.toString() ?? "",
+          longitude: user.location?.longitude?.toString() ?? "",
           employeeId: user.employeeId ?? "",
           email: user.email,
           phone: user.phone ?? "",
@@ -82,7 +87,7 @@ export function UserFormModal({
     field: K,
     value: UserFormValues[K],
   ) {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, ...(["address", "city", "province", "country", "postalCode"].includes(field) && current[field] !== value ? { latitude: "", longitude: "" } : {}), [field]: value }));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -111,9 +116,13 @@ export function UserFormModal({
       );
       return;
     }
+    if (!coordinateInputValid(form.latitude, form.longitude)) {
+      setFormError("Ingresá ambas coordenadas válidas: latitud entre -90 y 90 y longitud entre -180 y 180.");
+      return;
+    }
     const location = [form.address, form.city, form.province, form.country];
     if (
-      (location.some((value) => value.trim()) || form.postalCode.trim()) &&
+      (location.some((value) => value.trim()) || form.postalCode.trim() || form.latitude.trim() || form.longitude.trim()) &&
       !location.every((value) => value.trim())
     ) {
       setFormError(
@@ -383,6 +392,13 @@ export function UserFormModal({
                     placeholder="Ej. Buenos Aires"
                   />
                 </label>
+                {(['latitude', 'longitude'] as const).map(key => (
+                  <label key={key} className={labelClass}>
+                    {key === 'latitude' ? 'Latitud (opcional)' : 'Longitud (opcional)'}
+                    <input type="number" step="any" min={key === 'latitude' ? -90 : -180} max={key === 'latitude' ? 90 : 180} value={form[key]} onChange={event => updateField(key, event.target.value)} className={inputClass} />
+                  </label>
+                ))}
+                <p className="text-xs text-slate-500 sm:col-span-2">Dejá ambas vacías si no conocés las coordenadas. Cambiar la dirección borra las coordenadas anteriores para evitar ubicarla en otro domicilio.</p>
               </div>
             </section>
 

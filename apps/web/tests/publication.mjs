@@ -31,13 +31,25 @@ try {
   await form.getByLabel('Apellido', { exact: true }).fill('Verificada');
   await form.getByLabel('Correo electrónico', { exact: true }).fill('publication-employee@example.invalid');
   await form.getByLabel('Contraseña inicial').fill('Publication-Only42!');
+  await form.getByLabel('País', { exact: true }).fill('Argentina');
+  await form.getByLabel('Provincia', { exact: true }).fill('Prueba');
+  await form.getByLabel('Ciudad o localidad', { exact: true }).fill('Prueba');
+  await form.getByLabel('Dirección', { exact: true }).fill('Dirección sintética 1');
+  await form.getByLabel('Latitud (opcional)', { exact: true }).fill('0');
+  await form.getByLabel('Longitud (opcional)', { exact: true }).fill('0');
   await form.getByRole('button', { name: 'Crear usuario', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Usuario creado' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('row').filter({ hasText: 'publication-employee@example.invalid' })).toBeVisible();
+  await page.route('https://www.openstreetmap.org/**', route => route.fulfill({ contentType: 'text/html', body: '<html><body>Marco de mapa permitido</body></html>' }));
+  await page.goto('https://trackit.test:18443/mapa');
+  await page.getByLabel('Buscar ubicaciones', { exact: true }).fill('Publicación Verificada');
+  await expect(page.getByText('1 registros encontrados', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Mostrar mapa', exact: true }).click();
+  await expect(page.frameLocator('iframe').getByText('Marco de mapa permitido', { exact: true })).toBeVisible();
   await page.getByRole('banner').getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
   await expect(page).toHaveURL(/iniciar-sesion/);
   expect((await context.cookies()).filter(item => item.name === 'trackit_refresh')).toHaveLength(0);
   expect(errors).toEqual([]);
-  console.log('Build publicado verificado en Chrome: CSP, login HTTPS entre subdominios, cookie Secure/HttpOnly, limpieza, alta, recarga y logout.');
+  console.log('Build publicado verificado en Chrome: CSP, login HTTPS entre subdominios, cookie Secure/HttpOnly, limpieza, alta, recarga, mapa externo autorizado y logout.');
 } finally { await browser.close(); }

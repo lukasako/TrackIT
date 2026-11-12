@@ -85,11 +85,6 @@ export function userInput(
     address: values.address.trim(),
     postalCode: values.postalCode.trim() || null,
   };
-  const sameAddress =
-    previous &&
-    Object.entries(fields).every(
-      ([key, value]) => previous[key as keyof UserLocation] === value,
-    );
   return {
     firstName: values.firstName.trim(),
     lastName: values.lastName.trim(),
@@ -104,8 +99,8 @@ export function userInput(
           ...fields,
           name: previous?.name ?? "Domicilio registrado",
           type: previous?.type ?? "HOME",
-          latitude: sameAddress ? previous.latitude : null,
-          longitude: sameAddress ? previous.longitude : null,
+          latitude: values.latitude.trim() ? Number(values.latitude) : null,
+          longitude: values.longitude.trim() ? Number(values.longitude) : null,
         }
       : null,
   };

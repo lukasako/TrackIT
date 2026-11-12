@@ -39,6 +39,8 @@ try:
                 raise RuntimeError('Faltan cabeceras de seguridad web.')
             if 'https://' + url.netloc not in response.headers.get('Content-Security-Policy', ''):
                 raise RuntimeError('La política web no autoriza la API configurada.')
+            if 'frame-src https://www.openstreetmap.org;' not in response.headers.get('Content-Security-Policy', ''):
+                raise RuntimeError('La política web no autoriza el mapa externo configurado.')
             if 'no-cache' not in response.headers.get('Cache-Control', ''):
                 raise RuntimeError('La página de entrada no permite actualizar correctamente la versión.')
         scripts = re.findall(r'<script[^>]+src="(/assets/[^"?#]+\.js)"', html)

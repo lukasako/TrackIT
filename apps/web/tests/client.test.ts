@@ -195,7 +195,7 @@ test("support cannot grant protected roles or edit protected accounts", () => {
   assert.equal(passwordValid("StrongOnly42!" + "é".repeat(40)), false);
 });
 
-test("editing preserves location metadata and changing the address clears stale coordinates", () => {
+test("editing preserves location metadata and sends explicitly entered or cleared coordinates", () => {
   const location = {
     id: "location",
     name: "Domicilio",
@@ -229,10 +229,12 @@ test("editing preserves location metadata and changing the address clears stale 
     managerId: "",
     roles: ["ADMIN" as const],
     ...location,
+    latitude: "-34",
+    longitude: "-58",
   };
   assert.equal(userInput(values, current).location?.latitude, -34);
   assert.equal(
-    userInput({ ...values, address: "Otra dirección" }, current).location
+    userInput({ ...values, address: "Otra dirección", latitude: "", longitude: "" }, current).location
       ?.latitude,
     null,
   );

@@ -25,6 +25,8 @@ export type UserFormValues = {
   password: string;
   country: string;
   postalCode: string;
+  latitude: string;
+  longitude: string;
   employeeId: string;
   fullName: string;
   email: string;

@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../../.."
+if [ "$#" -eq 0 ]; then
+    sh apps/web/scripts/test-real-api.sh --shard=1/2
+    sh apps/web/scripts/test-real-api.sh --shard=2/2
+    exit 0
+fi
 TRACKIT_TEST_ISOLATED=false npm --prefix apps/web run check
 web_test_project="trackit-web-check-$(date +%s)-$$"
 web_test_container="$web_test_project-api"

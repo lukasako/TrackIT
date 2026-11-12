@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Check, Package, X } from "lucide-react";
 
+import { coordinateInputValid } from "../../locations/mapData";
 import { useCatalog } from "../../../hooks/useCatalog";
 import type { Category, EditorValues, LocationOption } from "../api";
 import {
@@ -31,7 +32,7 @@ const labelClassName = "text-sm font-medium text-slate-700 dark:text-slate-300";
 export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSerialNumbers }: AssetFormModalProps) {
   const [form, setForm] = useState<EditorValues>(() => ({
     categoryId: asset?.categoryId ?? "", locationId: asset?.locationId ?? "",
-    locationMode: asset ? "existing" : "new", locationType: "OFFICE", country: "", province: "", city: "", address: "", postalCode: "",
+    locationMode: asset ? "existing" : "new", locationType: "OFFICE", country: "", province: "", city: "", address: "", postalCode: "", latitude: "", longitude: "",
     ...(asset
       ? {
           name: asset.name,
@@ -71,6 +72,10 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
       return;
     }
 
+    if (form.locationMode === "new" && !coordinateInputValid(form.latitude, form.longitude)) {
+      setError("Ingresá ambas coordenadas válidas: latitud entre -90 y 90 y longitud entre -180 y 180.");
+      return;
+    }
     if (form.serialNumber.trim().length > 100) {
       setError("El número de serie no puede superar los 100 caracteres.");
       return;
@@ -199,6 +204,8 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
                 <label className={labelClassName}>Nombre de ubicación<input required maxLength={160} className={fieldClassName} value={form.location} onChange={event => updateField("location", event.target.value)} /></label>
                 <label className={labelClassName}>Tipo de ubicación<select className={fieldClassName} value={form.locationType} onChange={event => updateField("locationType", event.target.value as EditorValues["locationType"])}><option value="OFFICE">Oficina</option><option value="WAREHOUSE">Depósito</option><option value="HOME">Domicilio</option></select></label>
                 {([['country', 'País', 80], ['province', 'Provincia', 80], ['city', 'Ciudad', 80], ['address', 'Dirección', 160], ['postalCode', 'Código postal (opcional)', 20]] as const).map(([key, label, max]) => <label key={key} className={labelClassName}>{label}<input required={key !== "postalCode"} maxLength={max} className={fieldClassName} value={form[key]} onChange={event => updateField(key, event.target.value)} /></label>)}
+                {(['latitude', 'longitude'] as const).map(key => <label key={key} className={labelClassName}>{key === 'latitude' ? 'Latitud (opcional)' : 'Longitud (opcional)'}<input type="number" step="any" min={key === 'latitude' ? -90 : -180} max={key === 'latitude' ? 90 : 180} className={fieldClassName} value={form[key]} onChange={event => updateField(key, event.target.value)} /></label>)}
+                <p className="text-xs text-slate-500 sm:col-span-2">Coordenadas de la ubicación base. Podés dejar ambas vacías; no se calcula una posición por localidad.</p>
               </>}
               <p className="text-xs text-slate-500 sm:col-span-2">La ubicación base no modifica el domicilio del usuario ni realiza seguimiento GPS.</p>
 

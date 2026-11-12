@@ -256,3 +256,44 @@ test("editing preserves location metadata and sends explicitly entered or cleare
   assert.equal("password" in userInput(values, current), false);
   assert.equal("role" in userInput(values, current), false);
 });
+
+test('CSV downloads share authenticated refresh transport and refuse unexpected content', async () => {
+  let refreshes = 0;
+  let invalid = false;
+  const api = new WebApi(base, (async (url, options) => {
+    if (String(url).endsWith('/login')) return tokens('first', 0);
+    if (String(url).endsWith('/refresh')) { refreshes++; return tokens('second'); }
+    const headers = new Headers(options?.headers);
+    assert.equal(headers.get('Authorization'), 'Bearer second');
+    assert.equal(options?.credentials, 'include');
+    if (String(url).includes('/export')) {
+      assert.equal(headers.get('Accept'), 'text/csv, application/json');
+      return invalid ? json({ message: 'unexpected' }) : new Response('"Código"\r\n"AST-1"\r\n', { headers: { 'Content-Type': 'text/csv;charset=UTF-8' } });
+    }
+    return json({ id: profile.id });
+  }) as typeof fetch);
+  await api.login('test@example.invalid', 'SecretOnly42!');
+  const [blob] = await Promise.all([api.downloadCsv('/reports/ASSETS/export'), api.request('/me')]);
+  assert.match(await blob.text(), /AST-1/); assert.equal(refreshes, 1);
+  invalid = true;
+  await assert.rejects(api.downloadCsv('/reports/ASSETS/export'), { code: 'INVALID_DOWNLOAD' });
+});
+
+test('late downloads cannot survive a session change and failed exports are not retried', async () => {
+  let resolve: (value: Response) => void = () => {};
+  let calls = 0;
+  let fail = false;
+  const api = new WebApi(base, (async url => {
+    if (String(url).endsWith('/login')) return tokens();
+    calls++;
+    if (fail) return json({ code: 'EXPORT_TOO_LARGE', message: 'Aplicá filtros.' }, 413);
+    return new Promise<Response>(done => { resolve = done; });
+  }) as typeof fetch);
+  await api.login('test@example.invalid', 'SecretOnly42!');
+  const pending = api.downloadCsv('/reports/ASSETS/export');
+  api.clear(); resolve(new Response('csv', { headers: { 'Content-Type': 'text/csv' } }));
+  await assert.rejects(pending, { code: 'SESSION_CHANGED' });
+  await api.login('test@example.invalid', 'SecretOnly42!'); fail = true;
+  await assert.rejects(api.downloadCsv('/reports/ASSETS/export'), { code: 'EXPORT_TOO_LARGE' });
+  assert.equal(calls, 2);
+});

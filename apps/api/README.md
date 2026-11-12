@@ -465,7 +465,7 @@ El payload visible contiene solo “Track IT / Tenés una nueva notificación”
 
 Este bloque agrega consultas sobre el esquema existente V1–V11. No crea tablas, modifica migraciones ni envía domicilios a proveedores externos. Usa proyecciones JDBC con parámetros y transacciones de lectura REPEATABLE_READ para mantener consistencia entre filas, conteos y distribuciones. Todas las respuestas y descargas usan Cache-Control: no-store.
 
-ADMIN/IT_SUPPORT/HR consultan globalmente usuarios, inventario y ubicaciones actuales. MANAGER consulta su equipo directo y activos actualmente asignados a ese equipo. EMPLOYEE no accede a los módulos administrativos de mapas, dashboard o reportes; mantiene sus endpoints personales. El dashboard incluye HR según la decisión aprobada; la ruta de la maqueta web se ajustará al integrarla.
+ADMIN/IT_SUPPORT/HR consultan globalmente usuarios, inventario y ubicaciones actuales. MANAGER consulta su equipo directo y activos actualmente asignados a ese equipo. EMPLOYEE no accede a los módulos administrativos de mapas, dashboard o reportes; mantiene sus endpoints personales. El dashboard incluye HR según la decisión aprobada y está integrado en la web.
 
 | Método | Recurso | Uso |
 | --- | --- | --- |
@@ -496,7 +496,7 @@ El renderizado del mapa y su proveedor se conectarán en la integración web. No
 
 #### Reportes y exportaciones
 
-Los reportes aceptan q, status, from, to, categoryId, userId, page y size. categoryId solo corresponde a ASSETS/ASSIGNMENTS; userId filtra destinatario/solicitante en ASSETS/ASSIGNMENTS/REQUESTS. Filtros incompatibles responden 400. status se valida según el tipo de reporte. Los estados y tipos de solicitudes incluyen el contrato definitivo del DER (ACCESS_REQUEST, ASSET_CHANGE, NEW_ASSET, SUPPORT y CLOSED, entre otros estados).
+Los reportes aceptan q, status, from, to, categoryId, userId, page y size. La búsqueda de personas admite el nombre completo sin ampliar el alcance del actor. categoryId solo corresponde a ASSETS/ASSIGNMENTS; userId filtra destinatario/solicitante en ASSETS/ASSIGNMENTS/REQUESTS. Filtros incompatibles responden 400. status se valida según el tipo de reporte. Los estados y tipos de solicitudes incluyen el contrato definitivo del DER (ACCESS_REQUEST, ASSET_CHANGE, NEW_ASSET, SUPPORT y CLOSED, entre otros estados).
 
 from/to son fechas ISO; ambos extremos se incluyen por día calendario UTC. El intervalo se aplica a creación de activos/usuarios/solicitudes y fecha de asignación en historiales. No reconstruye una fotografía del inventario a una fecha pasada. Las filas se ordenan por esa fecha y UUID descendentes. Se admiten fechas entre 0001 y 9999 y se rechazan intervalos invertidos.
 
@@ -504,7 +504,7 @@ ASSETS devuelve identidad, código, nombre, categoría, estado operativo, condic
 
 Se aprobó la consulta histórica de asignaciones por reportes para HR global y Manager de su equipo directo. Esto no concede escritura ni acceso al endpoint operativo /assignments, que continúa reservado a ADMIN/IT_SUPPORT. En REQUESTS, HR consulta solamente las propias y Manager las propias y de su equipo; ADMIN/IT_SUPPORT consultan globalmente. El reporte no amplía permisos por conocer un userId.
 
-La exportación usa los mismos filtros y alcance que la consulta y está reservada a ADMIN/IT_SUPPORT. El MVP exporta inventario y asignaciones; los botones demostrativos de exportación de usuarios/solicitudes y los accesos de HR/Manager deberán ajustarse al integrar la web. El formato es CSV UTF-8 con BOM, separador coma, cabecera y finales de línea CRLF. El nombre lo genera el servidor. Una consulta sin resultados devuelve 404/NO_EXPORT_RESULTS; más de 10000 registros devuelve 413/EXPORT_TOO_LARGE antes de generar datos, solicitando reducir el conjunto mediante filtros. No se devuelve un archivo parcial.
+La exportación usa los mismos filtros y alcance que la consulta y está reservada a ADMIN/IT_SUPPORT. El MVP exporta inventario y asignaciones; la web respeta esta restricción y no ofrece exportación de usuarios/solicitudes ni a HR/Manager. El formato es CSV UTF-8 con BOM, separador coma, cabecera y finales de línea CRLF. El nombre lo genera el servidor. Una consulta sin resultados devuelve 404/NO_EXPORT_RESULTS; más de 10000 registros devuelve 413/EXPORT_TOO_LARGE antes de generar datos, solicitando reducir el conjunto mediante filtros. No se devuelve un archivo parcial. El cliente web solicita `Accept: text/csv, application/json` para aceptar tanto archivos correctos como errores JSON, y valida el tipo del archivo antes de descargarlo.
 
 Los campos se entrecomillan, las comillas internas se duplican y los prefijos que pueden interpretarse como fórmulas se marcan como texto, incluyendo casos con espacios o controles iniciales. La implementación sigue las recomendaciones de [OWASP para inyección en CSV](https://community.owasp.org/attacks/CSV_Injection); la protección corresponde al archivo original generado. Las descargas no modifican registros ni generan archivos permanentes con datos privados dentro del repositorio.
 

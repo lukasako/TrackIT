@@ -109,6 +109,7 @@ export class WebApi {
     path: string,
     options: RequestInit = {},
     token?: string | null,
+    format: "json" | "csv" = "json",
   ): Promise<T> {
     if (
       !path.startsWith("/") ||
@@ -124,7 +125,7 @@ export class WebApi {
     const timer = setTimeout(abort, 20000);
     try {
       const headers = new Headers(options.headers);
-      headers.set("Accept", "application/json");
+      headers.set("Accept", format === "csv" ? "text/csv, application/json" : "application/json");
       headers.set("X-Trackit-CSRF", "1");
       if (options.body) headers.set("Content-Type", "application/json");
       if (token) headers.set("Authorization", `Bearer ${token}`);
@@ -146,6 +147,11 @@ export class WebApi {
             : (body.message ?? "No pudimos completar la operación."),
           body.fields ?? {},
         );
+      }
+      if (format === "csv") {
+        if (response.headers.get("Content-Type")?.split(";")[0].trim().toLowerCase() !== "text/csv")
+          throw new ApiError(502, "INVALID_DOWNLOAD", "El servidor no devolvió un archivo CSV válido.");
+        return (await response.blob()) as T;
       }
       return response.status === 204
         ? (undefined as T)
@@ -222,7 +228,13 @@ export class WebApi {
     this.restoreFlight = flight;
     return flight;
   }
-  async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    return this.authorized<T>(path, options, "json");
+  }
+  downloadCsv(path: string, options: { signal?: AbortSignal } = {}): Promise<Blob> {
+    return this.authorized<Blob>(path, { method: "GET", ...options }, "csv");
+  }
+  private async authorized<T>(path: string, options: RequestInit, format: "json" | "csv"): Promise<T> {
     if (path.startsWith("/auth/"))
       throw new Error("Usá el transporte de sesión.");
     const epoch = this.epoch;
@@ -236,7 +248,7 @@ export class WebApi {
     this.current(epoch);
     const token = this.token;
     try {
-      const result = await this.send<T>(path, options, token);
+      const result = await this.send<T>(path, options, token, format);
       this.current(epoch);
       return result;
     } catch (error) {
@@ -245,7 +257,7 @@ export class WebApi {
       if (this.token === token) await this.refresh();
       this.current(epoch);
       try {
-        const result = await this.send<T>(path, options, this.token);
+        const result = await this.send<T>(path, options, this.token, format);
         this.current(epoch);
         return result;
       } catch (failure) {

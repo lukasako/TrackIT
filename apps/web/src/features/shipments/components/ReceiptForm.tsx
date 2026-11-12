@@ -1,0 +1,16 @@
+import { useState } from 'react';
+import { ASSET_CONDITION_LABELS, type AssetCondition } from '../../assets/types';
+import { buttonClass, fieldClass, type ShipmentLine } from '../api';
+export type ReceiptInput = { items: { shipmentAssetId: string; condition: AssetCondition; notes: string | null }[]; notes: string | null };
+export function ReceiptForm({ lines, busy, onSave }: { lines: ShipmentLine[]; busy: boolean; onSave: (input: ReceiptInput) => Promise<boolean> }) {
+  const [selected, setSelected] = useState<string[]>([]); const [conditions, setConditions] = useState<Record<string, AssetCondition | ''>>({}); const [itemNotes, setItemNotes] = useState<Record<string, string>>({}); const [notes, setNotes] = useState(''); const [error, setError] = useState('');
+  return <form className="space-y-3" onSubmit={async event => {
+    event.preventDefault(); if (busy) return;
+    if (selected.length === 0 || selected.length > 50 || selected.some(id => !conditions[id] || !lines.some(line => line.id === id && !line.received))) { setError('Seleccioná los equipos recibidos e indicá su condición observada.'); return; }
+    if (await onSave({ items: selected.map(id => ({ shipmentAssetId: id, condition: conditions[id] as AssetCondition, notes: itemNotes[id]?.trim() || null })), notes: notes.trim() || null })) { setSelected([]); setConditions({}); setItemNotes({}); setNotes(''); setError(''); }
+  }}>
+    <h3 className="font-semibold">Registrar recepción</h3><p className="text-sm text-slate-500">Confirmá únicamente los equipos que llegaron. Los pendientes conservarán su seguimiento.</p>
+    <fieldset disabled={busy} className="space-y-3">{lines.filter(line => !line.received).map(line => <div key={line.id} className="space-y-3 rounded-lg border border-slate-200 p-3 dark:border-white/10"><label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={selected.includes(line.id)} onChange={event => setSelected(current => event.target.checked ? [...current, line.id] : current.filter(id => id !== line.id))} className="mt-1 size-4 accent-indigo-600" /><span>{line.code} · {line.name}</span></label><label className="block text-sm">Condición de {line.code}<select aria-label={`Condición de ${line.code}`} required={selected.includes(line.id)} disabled={!selected.includes(line.id)} value={conditions[line.id] ?? ''} onChange={event => setConditions(current => ({ ...current, [line.id]: event.target.value as AssetCondition }))} className={fieldClass}><option value="">Seleccioná la condición observada</option>{Object.entries(ASSET_CONDITION_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><label className="block text-sm">Observaciones de {line.code}<textarea disabled={!selected.includes(line.id)} maxLength={1000} rows={2} value={itemNotes[line.id] ?? ''} onChange={event => setItemNotes(current => ({ ...current, [line.id]: event.target.value }))} className={fieldClass} /></label></div>)}<label className="block text-sm">Observaciones de recepción<textarea maxLength={1000} rows={3} value={notes} onChange={event => setNotes(event.target.value)} className={fieldClass} /></label></fieldset>
+    {error && <p role="alert" className="text-sm text-rose-600">{error}</p>}<button type="submit" disabled={busy} className={buttonClass}>Confirmar recepción</button>
+  </form>;
+}

@@ -41,4 +41,4 @@ export TRACKIT_TEST_API_URL=http://127.0.0.1:18081/api/v1
 export TRACKIT_TEST_ADMIN_EMAIL=web-admin@example.invalid
 export TRACKIT_TEST_ADMIN_PASSWORD="$BOOTSTRAP_PASSWORD"
 npm --prefix apps/web run test:integration
-npm --prefix apps/web run test:e2e
+npm --prefix apps/web run test:e2e -- "$@"

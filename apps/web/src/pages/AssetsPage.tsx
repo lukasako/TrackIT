@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -176,9 +176,9 @@ export default function AssetsPage() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-3xl">Gestión de activos</h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600 dark:text-slate-400">Registrá y consultá los equipos de la organización, su ubicación base, condición física y estado operativo.</p>
         </div>
-        {canManageAssets && <button type="button" onClick={openCreateForm} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0d12] sm:self-auto">
+        {canManageAssets && <div className="flex flex-wrap gap-3"><Link to="/activos/importar" className="inline-flex min-h-11 items-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold dark:border-white/10">Importar Excel</Link><button type="button" onClick={openCreateForm} className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#0b0d12] sm:self-auto">
           <Plus size={17} aria-hidden="true" /> Registrar activo
-        </button>}
+        </button></div>}
       </section>
 
 

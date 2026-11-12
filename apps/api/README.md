@@ -541,12 +541,15 @@ La plantilla resalta los encabezados obligatorios, conserva el formato de texto,
 
 | Método | Recurso | Uso |
 | --- | --- | --- |
+| GET | /api/v1/asset-imports | Lista lotes propios con page/size, estado, fechas y conteos, sin exponer el contenido de otros operadores |
 | GET | /api/v1/asset-imports/template | Descarga la plantilla .xlsx |
 | POST | /api/v1/asset-imports/preview | Recibe multipart/form-data con file y categoryId/locationId opcionales |
 | GET | /api/v1/asset-imports/{id} | Recupera la revisión vigente del propietario |
 | POST | /api/v1/asset-imports/{id}/confirm | Confirma {"selectedRows":[2,3,5]} |
 | GET | /api/v1/asset-imports/{id}/result | Recupera el comprobante del lote confirmado |
 | DELETE | /api/v1/asset-imports/{id} | Descarta un lote pendiente propio |
+
+La web integra descarga de plantilla, carga multipart, revisión por filas, selección, confirmación y recuperación. La lista paginada filtra por propietario antes del conteo; permite recuperar cargas cuya respuesta se perdió. Una confirmación incierta se consulta mediante GET result o se reintenta expresamente con la misma selección y el mismo lote. No se repiten escrituras automáticamente.
 
 La vista previa devuelve id, vigencia, totalRows/validRows/invalidRows y rows con rowNumber, valores interpretados, datos normalizados y errors (campo, código y mensaje). Todavía no crea activos. Detecta campos obligatorios vacíos, tamaños inválidos, estados o condiciones incorrectos, series existentes/repetidas dentro del archivo, fórmulas y referencias inexistentes/inactivas. Una serie numérica se rechaza para evitar importar un valor que Excel haya truncado o convertido. Las series duplicadas dentro del Excel invalidan todas sus apariciones; se debe corregir el archivo.
 

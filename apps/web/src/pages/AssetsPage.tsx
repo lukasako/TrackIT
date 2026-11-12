@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router";
 import { useEffect, useState } from "react";
 import {
   AlertTriangle,
@@ -77,6 +78,9 @@ function MetricCard({
 const selectClass = "min-h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-[#11141b] dark:text-slate-200 dark:focus:border-indigo-400";
 
 export default function AssetsPage() {
+  const [linkParams, setLinkParams] = useSearchParams();
+  const linkedId = linkParams.get("assetId");
+  const linkedAsset = useApi<ApiAsset>(linkedId ? `/assets/${encodeURIComponent(linkedId)}` : null);
   const { user: authenticatedUser } = useAuth();
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<AssetCategory | "ALL">("ALL");
@@ -108,6 +112,7 @@ export default function AssetsPage() {
   const catalog = useCatalog<Category>(canManageAssets ? "/asset-categories" : null);
   const assets = result.data?.items.map(assetRecord) ?? [];
   const filteredAssets = assets;
+  const details = detailsAsset ?? (linkedAsset.data ? assetRecord(linkedAsset.data) : null);
   const counts = { total: total.data?.totalElements, active: active.data?.totalElements, available: available.data?.totalElements };
   const ids = result.data?.items.map(item => item.assignedUserId).filter(Boolean).join(",") ?? "";
   useEffect(() => {
@@ -145,6 +150,7 @@ export default function AssetsPage() {
 
   async function openEditForm(asset: Asset) {
     if (!canManageAssets || busy) return;
+    setLinkParams({});
     setBusy(true);
     try { setEditingAsset(assetRecord(await api.request<ApiAsset>(`/assets/${asset.id}`))); setDetailsAsset(null); setFormOpen(true); }
     catch (error) { setNotice({ type: "warning", text: errorMessage(error) }); }
@@ -250,7 +256,7 @@ export default function AssetsPage() {
           )}
         </div>
 
-        {(result.error || catalog.error || total.error || active.error || available.error) && <p role="alert" className="p-5 text-rose-600">{result.error || catalog.error || total.error || active.error || available.error} <button type="button" onClick={reload}>Actualizar</button></p>}
+        {(result.error || catalog.error || total.error || active.error || available.error || linkedAsset.error) && <p role="alert" className="p-5 text-rose-600">{result.error || catalog.error || total.error || active.error || available.error || linkedAsset.error} <button type="button" onClick={reload}>Actualizar</button></p>}
         {result.loading || busy ? <p role="status" className="p-5">Cargando activos…</p> : result.error ? null : filteredAssets.length === 0 ? (
           <div className="flex flex-col items-center px-5 py-16 text-center">
             <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-slate-100 text-slate-500 dark:bg-white/[0.06] dark:text-slate-400"><Search size={21} aria-hidden="true" /></div>
@@ -341,7 +347,7 @@ export default function AssetsPage() {
       </div>}
 
       {canManageAssets && formOpen && <AssetFormModal key={editingAsset?.id ?? "new-asset"} asset={editingAsset} nextCode={newCode} existingSerialNumbers={assets.filter((item) => item.id !== editingAsset?.id).map((item) => item.serialNumber).filter(Boolean)} onClose={() => { setFormOpen(false); setEditingAsset(null); }} onSave={handleSave} />}
-      {detailsAsset && <AssetDetailsModal asset={detailsAsset} assignedUserName={getAssetAssignedUserId(detailsAsset) ? userNamesById.get(getAssetAssignedUserId(detailsAsset)!) ?? "Usuario asignado" : "Sin asignar"} readOnly={!canManageAssets} onClose={() => setDetailsAsset(null)} onEdit={openEditForm} />}
+      {details && <AssetDetailsModal asset={details} assignedUserName={getAssetAssignedUserId(details) ? userNamesById.get(getAssetAssignedUserId(details)!) ?? "Usuario asignado" : "Sin asignar"} readOnly={!canManageAssets} onClose={() => { setDetailsAsset(null); setLinkParams({}); }} onChanged={() => { if (linkedId) linkedAsset.reload(); else if (details) void api.request<ApiAsset>(`/assets/${details.id}`).then(next => setDetailsAsset(current => current?.id === next.id ? assetRecord(next) : current)).catch(() => setNotice({ type: "warning", text: "Actualizá el inventario para consultar los datos más recientes." })); reload(); }} onEdit={openEditForm} />}
     </div>
   );
 }

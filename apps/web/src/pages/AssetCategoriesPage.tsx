@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 
+import { MinimumStockDialog } from "../features/alerts/components/MinimumStockDialog";
 import { api } from "../api";
 import { errorMessage } from "../api/client";
 import { useApi } from "../hooks/useApi";
@@ -28,6 +29,7 @@ type CategoryForm = {
 const emptyForm: CategoryForm = { name: "", description: "" };
 
 export default function AssetCategoriesPage() {
+  const [stockTarget, setStockTarget] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
@@ -186,11 +188,11 @@ export default function AssetCategoriesPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-white/[0.06]">
               {filteredCategories.map((category) => (
                 <tr key={category.id} className="transition-colors hover:bg-slate-50/70 dark:hover:bg-white/[0.02]">
-                  <td className="px-5 py-4"><div className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><Tag size={17} aria-hidden="true" /></span><span className="font-semibold text-slate-900 dark:text-white">{category.name}</span></div></td>
+                  <td className="px-5 py-4"><div className="flex items-center gap-3"><span className="flex size-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><Tag size={17} aria-hidden="true" /></span><span className="font-semibold text-slate-900 dark:text-white">{category.name}<span className="mt-1 block text-xs font-normal text-slate-500">Stock mínimo: {category.minimumStock}</span></span></div></td>
                   <td className="max-w-sm px-5 py-4 text-slate-600 dark:text-slate-400">{category.description || "Sin descripción"}</td>
                   <td className="px-5 py-4 tabular-nums text-slate-700 dark:text-slate-300">{counts.key === ids ? counts.values[category.id] ?? "—" : "—"}</td>
                   <td className="px-5 py-4"><span className={`inline-flex items-center gap-2 rounded-full px-2.5 py-1 text-xs font-medium ${category.active ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-400"}`}><span className={`size-1.5 rounded-full ${category.active ? "bg-emerald-500" : "bg-slate-400"}`} />{category.active ? "Activa" : "Inactiva"}</span></td>
-                  <td className="px-5 py-4"><div className="flex justify-end gap-2"><button type="button" disabled={busy} onClick={() => openEditForm(category)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"><Pencil size={14} aria-hidden="true" />Editar</button><button type="button" disabled={busy} onClick={() => void toggleCategory(category)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">{category.active ? "Desactivar" : "Reactivar"}</button></div></td>
+                  <td className="px-5 py-4"><div className="flex justify-end gap-2"><button type="button" disabled={busy} onClick={() => setStockTarget(category.id)} className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold dark:border-white/10">Stock mínimo</button><button type="button" disabled={busy} onClick={() => openEditForm(category)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"><Pencil size={14} aria-hidden="true" />Editar</button><button type="button" disabled={busy} onClick={() => void toggleCategory(category)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">{category.active ? "Desactivar" : "Reactivar"}</button></div></td>
                 </tr>
               ))}
             </tbody>
@@ -200,9 +202,9 @@ export default function AssetCategoriesPage() {
         <div className="space-y-3 p-3 md:hidden">
           {filteredCategories.map((category) => (
             <article key={category.id} className="rounded-lg border border-slate-200 p-4 dark:border-white/10">
-              <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><Tag size={17} aria-hidden="true" /></span><div className="min-w-0"><h2 className="font-semibold text-slate-900 dark:text-white">{category.name}</h2><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{counts.key === ids ? counts.values[category.id] ?? "—" : "—"} activos asociados</p></div></div><span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${category.active ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-400"}`}>{category.active ? "Activa" : "Inactiva"}</span></div>
+              <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-3"><span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><Tag size={17} aria-hidden="true" /></span><div className="min-w-0"><h2 className="font-semibold text-slate-900 dark:text-white">{category.name}</h2><p className="mt-1 text-xs text-slate-500">Stock mínimo: {category.minimumStock}</p><p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{counts.key === ids ? counts.values[category.id] ?? "—" : "—"} activos asociados</p></div></div><span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${category.active ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300" : "bg-slate-100 text-slate-600 dark:bg-white/[0.07] dark:text-slate-400"}`}>{category.active ? "Activa" : "Inactiva"}</span></div>
               <p className="mt-3 text-sm leading-5 text-slate-600 dark:text-slate-400">{category.description || "Sin descripción"}</p>
-              <div className="mt-4 flex gap-2"><button type="button" disabled={busy} onClick={() => openEditForm(category)} className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"><Pencil size={14} aria-hidden="true" />Editar</button><button type="button" disabled={busy} onClick={() => void toggleCategory(category)} className="min-h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">{category.active ? "Desactivar" : "Reactivar"}</button></div>
+              <div className="mt-4 flex flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => setStockTarget(category.id)} className="min-h-9 rounded-lg border border-slate-200 px-3 text-xs font-semibold dark:border-white/10">Stock mínimo</button><button type="button" disabled={busy} onClick={() => openEditForm(category)} className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"><Pencil size={14} aria-hidden="true" />Editar</button><button type="button" disabled={busy} onClick={() => void toggleCategory(category)} className="min-h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]">{category.active ? "Desactivar" : "Reactivar"}</button></div>
             </article>
           ))}
         </div>
@@ -215,6 +217,7 @@ export default function AssetCategoriesPage() {
         </footer>
       </section>
 
+      {stockTarget && <MinimumStockDialog id={stockTarget} onClose={() => setStockTarget(null)} onSaved={() => { setStockTarget(null); reload(); setNotice({ type: "success", text: "Stock mínimo actualizado." }); }} />}
       {formOpen && (
         <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onMouseDown={(event) => { if (!busy && event.target === event.currentTarget) closeForm(); }}>
           <section role="dialog" aria-modal="true" aria-labelledby="category-form-title" className="w-full max-w-xl overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">

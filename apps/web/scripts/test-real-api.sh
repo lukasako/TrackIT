@@ -17,6 +17,8 @@ trap cleanup EXIT
 trap 'exit 130' HUP INT TERM
 compose_test build api-test
 compose_test run -d --name "$web_test_container" -p 127.0.0.1:18081:8080 \
+    -e ALERTS_ENABLED="${TRACKIT_TEST_ALERTS_ENABLED:-false}" \
+    -e TRACKIT_ALERTS_INTERVAL_MS=1000 -e TRACKIT_ALERTS_INITIAL_DELAY_MS=1000 \
     --entrypoint java api-test -jar /workspace/build/libs/trackit-api.jar
 python3 - <<'PY'
 import time, http.client, urllib.request, urllib.error

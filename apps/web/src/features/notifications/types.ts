@@ -8,8 +8,10 @@ export type NotificationRecord = {
   message: string;
   createdAt: string;
   readAt: string | null;
-  href: string;
-  relatedCode: string;
+  resourceType: string | null;
+  resourceId: string | null;
+  href: string | null;
+  relatedCode: string | null;
 };
 
 export type NotificationFilter = "ALL" | "UNREAD" | "READ";

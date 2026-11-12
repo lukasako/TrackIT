@@ -1,6 +1,6 @@
-import { useApi } from "../../hooks/useApi";
+import { useNotificationCount } from "./useNotificationCount";
 export function NotificationIndicator() {
-  const result = useApi<{ count: number }>("/me/notifications/unread-count");
+  const result = useNotificationCount();
   if (!result.data?.count) return null;
   return (
     <span

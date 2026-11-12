@@ -1,0 +1,13 @@
+import { useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { api } from '../../../api';
+import { ApiError, errorMessage } from '../../../api/client';
+import { useApi } from '../../../hooks/useApi';
+import type { Category } from '../../assets/api';
+export function MinimumStockDialog({ id, onClose, onSaved }: { id: string; onClose: () => void; onSaved: () => void }) {
+  const result = useApi<Category>(`/asset-categories/${encodeURIComponent(id)}`); const [busy, setBusy] = useState(false); const pending = useRef(false); const [error, setError] = useState('');
+  return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/55 p-4"><section role="dialog" aria-modal="true" aria-label="Stock mínimo" className="w-full max-w-xl space-y-4 rounded-xl bg-white p-5 dark:bg-[#11141b]"><header className="flex items-center justify-between gap-3"><h2 className="font-semibold">Stock mínimo · {result.data?.name}</h2><button disabled={busy} onClick={onClose} aria-label="Cerrar stock mínimo"><X size={18} /></button></header>{result.loading && <p role="status">Cargando categoría…</p>}{(error || result.error) && <p role="alert" className="text-sm text-rose-600">{error || result.error}</p>}{result.data && <form key={result.data.updatedAt} className="space-y-4" onSubmit={async event => {
+    event.preventDefault(); if (pending.current) return; const value = Number(new FormData(event.currentTarget).get('minimumStock')); if (!Number.isInteger(value) || value < 0 || value > 100000) { setError('El stock mínimo debe ser un entero entre 0 y 100000.'); return; } pending.current = true; setBusy(true); setError('');
+    try { await api.request(`/asset-categories/${id}/minimum-stock`, { method: 'PUT', body: JSON.stringify({ minimumStock: value }) }); onSaved(); } catch (failure) { setError(failure instanceof ApiError && failure.status >= 500 ? 'No pudimos confirmar el cambio. Cerrá y actualizá la categoría antes de volver a intentarlo.' : errorMessage(failure)); } finally { pending.current = false; setBusy(false); }
+  }}><label className="block text-sm font-medium">Stock mínimo<input name="minimumStock" required type="number" min={0} max={100000} defaultValue={result.data.minimumStock} disabled={busy} className="mt-2 min-h-11 w-full rounded-lg border border-slate-200 bg-transparent px-3 dark:border-white/10" /></label><p className="text-sm text-slate-500">Se alerta cuando el disponible es menor o igual a este valor. El disponible excluye equipos asignados y reservados en envíos.</p><button disabled={busy} type="submit" className="min-h-10 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white">Guardar stock mínimo</button></form>}</section></div>;
+}

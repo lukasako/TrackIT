@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import { errorMessage } from "../api/client";
 import { useAuth } from "../auth/useAuth";
@@ -36,8 +36,9 @@ export function useApi<T>(path: string | null) {
       controller.abort();
     };
   }, [key, path, userId]);
+  const reload = useCallback(() => setRevision((value) => value + 1), []);
   return {
     ...(state.key === key ? state : { data: null, error: "", loading: !!path }),
-    reload: () => setRevision((value) => value + 1),
+    reload,
   };
 }

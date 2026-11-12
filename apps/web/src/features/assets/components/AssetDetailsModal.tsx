@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Cpu, HardDrive, MapPin, Pencil, X } from "lucide-react";
 
+import { AssetRenewals } from "../../alerts/components/AssetRenewals";
 import { AssetAssignmentHistory } from "../../assignments/components/AssetAssignmentHistory";
 import { AssetHistory } from "./AssetHistory";
 import type { Asset } from "../types";
@@ -13,6 +14,7 @@ type AssetDetailsModalProps = {
   readOnly?: boolean;
   onClose: () => void;
   onEdit: (asset: Asset) => void;
+  onChanged: () => void;
 };
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -24,14 +26,15 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
-export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, onClose, onEdit }: AssetDetailsModalProps) {
+export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, onClose, onEdit, onChanged }: AssetDetailsModalProps) {
+  const [busy, setBusy] = useState(false);
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !busy) onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
+  }, [onClose, busy]);
 
   const dateFormatter = new Intl.DateTimeFormat("es-AR", {
     day: "2-digit",
@@ -40,7 +43,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
   });
 
   return (
-    <div className="fixed inset-0 z-[65] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-[65] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onMouseDown={(event) => { if (!busy && event.target === event.currentTarget) onClose(); }}>
       <section role="dialog" aria-modal="true" aria-labelledby="asset-details-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6 dark:border-white/10">
           <div>
@@ -51,7 +54,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
             <h2 id="asset-details-title" className="text-xl font-bold tracking-tight text-slate-950 dark:text-white">{asset.name}</h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{asset.model}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar detalle" className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10"><X size={19} aria-hidden="true" /></button>
+          <button type="button" disabled={busy} onClick={onClose} aria-label="Cerrar detalle" className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10"><X size={19} aria-hidden="true" /></button>
         </header>
 
         <div className="space-y-6 px-5 py-5 sm:px-6">
@@ -101,6 +104,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
             </div>
           </section>
 
+          <AssetRenewals assetId={asset.id} canManage={!readOnly} hasPending={!!asset.renewalDate} onChanged={onChanged} onBusy={setBusy} />
           {!readOnly && <AssetAssignmentHistory key={`assignments-${asset.id}`} assetId={asset.id} />}
           {!readOnly && <AssetHistory key={asset.id} id={asset.id} />}
 
@@ -117,8 +121,8 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
         </div>
 
         <footer className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:justify-between sm:px-6 dark:border-white/10 dark:bg-white/[0.02]">
-          <button type="button" onClick={onClose} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]">Cerrar</button>
-          {!readOnly && <button type="button" onClick={() => onEdit(asset)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11141b]"><Pencil size={16} aria-hidden="true" /> Editar activo</button>}
+          <button type="button" disabled={busy} onClick={onClose} className="min-h-10 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300 dark:hover:bg-white/[0.08]">Cerrar</button>
+          {!readOnly && <button type="button" disabled={busy} onClick={() => onEdit(asset)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#11141b]"><Pencil size={16} aria-hidden="true" /> Editar activo</button>}
         </footer>
       </section>
     </div>

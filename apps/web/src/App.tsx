@@ -6,6 +6,7 @@ import { useAuth } from "./auth/useAuth";
 import { AppLayout } from "./layout/AppLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
 import { LoginPage } from "./pages/LoginPage";
+import { NotFoundPage } from "./pages/NotFoundPage";
 const AssetImportPage = lazy(() => import("./pages/AssetImportPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 const MapLocationsPage = lazy(() => import("./pages/MapLocationsPage"));
@@ -24,18 +25,6 @@ function Home() {
   const { user } = useAuth();
   const route = getDefaultRoute(user!.roles);
   return route === "/" ? <DashboardPage /> : <Navigate to={route} replace />;
-}
-function Unavailable() {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-8 dark:border-white/10 dark:bg-[#11141b]">
-      <h1 className="text-xl font-semibold">
-        Sección temporalmente no disponible
-      </h1>
-      <p className="mt-3 text-sm text-slate-500">
-        Podrás acceder a esta sección en una próxima actualización.
-      </p>
-    </section>
-  );
 }
 export default function App() {
   return (
@@ -74,7 +63,7 @@ export default function App() {
             <Route path="activos" element={<RoleGuard allowedRoles={["ADMIN", "IT_SUPPORT", "HR", "MANAGER"]}><AssetsPage /></RoleGuard>} />
             <Route path="categorias-activos" element={<RoleGuard allowedRoles={["ADMIN", "IT_SUPPORT"]}><AssetCategoriesPage /></RoleGuard>} />
             <Route path="configuracion" element={<SettingsPage />} />
-            <Route path="*" element={<Unavailable />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>
       </Routes>

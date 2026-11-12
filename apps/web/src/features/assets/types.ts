@@ -1,5 +1,3 @@
-export const ASSET_CATEGORIES: readonly string[] = [];
-
 export type AssetCategory = string;
 
 export const ASSET_STATUSES = ["ACTIVE", "INACTIVE", "LOST"] as const;

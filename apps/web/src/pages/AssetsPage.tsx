@@ -28,7 +28,6 @@ import { assetInput, assetRecord, type ApiAsset, type Category, type EditorValue
 import { AssetDetailsModal } from "../features/assets/components/AssetDetailsModal";
 import { AssetFormModal } from "../features/assets/components/AssetFormModal";
 import { AssetConditionBadge, AssetStatusBadge } from "../features/assets/components/AssetStatusBadge";
-import { getAssetAssignedUserId } from "../features/assets/assetStore";
 import {
   ASSET_CONDITIONS,
   ASSET_CONDITION_LABELS,
@@ -292,7 +291,7 @@ export default function AssetsPage() {
                       <td className="px-5 py-4">
                         <span className="inline-flex max-w-[190px] items-center gap-1.5 text-sm text-slate-600 dark:text-slate-300"><MapPin size={14} className="shrink-0 text-slate-400" aria-hidden="true" /><span className="truncate">{asset.location}</span></span>
                       </td>
-                      <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{getAssetAssignedUserId(asset) ? userNamesById.get(getAssetAssignedUserId(asset)!) ?? "Usuario asignado" : "Sin asignar"}</td>
+                      <td className="px-5 py-4 text-sm text-slate-600 dark:text-slate-300">{asset.assignedUserId ? userNamesById.get(asset.assignedUserId) ?? "Usuario asignado" : "Sin asignar"}</td>
                       <td className="px-5 py-4"><AssetConditionBadge condition={asset.condition} /></td>
                       <td className="px-5 py-4"><AssetStatusBadge status={asset.status} /></td>
                       <td className="px-5 py-4">
@@ -317,7 +316,7 @@ export default function AssetsPage() {
                       <h3 className="mt-2 break-words text-sm font-semibold text-slate-950 dark:text-white">{asset.name}</h3>
                       <p className="mt-1 break-words text-sm text-slate-600 dark:text-slate-400">{asset.model}</p>
                       <div className="mt-3 flex flex-wrap items-center gap-2"><AssetConditionBadge condition={asset.condition} /><span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400"><MapPin size={13} aria-hidden="true" />{asset.location}</span></div>
-                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Asignado a: {getAssetAssignedUserId(asset) ? userNamesById.get(getAssetAssignedUserId(asset)!) ?? "Usuario asignado" : "Sin asignar"}</p>
+                      <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Asignado a: {asset.assignedUserId ? userNamesById.get(asset.assignedUserId) ?? "Usuario asignado" : "Sin asignar"}</p>
                     </div>
                   </div>
                   <div className="mt-3 flex justify-end gap-2">
@@ -347,7 +346,7 @@ export default function AssetsPage() {
       </div>}
 
       {canManageAssets && formOpen && <AssetFormModal key={editingAsset?.id ?? "new-asset"} asset={editingAsset} nextCode={newCode} existingSerialNumbers={assets.filter((item) => item.id !== editingAsset?.id).map((item) => item.serialNumber).filter(Boolean)} onClose={() => { setFormOpen(false); setEditingAsset(null); }} onSave={handleSave} />}
-      {details && <AssetDetailsModal asset={details} assignedUserName={getAssetAssignedUserId(details) ? userNamesById.get(getAssetAssignedUserId(details)!) ?? "Usuario asignado" : "Sin asignar"} readOnly={!canManageAssets} onClose={() => { setDetailsAsset(null); setLinkParams({}); }} onChanged={() => { if (linkedId) linkedAsset.reload(); else if (details) void api.request<ApiAsset>(`/assets/${details.id}`).then(next => setDetailsAsset(current => current?.id === next.id ? assetRecord(next) : current)).catch(() => setNotice({ type: "warning", text: "Actualizá el inventario para consultar los datos más recientes." })); reload(); }} onEdit={openEditForm} />}
+      {details && <AssetDetailsModal asset={details} assignedUserName={details.assignedUserId ? userNamesById.get(details.assignedUserId) ?? "Usuario asignado" : "Sin asignar"} readOnly={!canManageAssets} onClose={() => { setDetailsAsset(null); setLinkParams({}); }} onChanged={() => { if (linkedId) linkedAsset.reload(); else if (details) void api.request<ApiAsset>(`/assets/${details.id}`).then(next => setDetailsAsset(current => current?.id === next.id ? assetRecord(next) : current)).catch(() => setNotice({ type: "warning", text: "Actualizá el inventario para consultar los datos más recientes." })); reload(); }} onEdit={openEditForm} />}
     </div>
   );
 }

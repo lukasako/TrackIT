@@ -66,7 +66,7 @@ npx expo export --platform android --output-dir /tmp/trackit-mobile-android
 npx eas-cli@latest build --platform android --profile preview
 ```
 
-`preview` y `production` generan APK instalable y requieren URL HTTPS e identificador definitivo. `development` genera un cliente de desarrollo. Configurar las variables en el entorno Expo correspondiente antes de compilar, vincular el proyecto existente y conservar las credenciales de firma fuera de Git. La APK y sus pruebas en un dispositivo son entregables pendientes hasta realizar la compilación firmada e instalación real.
+`preview` y `production` generan APK instalable y requieren URL HTTPS e identificador definitivo. `development` genera un cliente de desarrollo. Configurar las variables en el entorno Expo correspondiente antes de compilar, vincular el proyecto existente y conservar las credenciales de firma fuera de Git. La APK 1.0.1 fue instalada y probada por el usuario; conservar el build firmado identificado más abajo para reproducir la entrega.
 
 Las pruebas del cliente cubren transporte MOBILE, almacenamiento de refresh, renovación concurrente, respuestas 401, interrupciones, cambio de servidor/cuenta y logout sin conexión. No sustituyen la validación visual ni los flujos contra PostgreSQL y dispositivos.
 
@@ -78,8 +78,14 @@ La revisión de dependencias corrigió vulnerabilidades compatibles y fija gRPC 
 
 Validaciones previas: integración del cliente contra Spring/PostgreSQL en contenedores descartables, Expo Doctor 20/20, bundle Hermes y generación Android CNG con el JSON local real. Se comprobó proyecto/paquete, `usesCleartextTraffic=false` y `allowBackup=false`.
 
-Validación actual: lint y TypeScript correctos; 13 pruebas aprobadas, incluyendo el manifest Android generado. La prueba contra API aislada se omite cuando ese entorno no está configurado explícitamente. EAS está vinculado y tiene el archivo Android y la API HTTPS en el entorno preview. La instalación en Android y la recepción push real siguen pendientes de validación en dispositivo.
+Validación actual: lint y TypeScript correctos; 13 pruebas aprobadas, incluyendo el manifest Android generado. La prueba contra API aislada se omite cuando ese entorno no está configurado explícitamente. EAS está vinculado y tiene el archivo Android y la API HTTPS en el entorno preview. El usuario confirmó la instalación y el acceso en Android. El 12/11/2026 confirmó también la recepción de un aviso generado desde web y la apertura de la solicitud correspondiente al tocarlo.
 
-APK preview firmada compilada correctamente el 10/11/2026: [build Android en Expo](https://expo.dev/accounts/lukmorales/projects/trackit/builds/2ae90cc2-36d5-4bb0-9b8b-305cc9c9ae6d), desde el commit `4fde52e`. Apunta a la API pública y tiene Firebase Android habilitado. Se descargó y comprobó la integridad ZIP, el manifest, el código DEX y las bibliotecas ARM64. La cuenta EMPLOYEE debe crearse en la API real para validar consultas personales y recibir notificaciones de acciones realizadas por otro usuario. Compilar y verificar el archivo no sustituye la instalación ni la prueba push en un dispositivo físico.
+APK preview firmada compilada correctamente el 10/11/2026: [build Android en Expo](https://expo.dev/accounts/lukmorales/projects/trackit/builds/2ae90cc2-36d5-4bb0-9b8b-305cc9c9ae6d), desde el commit `4fde52e`. Apunta a la API pública y tiene Firebase Android habilitado. Se descargó y comprobó la integridad ZIP, el manifest, el código DEX y las bibliotecas ARM64. La instalación, el acceso con EMPLOYEE y la prueba push se confirmaron posteriormente en un Android físico, según el registro de validación al final de este README.
 
 La revisión visual 1.0.1 (versionCode 2) está disponible en el [build Android de identidad visual](https://expo.dev/accounts/lukmorales/projects/trackit/builds/0b7320ae-6734-4948-a28c-e1715088551a), generado desde `591974b`. Se verificaron el ZIP completo, el manifest binario, el paquete `com.trackit.trackit`, la URL de producción en el bundle y el mismo certificado de firma que la APK anterior. El manifest mantiene `allowBackup=false` y `usesCleartextTraffic=false`. Lint, TypeScript, 13 pruebas y Expo Doctor 20/20 correctos; la integración contra PostgreSQL se omite sin su entorno aislado. La revisión visual en el Android físico corresponde a la prueba de instalación de esta versión.
+
+## Validación manual de push — 12/11/2026
+
+El usuario confirmó en un Android físico con la APK instalada y una cuenta EMPLOYEE que llegó una notificación real generada por la operación indicada desde web y que, al tocarla, se abrió la solicitud correspondiente. El texto del aviso fue genérico. Esta evidencia valida el recorrido backend → FCM → dispositivo → detalle autenticado. No se registraron tokens, credenciales ni contenido privado de la solicitud.
+
+Queda por ejecutar separadamente la matriz completa de primer plano, segundo plano, aplicación cerrada, permiso denegado, cambio de cuenta, logout y rotación de token; la prueba anterior no acredita por sí sola todos esos casos.

@@ -26,7 +26,7 @@ test.beforeAll(async () => withFixtureAdmin(async admin => {
   for (const asset of [assigned, outside]) await admin.request(`/assets/${asset.id}/state`, { method: 'PUT', body: JSON.stringify({ status: 'LOST' }) });
 }));
 async function login(page: BrowserPage, key: string) {
-  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(users[key].role === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);
+  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(users[key].role === 'EMPLOYEE' ? /configuracion$/ : /\/$/);
 }
 test('personal notifications persist read state synchronize badges and open authorized resources', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 }); await login(page, 'EMPLOYEE'); await page.goto('/notificaciones'); await expect(page.getByRole('heading', { name: 'Notificaciones', exact: true })).toBeVisible();

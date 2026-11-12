@@ -31,7 +31,7 @@ test.beforeAll(async () => withFixtureAdmin(async admin => {
   const manager = testClient(env.base); await manager.login(users.MANAGER.email, password); try { approved = await manager.request<RequestDetail>(`/requests/${approved.id}/decision`, { method: 'POST', body: JSON.stringify({ approved: true }) }); } finally { await manager.logout(); }
 }));
 async function login(page: BrowserPage, key: string) {
-  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(users[key].role === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);
+  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(users[key].role === 'EMPLOYEE' ? /configuracion$/ : /\/$/);
 }
 async function receipt(page: BrowserPage, index: number, condition = 'GOOD') {
   const dialog = page.getByRole('dialog', { name: 'Detalle del envío' }); await dialog.getByRole('checkbox', { name: new RegExp(assets[index].code) }).check(); await dialog.getByRole('combobox', { name: `Condición de ${assets[index].code}`, exact: true }).selectOption(condition); await dialog.getByRole('button', { name: 'Confirmar recepción', exact: true }).click();

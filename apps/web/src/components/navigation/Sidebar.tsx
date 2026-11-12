@@ -46,7 +46,7 @@ const navigationGroups: NavigationGroup[] = [
         to: "/",
         icon: Activity,
         end: true,
-        allowedRoles: ["ADMIN", "IT_SUPPORT", "MANAGER"],
+        allowedRoles: ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"],
       },
     ],
   },

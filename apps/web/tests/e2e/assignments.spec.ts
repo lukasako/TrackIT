@@ -14,7 +14,7 @@ async function login(page: BrowserPage, role = 'ADMIN') {
   await page.getByLabel('Correo electrónico', { exact: true }).fill(accounts[role].email);
   await page.getByLabel('Contraseña', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
-  await expect(page).toHaveURL(role.startsWith('EMPLOYEE') ? /configuracion$/ : /usuarios$/);
+  await expect(page).toHaveURL(role.startsWith('EMPLOYEE') ? /configuracion$/ : /\/$/);
 }
 test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'EMPLOYEE_TWO']) {

@@ -26,7 +26,7 @@ test.beforeAll(async () => withFixtureAdmin(async admin => {
   try { selfApproval = await manager.request<RequestDetail>('/requests', { method: 'POST', body: JSON.stringify({ type: 'NEW_ASSET', title: `Propia Manager ${suffix}`, description: 'Equipo para mí', requestedItems: [{ categoryId: category.id, description: 'Equipo', quantity: 1 }] }) }); } finally { await manager.logout(); }
 }));
 async function login(page: BrowserPage, key: string) {
-  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(users[key].role === 'EMPLOYEE' ? /configuracion$/ : /usuarios$/);
+  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(users[key].role === 'EMPLOYEE' ? /configuracion$/ : /\/$/);
 }
 async function startForm(page: BrowserPage, type: string, title: string) {
   await page.goto('/solicitudes'); await page.getByRole('button', { name: 'Nueva solicitud', exact: true }).click(); const form = page.getByRole('dialog', { name: 'Nueva solicitud' });

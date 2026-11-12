@@ -39,8 +39,9 @@ async function login(page: BrowserPage, account: ApiUser, secret = password) {
     .getByRole("button", { name: "Ingresar a Track IT", exact: true })
     .click();
   await expect(page).toHaveURL(
-    account.role === "EMPLOYEE" ? /\/configuracion$/ : /\/usuarios$/,
+    account.role === "EMPLOYEE" ? /\/configuracion$/ : /\/$/,
   );
+  if (account.role !== "EMPLOYEE") await page.goto("/usuarios");
 }
 
 test("admin creates edits changes role and inactivates a persisted user", async ({

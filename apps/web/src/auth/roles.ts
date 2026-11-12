@@ -25,6 +25,6 @@ export function hasAnyRole(
 
 export function getDefaultRoute(roles: readonly Role[]): string {
   return hasAnyRole(roles, ["ADMIN", "IT_SUPPORT", "HR", "MANAGER"])
-    ? "/usuarios"
+    ? "/"
     : "/configuracion";
 }

@@ -256,3 +256,23 @@ test("password changes close the session and permit login only with the new pass
     page.getByRole("heading", { name: "Configuración personal" }),
   ).toBeVisible();
 });
+
+test('unknown and excluded module routes show not found and return to the authorized home', async ({ page }) => {
+  await login(page, accounts.Console);
+  for (const path of ['/pagina-inexistente', '/auditoria', '/reglas-alertas']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'No encontramos esta página', exact: true })).toBeVisible();
+    await expect(page.getByText('Sección temporalmente no disponible', { exact: true })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Volver a mi inicio', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Resumen de operaciones', exact: true })).toBeVisible();
+  }
+  await page.getByRole('banner').getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+  await expect(page).toHaveURL(/iniciar-sesion$/);
+  await login(page, accounts.Team);
+  await page.goto('/pagina-inexistente');
+  await expect(page.getByRole('heading', { name: 'No encontramos esta página', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'No encontramos esta página', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Volver a mi inicio', exact: true }).click();
+  await expect(page).toHaveURL(/configuracion$/);
+});

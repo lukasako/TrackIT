@@ -297,3 +297,18 @@ test('late downloads cannot survive a session change and failed exports are not 
   await assert.rejects(api.downloadCsv('/reports/ASSETS/export'), { code: 'EXPORT_TOO_LARGE' });
   assert.equal(calls, 2);
 });
+
+test('multipart uploads let fetch set its boundary and workbook downloads retain authenticated content checks', async () => {
+  const api = new WebApi(base, (async (url, options) => {
+    if (String(url).endsWith('/login')) return tokens();
+    const headers = new Headers(options?.headers);
+    assert.equal(headers.get('Authorization'), 'Bearer first'); assert.equal(headers.get('X-Trackit-CSRF'), '1');
+    if (String(url).endsWith('/preview')) { assert.equal(headers.has('Content-Type'), false); assert.equal(options?.body instanceof FormData, true); return json({ id: 'batch' }); }
+    assert.equal(headers.get('Accept'), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/json');
+    return new Response(new Uint8Array([80, 75, 3, 4]), { headers: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } });
+  }) as typeof fetch);
+  await api.login('test@example.invalid', 'SecretOnly42!');
+  const form = new FormData(); form.append('file', new Blob(['xlsx']), 'assets.xlsx');
+  await api.request('/asset-imports/preview', { method: 'POST', body: form, headers: { 'Content-Type': 'application/json' } });
+  assert.equal((await api.downloadWorkbook('/asset-imports/template')).size, 4);
+});

@@ -1,0 +1,51 @@
+import { test, expect, type Page as BrowserPage } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
+import { workbook } from '../xlsxFixture';
+import type { ApiUser, Page } from '../../src/features/users/api';
+import type { ApiAsset, Category } from '../../src/features/assets/api';
+import type { ImportBatch, ImportPreview } from '../../src/features/imports/api';
+const password = 'Imports-Only42!'; const suffix = crypto.randomUUID().slice(0, 8); const users: Record<string, ApiUser> = {};
+const headers = ['nombre', 'modelo', 'condicion', 'categoria', 'sede', 'serie', 'ram', 'almacenamiento', 'estado', 'comentarios'];
+let category: Category; let locationId: string; let savedBatch = '';
+test.beforeAll(async () => withFixtureAdmin(async admin => {
+  for (const key of ['ADMIN', 'IT_SUPPORT', 'OTHER_ADMIN', 'HR', 'MANAGER', 'EMPLOYEE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Importaciones ${suffix}`, lastName: key, email: `imports-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER_ADMIN' ? 'ADMIN' : key }) });
+  category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Categoría Excel ${suffix}` }) });
+  const seed = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Sede Excel ${suffix}`, model: 'Modelo sintético', categoryId: category.id, status: 'ACTIVE', condition: 'GOOD', location: { name: `Sede Excel ${suffix}`, type: 'OFFICE', country: 'Argentina', province: 'Prueba', city: 'Prueba', address: 'Dirección sintética 10' } }) }); locationId = seed.locationId;
+  const form = new FormData(); form.append('file', new Blob([new Uint8Array(workbook([headers, ['Lote propio', 'M', 'GOOD']]))]), 'activos.xlsx'); form.append('categoryId', category.id); form.append('locationId', locationId); savedBatch = (await admin.request<ImportPreview>('/asset-imports/preview', { method: 'POST', body: form })).id;
+}));
+async function login(page: BrowserPage, key: string) {
+  await page.goto('/iniciar-sesion'); await page.getByLabel('Correo electrónico', { exact: true }).fill(users[key].email); await page.getByLabel('Contraseña', { exact: true }).fill(password); await page.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click(); await expect(page).toHaveURL(key === 'EMPLOYEE' ? /configuracion$/ : /\/$/);
+}
+async function upload(page: BrowserPage, rows: string[][]) {
+  await page.getByRole('combobox', { name: 'Categoría para el archivo', exact: true }).selectOption(category.id); await page.getByRole('combobox', { name: 'Sede para el archivo', exact: true }).selectOption(locationId);
+  await page.getByLabel('Archivo Excel', { exact: true }).setInputFiles({ name: 'activos.xlsx', mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', buffer: workbook([headers, ...rows]) }); await page.getByRole('button', { name: 'Revisar archivo', exact: true }).click();
+}
+test('support downloads the real template previews without writes and selectively imports valid rows', async ({ page }, info) => withFixtureAdmin(async admin => {
+  const name = `Excel selectivo ${suffix}`; await login(page, 'IT_SUPPORT'); await page.goto('/activos'); await page.getByRole('link', { name: 'Importar Excel', exact: true }).click();
+  const downloadEvent = page.waitForEvent('download'); await page.getByRole('button', { name: 'Descargar plantilla Excel', exact: true }).click(); const file = await downloadEvent; expect(file.suggestedFilename()).toBe('track-it-importacion-activos.xlsx'); expect((await readFile((await file.path())!)).subarray(0, 2).toString()).toBe('PK');
+  await upload(page, [[name, 'M', 'GOOD', '', '', `001-${suffix}`], ['', 'M', 'GOOD'], [`Omitido ${suffix}`, 'M', 'NEW']]); await expect(page.getByText('3 filas · 2 válidas · 1 con errores.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: 'Seleccionar fila 3', exact: true })).toBeDisabled(); await page.getByRole('checkbox', { name: 'Seleccionar fila 4', exact: true }).uncheck(); expect((await admin.request<Page<ApiAsset>>(`/assets?q=${encodeURIComponent(name)}`)).totalElements).toBe(0);
+  await page.screenshot({ path: info.outputPath('importacion-revision.png'), fullPage: true }); await page.getByRole('button', { name: 'Confirmar importación', exact: true }).click(); await expect(page.getByText('1 activos importados · 2 filas omitidas.', { exact: true })).toBeVisible();
+  const created = await admin.request<Page<ApiAsset>>(`/assets?q=${encodeURIComponent(name)}`); expect(created.totalElements).toBe(1); expect(created.items[0]).toMatchObject({ serialNumber: `001-${suffix}`, status: 'ACTIVE', condition: 'GOOD', categoryId: category.id, locationId });
+  await page.reload(); await expect(page.getByText('1 activos importados · 2 filas omitidas.', { exact: true })).toBeVisible(); await page.getByText('Ver filas omitidas', { exact: true }).click(); await expect(page.getByRole('region', { name: 'Revisión de importación', exact: true })).toContainText('no fue seleccionada'); await page.getByRole('button', { name: 'Volver a mis lotes', exact: true }).click(); await expect(page.getByText('Importación completada', { exact: true })).toBeVisible();
+}));
+test('lost preview and confirmation responses recover from owned batches and explicit same-selection retry stays idempotent', async ({ page }, info) => withFixtureAdmin(async admin => {
+  const name = `Excel incierto ${suffix}`; await page.setViewportSize({ width: 390, height: 844 }); await login(page, 'ADMIN'); await page.goto('/activos/importar');
+  await page.route('**/api/v1/asset-imports/preview', async route => { await route.fetch(); await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'INTERNAL_ERROR' }) }); }); await upload(page, [[name, 'M', 'GOOD']]); await expect(page.getByRole('alert')).toContainText('recuperar la carga'); await page.unroute('**/api/v1/asset-imports/preview'); await page.getByRole('button', { name: 'Revisar lote', exact: true }).first().click(); await expect(page.getByText('1 filas · 1 válidas · 0 con errores.', { exact: true })).toBeVisible(); await page.screenshot({ path: info.outputPath('importacion-mobile-revision.png'), fullPage: true });
+  let writes = 0; const bodies: string[] = []; page.on('request', request => { if (request.url().includes('/confirm') && request.method() === 'POST') { writes++; bodies.push(request.postData()!); } });
+  await page.route('**/api/v1/asset-imports/*/confirm', async route => { await route.fetch(); await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'INTERNAL_ERROR' }) }); }); await page.getByRole('button', { name: 'Confirmar importación', exact: true }).click(); await expect(page.getByRole('alert')).toContainText('impide crear duplicados'); expect(writes).toBe(1); await expect(page.getByRole('checkbox', { name: 'Seleccionar fila 2', exact: true })).toBeDisabled(); await page.unroute('**/api/v1/asset-imports/*/confirm'); await page.getByRole('button', { name: 'Reintentar la misma selección', exact: true }).click(); await expect(page.getByText('1 activos importados · 0 filas omitidas.', { exact: true })).toBeVisible(); expect(writes).toBe(2); expect(bodies[0]).toBe(bodies[1]); expect((await admin.request<Page<ApiAsset>>(`/assets?q=${encodeURIComponent(name)}`)).totalElements).toBe(1);
+  await page.screenshot({ path: info.outputPath('importacion-mobile.png'), fullPage: true });
+}));
+test('preview pagination preserves selection and stale references prevent every creation before discard', async ({ page }) => withFixtureAdmin(async admin => {
+  const name = `Excel pendiente ${suffix}`; await login(page, 'ADMIN'); await page.goto('/activos/importar'); await upload(page, Array.from({ length: 22 }, (_, index) => [`${name} ${index}`, 'M', 'GOOD'])); await expect(page.getByText('22 filas seleccionadas · 0 se omitirán.', { exact: true })).toBeVisible(); await page.getByRole('button', { name: 'Más filas', exact: true }).click(); await expect(page.getByText('Página 2 de 2', { exact: true })).toBeVisible(); await page.getByRole('checkbox', { name: 'Seleccionar fila 23', exact: true }).uncheck(); await expect(page.getByText('21 filas seleccionadas · 1 se omitirán.', { exact: true })).toBeVisible();
+  await admin.request(`/asset-categories/${category.id}/status`, { method: 'PUT', body: JSON.stringify({ active: false }) });
+  try { await page.getByRole('button', { name: 'Confirmar importación', exact: true }).click(); await expect(page.getByRole('alert')).toContainText('ya no es válida'); await expect(page.getByRole('button', { name: 'Confirmar importación', exact: true })).toBeDisabled(); expect((await admin.request<Page<ApiAsset>>(`/assets?q=${encodeURIComponent(name)}`)).totalElements).toBe(0); await page.getByRole('button', { name: 'Descartar lote', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Mis lotes de importación', exact: true })).toBeVisible(); }
+  finally { await admin.request(`/asset-categories/${category.id}/status`, { method: 'PUT', body: JSON.stringify({ active: true }) }); }
+}));
+test('import roles and batch ownership hold even for another administrator', async ({ page }) => {
+  const other = testClient(testEnvironment().base); await other.login(users.OTHER_ADMIN.email, password);
+  try { expect((await other.request<Page<ImportBatch>>('/asset-imports')).totalElements).toBe(0); for (const path of [`/asset-imports/${savedBatch}`, `/asset-imports/${savedBatch}/result`]) await expect(other.request(path)).rejects.toMatchObject({ status: 404 }); } finally { await other.logout(); }
+  for (const key of ['HR', 'MANAGER', 'EMPLOYEE']) { const client = testClient(testEnvironment().base); await client.login(users[key].email, password); try { await expect(client.request('/asset-imports')).rejects.toMatchObject({ status: 403 }); await expect(client.downloadWorkbook('/asset-imports/template')).rejects.toMatchObject({ status: 403 }); } finally { await client.logout(); } }
+  await login(page, 'HR'); await page.goto('/activos/importar'); await expect(page).toHaveURL(/acceso-denegado$/);
+});

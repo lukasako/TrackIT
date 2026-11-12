@@ -1,6 +1,8 @@
 package com.trackit.api.imports
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import jakarta.validation.constraints.Min
+import jakarta.validation.constraints.Max
 import jakarta.validation.Valid
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpHeaders
@@ -19,6 +21,9 @@ import java.util.UUID
 @SecurityRequirement(name="bearerAuth")
 @PreAuthorize("hasAnyRole('ADMIN','IT_SUPPORT')")
 class AssetImportController(private val service:AssetImportService) {
+    @GetMapping
+    fun batches(@AuthenticationPrincipal jwt:Jwt,@RequestParam(defaultValue="0") @Min(0) page:Int,
+        @RequestParam(defaultValue="20") @Min(1) @Max(100) size:Int)=ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(service.list(UUID.fromString(jwt.subject),page,size))
     @GetMapping("/template")
     fun template(@AuthenticationPrincipal jwt:Jwt):ResponseEntity<ByteArray> = ResponseEntity.ok().cacheControl(CacheControl.noStore())
         .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))

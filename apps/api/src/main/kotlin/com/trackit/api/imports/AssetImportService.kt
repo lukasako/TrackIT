@@ -1,6 +1,7 @@
 package com.trackit.api.imports
 
 import com.trackit.api.exception.ApiFailure
+import com.trackit.api.identity.PageResponse
 import com.trackit.api.identity.IdentityWriteLock
 import com.trackit.api.inventory.*
 import com.trackit.api.traceability.AuditEntityType
@@ -19,6 +20,16 @@ import java.util.UUID
 class AssetImportService(private val jdbc:JdbcTemplate,private val excel:ExcelInventoryFile,private val access:InventoryAccess,
     private val lock:IdentityWriteLock,private val assets:AssetService,private val validator:Validator,
     private val trace:InventoryTrace,private val mapper:ObjectMapper,private val clock:Clock) {
+    @Transactional(readOnly=true)
+    fun list(actorId:UUID,page:Int,size:Int):PageResponse<ImportBatchSummary> {
+        access.manager(actorId)
+        inventoryPage(page,size,"createdAt","desc",mapOf("createdAt" to "createdAt"))
+        val total=requireNotNull(jdbc.queryForObject("select count(*) from trackit.asset_import_batches where user_id=?",Long::class.java,actorId))
+        val rows=jdbc.query("select *,case when status='COMPLETED' then cardinality(selected_rows) end imported_count from trackit.asset_import_batches where user_id=? order by created_at desc,id desc limit ? offset ?",{r,_ ->
+            ImportBatchSummary(r.getObject("id",UUID::class.java),r.getString("status"),r.getTimestamp("created_at").toInstant(),r.getTimestamp("expires_at").toInstant(),r.getInt("total_rows"),r.getInt("valid_rows"),(r.getObject("imported_count") as? Number)?.toInt())
+        },actorId,size,page.toLong()*size)
+        return PageResponse(rows,page,size,total,((total+size-1)/size).toInt())
+    }
     @Transactional(readOnly=true)
     fun template(actorId:UUID):ByteArray { access.manager(actorId);return excel.template() }
     @Transactional

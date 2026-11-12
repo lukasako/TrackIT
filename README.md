@@ -62,7 +62,7 @@ node apps/api/scripts/configure-local-env.mjs
 docker compose up --build -d --wait
 ```
 
-El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web integra autenticación, usuarios/roles, seguridad personal, activos, categorías, asignaciones, devoluciones, ingresos, egresos, solicitudes, aprobaciones, envíos, notificaciones, alertas y dashboard con la API; los módulos restantes se habilitan por etapas. Mobile consulta la API personal autenticada mediante su configuración por entorno.
+El comando de configuración se ejecuta antes de Docker Compose. Conserva los valores existentes de `.env`. El administrador inicial se crea con `sh apps/api/scripts/create-admin.sh`, siguiendo el README de la API. Web y mobile se ejecutan fuera de Docker. La web integra autenticación, usuarios/roles, seguridad personal, activos, categorías, asignaciones, devoluciones, ingresos, egresos, solicitudes, aprobaciones, envíos, notificaciones, alertas, dashboard y mapa de ubicaciones con la API; los módulos restantes se habilitan por etapas. Mobile consulta la API personal autenticada mediante su configuración por entorno.
 
 ## Ejecutar la aplicación mobile
 

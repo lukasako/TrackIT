@@ -1,10 +1,16 @@
 # Track IT Web
 
-Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos, categorías, asignaciones, devoluciones, onboarding, offboarding, solicitudes, aprobaciones, envíos, seguimiento, notificaciones, alertas y dashboard. El diseño responsive y los temas claro/oscuro se conservan.
+Aplicación administrativa React. La integración incluye sesión WEB real, usuarios y roles, perfil propio, cambio de contraseña, gestión de sesiones, activos, categorías, asignaciones, devoluciones, onboarding, offboarding, solicitudes, aprobaciones, envíos, seguimiento, notificaciones, alertas, dashboard y mapa de ubicaciones. El diseño responsive y los temas claro/oscuro se conservan.
 
 ## Estado de integración
 
 El panel operativo es el inicio de ADMIN/Soporte/HR/Manager y consulta `/dashboard`. Muestra métricas, distribuciones y seguimiento calculados en una instantánea consistente del servidor; no genera tendencias ni porcentajes de crecimiento. Cada tarjeta explica su alcance: HR consulta solicitudes propias y Manager combina equipo directo con consultas propias donde corresponde. EMPLOYEE conserva su inicio personal, sin solicitar métricas administrativas. Las fechas de vencimiento se calculan en UTC. Hay estados de carga, error, reintento y ausencia de registros; los fallos no se convierten en contadores cero. El panel se actualiza al volver a la pestaña y cada minuto mientras está visible, además del botón manual.
+
+Mapa de ubicaciones consulta registros y totales filtrados en `/map`, con búsqueda y paginación en el servidor. ADMIN/Soporte/HR consultan globalmente; Manager solo usuarios y activos de su equipo directo y EMPLOYEE no accede. El detalle permite consultar los activos actualmente asignados al usuario seleccionado. Los activos asignados muestran la ubicación registrada de su usuario y los demás su ubicación base. Se distinguen registros sin coordenadas, direcciones ausentes y errores de consulta. Los totales no se calculan sobre una página parcial.
+
+El mapa usa únicamente coordenadas persistidas y válidas; no estima posiciones por ciudad, no geocodifica direcciones ni consulta GPS. Los formularios de usuarios y nuevas ubicaciones base permiten ingresar latitud/longitud opcionales, validando el par y sus rangos. Cambiar la dirección del usuario limpia las coordenadas anteriores; se pueden volver a ingresar para la dirección nueva. Editar otros datos conserva las coordenadas. Para reemplazar la ubicación base de un activo se selecciona una ubicación existente o se registra una nueva.
+
+OpenStreetMap se carga al pulsar “Mostrar mapa” o abrir el enlace externo; solo se envían coordenadas, sin nombres, correos, direcciones ni tokens. El iframe utiliza `no-referrer` y la CSP de producción habilita exclusivamente `https://www.openstreetmap.org` como origen de marcos. La consulta de registros y direcciones sigue funcionando si el proveedor del mapa no está disponible. No se requieren claves de Google Maps.
 
 Usuarios usa la API para búsqueda, filtros, paginación y totales. Permite altas con contraseña inicial, edición, cambio de rol único, inactivación y reactivación. Los cambios se guardan en PostgreSQL; no se usan stores del navegador para estas operaciones. El cambio de rol es una acción independiente de la edición de datos. Un cambio del propio rol cierra la sesión web para volver a ingresar con los nuevos permisos.
 
@@ -102,7 +108,7 @@ npx playwright install chromium
 npm run test:full
 ```
 
-`check` ejecuta lint, compilación TypeScript/Vite y 18 pruebas del cliente. La prueba de integración se omite si no se habilitó expresamente un entorno aislado. La suite cubre transporte WEB, configuración de URL, renovación concurrente, StrictMode, respuestas tardías, errores de red, logout, permisos de Soporte y adaptación de ubicaciones. Al cambiar una dirección se descartan coordenadas anteriores para evitar ubicaciones incorrectas.
+`check` ejecuta lint, compilación TypeScript/Vite y 20 pruebas del cliente. La prueba de integración se omite si no se habilitó expresamente un entorno aislado. La suite cubre transporte WEB, configuración de URL, renovación concurrente, StrictMode, respuestas tardías, errores de red, logout, permisos de Soporte y adaptación de ubicaciones. Al cambiar una dirección se descartan coordenadas anteriores para evitar ubicaciones incorrectas.
 
 `test:full` requiere Docker Compose, Python 3, Node/npm y puertos locales 18081 y 5173 libres. Construye API y PostgreSQL descartables, crea un ADMIN de prueba con contraseña aleatoria sin imprimirla, ejecuta integración REST y pruebas reales de navegador, y elimina sus contenedores y datos al finalizar o fallar. Usa exclusivamente `compose.test.yaml` y un nombre de proyecto nuevo; no utiliza producción ni sus credenciales. Para usar Chrome ya instalado en lugar de Chromium descargado:
 
@@ -114,7 +120,7 @@ Playwright prueba altas, edición, rol único, estados, persistencia al recargar
 
 `test:integration` y `test:e2e` pueden usarse por separado con `TRACKIT_TEST_ISOLATED=true`, `TRACKIT_TEST_API_URL` HTTP de loopback terminada en `/api/v1` y `TRACKIT_TEST_ADMIN_EMAIL`/`TRACKIT_TEST_ADMIN_PASSWORD` del entorno descartable. Crean usuarios sintéticos y cambian estados y contraseñas: no ejecutarlos contra una base con datos reales, aunque sea local.
 
-Validación realizada: lint sin advertencias, build, 18 pruebas del cliente, integración real contra Spring/PostgreSQL y veintitrés escenarios de Chrome. El dashboard incluye pruebas de alcance por rol, recuperación de errores y ausencia de datos simulados. Los siguientes bloques pendientes son mapas, reportes/exportación, importación Excel y referencias/comentarios de activos.
+Validación realizada: lint sin advertencias, build, 20 pruebas del cliente, integración real contra Spring/PostgreSQL y veintiséis escenarios de Chrome. El dashboard incluye pruebas de alcance por rol, recuperación de errores y ausencia de datos simulados. Mapas verifica alcance global/equipo, acceso directo a recursos ajenos rechazado, filtros y totales completos, paginación, ubicaciones de activos asignados, coordenadas cero, guardado desde ambos formularios, limpieza al cambiar dirección y recuperación de errores. La publicación HTTPS local verifica además que la CSP permita únicamente el proveedor de mapa configurado y que el iframe pueda cargar bajo esas cabeceras. Los siguientes bloques pendientes son reportes/exportación, importación Excel y referencias/comentarios de activos.
 
 ## Limpieza de versiones anteriores
 
@@ -167,3 +173,5 @@ TRACKIT_TEST_ALERTS_ENABLED=true TRACKIT_TEST_BROWSER_CHANNEL=chrome npm --prefi
 ```
 
 El flag habilita exclusivamente el evaluador de la API descartable y reduce su intervalo a un segundo durante la prueba. FCM continúa deshabilitado. Sin el flag, la prueba que depende del evaluador se omite explícitamente. Para probar solo este bloque se puede agregar `-- notifications.spec.ts`. La validación de 20 escenarios se realizó con el evaluador habilitado.
+
+La ejecución completa de navegador se divide por defecto en dos particiones, cada una con API y PostgreSQL nuevos y descartables. Esto evita agotar el límite real de login desde la IP compartida de las pruebas a medida que crece la suite, sin ampliar límites ni desactivar protecciones. Si se pasan filtros o argumentos de Playwright, se usa un único entorno para esa selección.

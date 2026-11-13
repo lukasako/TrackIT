@@ -20,6 +20,8 @@ repositories {
 }
 
 dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.eclipse.angus:angus-mail")
     implementation("org.apache.poi:poi-ooxml:6.0.0")
     implementation("com.google.firebase:firebase-admin:9.11.0")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")

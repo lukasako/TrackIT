@@ -1,0 +1,18 @@
+services:
+  api:
+    environment:
+      MAIL_ENABLED: 'true'
+      MAIL_SMTP_HOST: ${MAIL_SMTP_HOST:-smtp.envialosimple.email}
+      MAIL_SMTP_PORT: ${MAIL_SMTP_PORT:-587}
+      MAIL_SMTP_USERNAME: ${MAIL_SMTP_USERNAME:?Falta MAIL_SMTP_USERNAME}
+      MAIL_SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      MAIL_FROM: ${MAIL_FROM:?Falta MAIL_FROM}
+      MAIL_WEB_ORIGIN: https://${WEB_DOMAIN:-trackit.uno}
+      MAIL_MONTHLY_LIMIT: ${MAIL_MONTHLY_LIMIT:-1000}
+      MAIL_HOURLY_LIMIT: ${MAIL_HOURLY_LIMIT:-100}
+      MAIL_STOP_AT: ${MAIL_STOP_AT:-}
+    secrets: [smtp_password]
+
+secrets:
+  smtp_password:
+    file: ${SMTP_CREDENTIALS_FILE:?Falta SMTP_CREDENTIALS_FILE externo}

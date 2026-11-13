@@ -58,6 +58,17 @@ management:
           include: readinessState,db
 
 trackit:
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    host: ${MAIL_SMTP_HOST:smtp.envialosimple.email}
+    port: ${MAIL_SMTP_PORT:587}
+    username: ${MAIL_SMTP_USERNAME:}
+    password-file: ${MAIL_SMTP_PASSWORD_FILE:}
+    from: ${MAIL_FROM:}
+    web-origin: ${MAIL_WEB_ORIGIN:}
+    monthly-limit: ${MAIL_MONTHLY_LIMIT:1000}
+    hourly-limit: ${MAIL_HOURLY_LIMIT:100}
+    stop-at: ${MAIL_STOP_AT:}
   alerts:
     enabled: ${ALERTS_ENABLED:true}
   push:

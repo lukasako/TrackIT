@@ -42,6 +42,7 @@ values = {
     'FCM_PROJECT_ID': 'trackit-dv',
     'FCM_CREDENTIALS_FILE': '',
     'PRODUCTION_PUSH_ENABLED': 'false',
+    'PRODUCTION_MAIL_ENABLED': 'false',
 }
 fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, 'w') as destination:

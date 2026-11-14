@@ -1,0 +1,26 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources
+> Task :processTestResources NO-SOURCE
+
+> Task :compileKotlin
+w: file:///workspace/src/main/kotlin/com/trackit/api/imports/ExcelInventoryFile.kt:26:48 'val externalLinksTable: (Mutable)List<ExternalLinksTable!>!' is deprecated. Deprecated in Java.
+w: file:///workspace/src/main/kotlin/com/trackit/api/notifications/NotificationJobs.kt:33:71 'fun setToken(p0: String!): Message.Builder!' is deprecated. Deprecated in Java.
+
+> Task :compileJava NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :test
+
+UserAccountPolicyTest > allows deactivation when another active administrator remains() PASSED
+
+UserAccountPolicyTest > rejects deactivation of the last active administrator() PASSED
+
+BUILD SUCCESSFUL in 20s
+5 actionable tasks: 5 executed

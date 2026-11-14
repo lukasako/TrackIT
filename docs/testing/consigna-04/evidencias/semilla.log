@@ -1,0 +1,17 @@
+INSERT 0 50
+INSERT 0 50
+INSERT 0 1
+INSERT 0 1
+INSERT 0 10000
+INSERT 0 30000
+ANALYZE
+ANALYZE
+ANALYZE
+       ?column?        | count 
+-----------------------+-------
+ usuarios              |    51
+ activos               | 10000
+ asignaciones          | 30000
+ asignaciones_abiertas | 10000
+(4 rows)
+

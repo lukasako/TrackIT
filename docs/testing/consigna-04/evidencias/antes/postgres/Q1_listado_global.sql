@@ -1,0 +1,1 @@
+EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM trackit.asset_assignments ORDER BY assigned_at DESC,id DESC LIMIT 20;

@@ -1,0 +1,14 @@
+{
+  "Q1_listado_global": {
+    "mediana_ms": 0.028,
+    "plan": "Limit"
+  },
+  "Q2_listado_abiertas": {
+    "mediana_ms": 0.025,
+    "plan": "Limit"
+  },
+  "Q3_conteo_abiertas_usuario": {
+    "mediana_ms": 0.04,
+    "plan": "Aggregate"
+  }
+}

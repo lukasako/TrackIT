@@ -1,0 +1,66 @@
+ Image trackit-tp4-regression-api-test Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 578B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 857B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69
+#3 ...
+
+#4 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69
+#3 DONE 1.3s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 72B done
+#5 DONE 0.0s
+
+#6 [build 1/8] FROM docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69
+#6 resolve docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69 0.0s done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 14.05kB 0.0s done
+#7 DONE 0.0s
+
+#8 [build 5/8] COPY settings.gradle.kts build.gradle.kts gradle.properties ./
+#8 CACHED
+
+#9 [build 4/8] COPY gradle ./gradle
+#9 CACHED
+
+#10 [build 7/8] COPY src ./src
+#10 CACHED
+
+#11 [build 2/8] WORKDIR /workspace
+#11 CACHED
+
+#12 [build 6/8] RUN chmod +x gradlew
+#12 CACHED
+
+#13 [build 3/8] COPY gradlew gradlew.bat ./
+#13 CACHED
+
+#14 [build 8/8] RUN ./gradlew bootJar -x test --no-daemon
+#14 CACHED
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 12.6s done
+#15 exporting manifest sha256:a37dc0a4ee4973cba8f71d62c3640b00d9028968aea6faa0e83a77a723478a45 done
+#15 exporting config sha256:4cc1705d60f1b21384fca06f4ffee1197de1e3f6d80f65c852a9dcecf875c2ca done
+#15 exporting attestation manifest sha256:9d633dc8c46421e2362eaa222a10975562124c9323db35af7cf0769b50d711fa done
+#15 exporting manifest list sha256:54cf01731369c2adc496a9dcc02888bff1662ac3feed1e6fafdfdea35fe75fcf done
+#15 naming to docker.io/library/trackit-tp4-regression-api-test:latest done
+#15 unpacking to docker.io/library/trackit-tp4-regression-api-test:latest
+#15 unpacking to docker.io/library/trackit-tp4-regression-api-test:latest 3.6s done
+#15 DONE 16.2s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image trackit-tp4-regression-api-test Built 

@@ -1,0 +1,13 @@
+services:
+  db-test:
+    cpus: 1.0
+    mem_limit: 512m
+  api-test:
+    build:
+      context: ./apps/api
+      target: runtime
+    image: trackit-tp4-api:local
+    cpus: 2.0
+    mem_limit: 1024m
+    ports:
+      - "127.0.0.1:18084:8080"

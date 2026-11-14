@@ -1,0 +1,135 @@
+ Container trackit-tp4-regression-execution Creating 
+ Container trackit-tp4-regression-execution Created 
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources
+> Task :processTestResources NO-SOURCE
+
+> Task :compileKotlin
+w: file:///workspace/src/main/kotlin/com/trackit/api/imports/ExcelInventoryFile.kt:26:48 'val externalLinksTable: (Mutable)List<ExternalLinksTable!>!' is deprecated. Deprecated in Java.
+w: file:///workspace/src/main/kotlin/com/trackit/api/notifications/NotificationJobs.kt:33:71 'fun setToken(p0: String!): Message.Builder!' is deprecated. Deprecated in Java.
+
+> Task :compileJava NO-SOURCE
+> Task :classes
+> Task :jar
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :test
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [1] scenario = "same-recipient" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [2] scenario = "inactive-recipient" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [3] scenario = "lost-asset" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [4] scenario = "invalid-location" PASSED
+
+AssignmentIntegrationTest > invalid batches and client controlled assignment metadata are rejected() PASSED
+
+AssignmentIntegrationTest > concurrent returns record only one receiver and one return event() PASSED
+
+AssignmentIntegrationTest > batch assignment preserves requested order and creates all records() PASSED
+
+AssignmentIntegrationTest > inactive classification does not invalidate an existing assets assignment eligibility() PASSED
+
+AssignmentIntegrationTest > recipient inactivation and assignment agree on a transactional order() PASSED
+
+AssignmentIntegrationTest > list filters search and asset history paginate without losing returned records() PASSED
+
+AssignmentIntegrationTest > return followed by new assignment keeps previous identity condition and dates() PASSED
+
+AssignmentIntegrationTest > operators assign return update received condition and retain assignment history(String) > [1] role = "ADMIN" PASSED
+
+AssignmentIntegrationTest > operators assign return update received condition and retain assignment history(String) > [2] role = "IT_SUPPORT" PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [1] role = ADMIN PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [2] role = IT_SUPPORT PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [3] role = HR PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [4] role = MANAGER PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [5] role = EMPLOYEE PASSED
+
+AssignmentIntegrationTest > two operators competing for one asset create exactly one active assignment and event() PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [1] query = "page=-1" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [2] query = "size=0" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [3] query = "size=101" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [4] query = "sort=passwordHash" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [5] query = "direction=invalid" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [6] query = "status=LOST" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [7] query = "assetId=invalid" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [8] query = "userId=invalid" PASSED
+
+AssignmentIntegrationTest > future movements cannot be silently backdated by the server() PASSED
+
+AssignmentIntegrationTest > batch failure rolls back earlier assignments asset timestamps and events(String) > [1] scenario = "unavailable" PASSED
+
+AssignmentIntegrationTest > batch failure rolls back earlier assignments asset timestamps and events(String) > [2] scenario = "already-assigned" PASSED
+
+AssignmentIntegrationTest > batch failure rolls back earlier assignments asset timestamps and events(String) > [3] scenario = "missing" PASSED
+
+AssignmentIntegrationTest > inactive recipients cannot receive new assets and can return previous assets() PASSED
+
+AssignmentIntegrationTest > invalid return input leaves assignment open and preserves current condition() PASSED
+
+AssignmentIntegrationTest > unknown recipient or asset cannot create partial assignments or events() PASSED
+
+AssignmentIntegrationTest > concurrent reassignment attempts never close the winners new assignment() PASSED
+
+AssignmentIntegrationTest > nonactive assets cannot be assigned but their existing assignments can be returned(String) > [1] state = "INACTIVE" PASSED
+
+AssignmentIntegrationTest > nonactive assets cannot be assigned but their existing assignments can be returned(String) > [2] state = "LOST" PASSED
+
+AssignmentIntegrationTest > assignment history cannot be edited or physically deleted through API() PASSED
+
+AssignmentIntegrationTest > operational state changes serialize with assignment creation() PASSED
+
+AssignmentIntegrationTest > atomic reassignment closes previous record and opens new one with received condition() PASSED
+
+AssignmentIntegrationTest > anonymous operations require authentication() PASSED
+
+AssignmentIntegrationTest > nonoperators cannot read assignments or mutate them even with known own identifiers(String) > [1] role = "HR" PASSED
+
+AssignmentIntegrationTest > nonoperators cannot read assignments or mutate them even with known own identifiers(String) > [2] role = "MANAGER" PASSED
+
+AssignmentIntegrationTest > nonoperators cannot read assignments or mutate them even with known own identifiers(String) > [3] role = "EMPLOYEE" PASSED
+
+BackendFoundationTest > migration persists exactly the five approved roles in PostgreSQL() PASSED
+
+BackendFoundationTest > migration history validates and a second migration run applies nothing() PASSED
+
+BackendFoundationTest > business and management routes remain closed without authentication() PASSED
+
+BackendFoundationTest > health endpoints expose status without database details() PASSED
+
+BackendFoundationTest > database rejects duplicate and unsupported role names() PASSED
+
+BackendFoundationTest > runtime account cannot create tables or modify migration history() PASSED
+
+2026-11-14T20:54:44.350Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-14T20:54:44.351Z  INFO 284 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-14T20:54:44.356Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-14T20:54:44.357Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-14T20:54:44.359Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+2026-11-14T20:54:44.364Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-14T20:54:44.365Z  INFO 284 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-14T20:54:44.367Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-14T20:54:44.367Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-11-14T20:54:44.369Z  INFO 284 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+
+BUILD SUCCESSFUL in 1m 9s
+5 actionable tasks: 5 executed

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.BackendFoundationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-11-14T20:54:44.246Z" hostname="a43710f88ea5" time="0.087">
+  <properties/>
+  <testcase name="migration persists exactly the five approved roles in PostgreSQL()" classname="com.trackit.api.BackendFoundationTest" time="0.02"/>
+  <testcase name="migration history validates and a second migration run applies nothing()" classname="com.trackit.api.BackendFoundationTest" time="0.028"/>
+  <testcase name="business and management routes remain closed without authentication()" classname="com.trackit.api.BackendFoundationTest" time="0.009"/>
+  <testcase name="health endpoints expose status without database details()" classname="com.trackit.api.BackendFoundationTest" time="0.017"/>
+  <testcase name="database rejects duplicate and unsupported role names()" classname="com.trackit.api.BackendFoundationTest" time="0.007"/>
+  <testcase name="runtime account cannot create tables or modify migration history()" classname="com.trackit.api.BackendFoundationTest" time="0.003"/>
+  <system-out><![CDATA[2026-11-14T20:54:43.450Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.BackendFoundationTest]: BackendFoundationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-14T20:54:43.451Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.BackendFoundationTest
+2026-11-14T20:54:43.452Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.BackendFoundationTest]: BackendFoundationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-14T20:54:43.452Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.BackendFoundationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-14T20:54:43.465Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.trackit.api.BackendFoundationTest    : Starting BackendFoundationTest using Java 21.0.13 with PID 284 (started by root in /workspace)
+2026-11-14T20:54:43.465Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.trackit.api.BackendFoundationTest    : No active profile set, falling back to 1 default profile: "default"
+2026-11-14T20:54:43.553Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-14T20:54:43.563Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 9 ms. Found 24 JPA repository interfaces.
+2026-11-14T20:54:43.632Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-14T20:54:43.633Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-14T20:54:43.633Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-14T20:54:43.647Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 181 ms
+2026-11-14T20:54:43.679Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-14T20:54:43.686Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.003s)
+2026-11-14T20:54:43.691Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": 15
+2026-11-14T20:54:43.691Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "trackit" is up to date. No migration necessary.
+2026-11-14T20:54:43.699Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-14T20:54:43.709Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-14T20:54:43.710Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-11-14T20:54:43.713Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@472bc0b7
+2026-11-14T20:54:43.713Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-11-14T20:54:43.715Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-14T20:54:43.783Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-14T20:54:43.791Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-14T20:54:44.235Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-14T20:54:44.242Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 38289 (http) with context path '/'
+2026-11-14T20:54:44.246Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.trackit.api.BackendFoundationTest    : Started BackendFoundationTest in 0.791 seconds (process running for 44.784)
+2026-11-14T20:54:44.247Z  WARN 284 --- [trackit-assignment-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-14T20:54:44.272Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-14T20:54:44.277Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.002s)
+2026-11-14T20:54:44.285Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-14T20:54:44.290Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.002s)
+2026-11-14T20:54:44.294Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": 15
+2026-11-14T20:54:44.294Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "trackit" is up to date. No migration necessary.
+2026-11-14T20:54:44.299Z  INFO 284 --- [trackit-assignment-tests] [o-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-14T20:54:44.299Z  INFO 284 --- [trackit-assignment-tests] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-14T20:54:44.300Z  INFO 284 --- [trackit-assignment-tests] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

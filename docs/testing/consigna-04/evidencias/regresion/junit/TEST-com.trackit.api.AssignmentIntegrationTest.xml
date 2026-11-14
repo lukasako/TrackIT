@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.AssignmentIntegrationTest" tests="44" skipped="0" failures="0" errors="0" timestamp="2026-11-14T20:54:04.585Z" hostname="a43710f88ea5" time="38.861">
+  <properties/>
+  <testcase name="[1] scenario = &quot;same-recipient&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="1.656"/>
+  <testcase name="[2] scenario = &quot;inactive-recipient&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.988"/>
+  <testcase name="[3] scenario = &quot;lost-asset&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.992"/>
+  <testcase name="[4] scenario = &quot;invalid-location&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.981"/>
+  <testcase name="invalid batches and client controlled assignment metadata are rejected()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.82"/>
+  <testcase name="concurrent returns record only one receiver and one return event()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.233"/>
+  <testcase name="batch assignment preserves requested order and creates all records()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.017"/>
+  <testcase name="inactive classification does not invalidate an existing assets assignment eligibility()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.727"/>
+  <testcase name="recipient inactivation and assignment agree on a transactional order()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.218"/>
+  <testcase name="list filters search and asset history paginate without losing returned records()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.07"/>
+  <testcase name="return followed by new assignment keeps previous identity condition and dates()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.013"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="1.009"/>
+  <testcase name="[2] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="1.024"/>
+  <testcase name="[1] role = ADMIN" classname="com.trackit.api.AssignmentIntegrationTest" time="0.97"/>
+  <testcase name="[2] role = IT_SUPPORT" classname="com.trackit.api.AssignmentIntegrationTest" time="0.971"/>
+  <testcase name="[3] role = HR" classname="com.trackit.api.AssignmentIntegrationTest" time="0.966"/>
+  <testcase name="[4] role = MANAGER" classname="com.trackit.api.AssignmentIntegrationTest" time="0.971"/>
+  <testcase name="[5] role = EMPLOYEE" classname="com.trackit.api.AssignmentIntegrationTest" time="0.97"/>
+  <testcase name="two operators competing for one asset create exactly one active assignment and event()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.199"/>
+  <testcase name="[1] query = &quot;page=-1&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.486"/>
+  <testcase name="[2] query = &quot;size=0&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.484"/>
+  <testcase name="[3] query = &quot;size=101&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.482"/>
+  <testcase name="[4] query = &quot;sort=passwordHash&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.479"/>
+  <testcase name="[5] query = &quot;direction=invalid&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.481"/>
+  <testcase name="[6] query = &quot;status=LOST&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.482"/>
+  <testcase name="[7] query = &quot;assetId=invalid&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.482"/>
+  <testcase name="[8] query = &quot;userId=invalid&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.481"/>
+  <testcase name="future movements cannot be silently backdated by the server()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.731"/>
+  <testcase name="[1] scenario = &quot;unavailable&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.724"/>
+  <testcase name="[2] scenario = &quot;already-assigned&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.734"/>
+  <testcase name="[3] scenario = &quot;missing&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.72"/>
+  <testcase name="inactive recipients cannot receive new assets and can return previous assets()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.733"/>
+  <testcase name="invalid return input leaves assignment open and preserves current condition()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.748"/>
+  <testcase name="unknown recipient or asset cannot create partial assignments or events()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.727"/>
+  <testcase name="concurrent reassignment attempts never close the winners new assignment()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.743"/>
+  <testcase name="[1] state = &quot;INACTIVE&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.75"/>
+  <testcase name="[2] state = &quot;LOST&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.749"/>
+  <testcase name="assignment history cannot be edited or physically deleted through API()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.746"/>
+  <testcase name="operational state changes serialize with assignment creation()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.194"/>
+  <testcase name="atomic reassignment closes previous record and opens new one with received condition()" classname="com.trackit.api.AssignmentIntegrationTest" time="1.93"/>
+  <testcase name="anonymous operations require authentication()" classname="com.trackit.api.AssignmentIntegrationTest" time="0.013"/>
+  <testcase name="[1] role = &quot;HR&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.98"/>
+  <testcase name="[2] role = &quot;MANAGER&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.971"/>
+  <testcase name="[3] role = &quot;EMPLOYEE&quot;" classname="com.trackit.api.AssignmentIntegrationTest" time="0.975"/>
+  <system-out><![CDATA[20:54:00.022 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.trackit.api.AssignmentIntegrationTest]: AssignmentIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:54:00.085 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.AssignmentIntegrationTest
+20:54:00.121 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.trackit.api.AssignmentIntegrationTest]: AssignmentIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+20:54:00.123 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.AssignmentIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-14T20:54:00.437Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.AssignmentIntegrationTest  : Starting AssignmentIntegrationTest using Java 21.0.13 with PID 284 (started by root in /workspace)
+2026-11-14T20:54:00.437Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.AssignmentIntegrationTest  : No active profile set, falling back to 1 default profile: "default"
+2026-11-14T20:54:00.889Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-14T20:54:00.928Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 34 ms. Found 24 JPA repository interfaces.
+2026-11-14T20:54:01.217Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-14T20:54:01.224Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-14T20:54:01.225Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-14T20:54:01.248Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 803 ms
+2026-11-14T20:54:01.475Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-14T20:54:01.496Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "trackit"."flyway_schema_history" does not exist yet
+2026-11-14T20:54:01.498Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.008s)
+2026-11-14T20:54:01.509Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "trackit"."flyway_schema_history" ...
+2026-11-14T20:54:01.541Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": << Empty Schema >>
+2026-11-14T20:54:01.544Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "1 - create role catalog"
+2026-11-14T20:54:01.554Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "2 - create identity inventory and traceability"
+2026-11-14T20:54:01.569Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "3 - create revocable auth sessions"
+2026-11-14T20:54:01.575Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "4 - add user employment fields"
+2026-11-14T20:54:01.578Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "5 - add inventory integrity"
+2026-11-14T20:54:01.579Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : +--------+
+| setval |
++--------+
+| 1      |
++--------+
+
+2026-11-14T20:54:01.582Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "6 - add category lifecycle"
+2026-11-14T20:54:01.585Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "7 - create employee lifecycles"
+2026-11-14T20:54:01.598Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "8 - create requests and approvals"
+2026-11-14T20:54:01.605Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "9 - extend request contract"
+2026-11-14T20:54:01.606Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : +--------+
+| setval |
++--------+
+| 1      |
++--------+
+
+2026-11-14T20:54:01.614Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "10 - create shipments and partial receipts"
+2026-11-14T20:54:01.625Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "11 - create notifications alerts and push"
+2026-11-14T20:54:01.632Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "12 - create asset import batches and document notes"
+2026-11-14T20:54:01.636Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "13 - unify asset renewal dates"
+2026-11-14T20:54:01.642Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "14 - create email delivery outbox"
+2026-11-14T20:54:01.645Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "15 - index assignment listing and open user counts"
+2026-11-14T20:54:01.648Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 15 migrations to schema "trackit", now at version v15 (execution time 00:00.051s)
+2026-11-14T20:54:01.695Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-14T20:54:01.717Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-11-14T20:54:01.894Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-14T20:54:01.908Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-14T20:54:01.918Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@674b2703
+2026-11-14T20:54:01.918Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-14T20:54:01.943Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-14T20:54:02.473Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-14T20:54:02.503Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-14T20:54:02.673Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-14T20:54:04.511Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-14T20:54:04.546Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 34377 (http) with context path '/'
+2026-11-14T20:54:04.552Z  INFO 284 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.AssignmentIntegrationTest  : Started AssignmentIntegrationTest in 4.255 seconds (process running for 5.09)
+2026-11-14T20:54:04.583Z  WARN 284 --- [trackit-assignment-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-14T20:54:05.563Z  INFO 284 --- [trackit-assignment-tests] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-14T20:54:05.563Z  INFO 284 --- [trackit-assignment-tests] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-14T20:54:05.564Z  INFO 284 --- [trackit-assignment-tests] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/root/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.18.15/de6980bb799c25bb1fe9e6c434201299cb5e694e/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

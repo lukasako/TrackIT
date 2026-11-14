@@ -1,0 +1,117 @@
+ Image trackit-tp4-api:local Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 560B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 857B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/eclipse-temurin:21-jre-jammy@sha256:1eac8b8fee11ca7d6725a48bc5d41992ed1561504ebae25490d2d062847e8269
+#4 DONE 0.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 72B done
+#5 DONE 0.0s
+
+#6 [runtime 1/4] FROM docker.io/library/eclipse-temurin:21-jre-jammy@sha256:1eac8b8fee11ca7d6725a48bc5d41992ed1561504ebae25490d2d062847e8269
+#6 resolve docker.io/library/eclipse-temurin:21-jre-jammy@sha256:1eac8b8fee11ca7d6725a48bc5d41992ed1561504ebae25490d2d062847e8269 done
+#6 DONE 0.0s
+
+#7 [build 1/8] FROM docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69
+#7 resolve docker.io/library/eclipse-temurin:21-jdk-jammy@sha256:4b1a74fbffbe6b4e7b6f0171a472478282fb463790a51edf10e465d578f22b69 done
+#7 DONE 0.0s
+
+#8 [internal] load build context
+#8 transferring context: 17.65kB done
+#8 DONE 0.0s
+
+#9 [build 3/8] COPY gradlew gradlew.bat ./
+#9 CACHED
+
+#10 [build 5/8] COPY settings.gradle.kts build.gradle.kts gradle.properties ./
+#10 CACHED
+
+#11 [build 4/8] COPY gradle ./gradle
+#11 CACHED
+
+#12 [build 2/8] WORKDIR /workspace
+#12 CACHED
+
+#13 [build 6/8] RUN chmod +x gradlew
+#13 CACHED
+
+#14 [build 7/8] COPY src ./src
+#14 DONE 0.0s
+
+#15 [build 8/8] RUN ./gradlew bootJar -x test --no-daemon
+#15 0.184 Downloading https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+#15 1.426 .............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%.............90%..............100%
+#15 48.08 
+#15 48.08 Welcome to Gradle 8.14.3!
+#15 48.08 
+#15 48.08 Here are the highlights of this release:
+#15 48.08  - Java 24 support
+#15 48.08  - GraalVM Native Image toolchain selection
+#15 48.08  - Enhancements to test reporting
+#15 48.08  - Build Authoring improvements
+#15 48.08 
+#15 48.08 For more details see https://docs.gradle.org/8.14.3/release-notes.html
+#15 48.08 
+#15 48.08 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+#15 48.48 Daemon will be stopped at the end of the build 
+#15 117.4 > Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+#15 147.4 > Task :compileKotlin
+#15 193.6 > Task :processResources
+#15 204.6 
+#15 204.6 > Task :compileKotlin
+#15 204.6 w: file:///workspace/src/main/kotlin/com/trackit/api/imports/ExcelInventoryFile.kt:26:48 'val externalLinksTable: (Mutable)List<ExternalLinksTable!>!' is deprecated. Deprecated in Java.
+#15 204.6 w: file:///workspace/src/main/kotlin/com/trackit/api/notifications/NotificationJobs.kt:33:71 'fun setToken(p0: String!): Message.Builder!' is deprecated. Deprecated in Java.
+#15 205.0 
+#15 205.0 > Task :compileJava NO-SOURCE
+#15 205.0 > Task :classes
+#15 205.1 > Task :resolveMainClassName
+#15 235.1 > Task :bootJar
+#15 246.3 
+#15 246.3 BUILD SUCCESSFUL in 4m 6s
+#15 246.3 4 actionable tasks: 4 executed
+#15 DONE 246.8s
+
+#16 [runtime 2/4] RUN groupadd --system trackit && useradd --system --gid trackit --home-dir /app trackit
+#16 CACHED
+
+#17 [runtime 3/4] WORKDIR /app
+#17 CACHED
+
+#18 [runtime 4/4] COPY --from=build --chown=trackit:trackit /workspace/build/libs/trackit-api.jar /app/trackit-api.jar
+#18 DONE 0.1s
+
+#19 exporting to image
+#19 exporting layers
+#19 exporting layers 2.2s done
+#19 exporting manifest sha256:519a8bafcbf87cb8f2d3aaf50379379a65d17c08e23e2018abe54bc5f48da64a done
+#19 exporting config sha256:a39e9fc00316541edc7109b356525244806510c25a4bca7cd8da65e8b449d818 done
+#19 exporting attestation manifest sha256:e9cc62ef664281c67908a1c7a1a4b7b3369c1eedce64d8dfb5b68db2a7e08bad done
+#19 exporting manifest list sha256:ac61dd38cb245a9780f68e3a9c713d2607caad0d9ec9e39cb592bba510d7f17d done
+#19 naming to docker.io/library/trackit-tp4-api:local done
+#19 unpacking to docker.io/library/trackit-tp4-api:local
+#19 unpacking to docker.io/library/trackit-tp4-api:local 0.5s done
+#19 DONE 2.7s
+
+#20 resolving provenance for metadata file
+#20 DONE 0.0s
+ Image trackit-tp4-api:local Built 
+ Container trackit-tp4-db-test-1 Running 
+ Container trackit-tp4-api-test-1 Recreate 
+ Container trackit-tp4-api-test-1 Recreated 
+ Container trackit-tp4-db-test-1 Waiting 
+ Container trackit-tp4-db-test-1 Healthy 
+ Container trackit-tp4-api-test-1 Starting 
+ Container trackit-tp4-api-test-1 Started 
+ Container trackit-tp4-db-test-1 Waiting 
+ Container trackit-tp4-api-test-1 Waiting 
+ Container trackit-tp4-db-test-1 Healthy 
+ Container trackit-tp4-api-test-1 Healthy 

@@ -1,0 +1,1 @@
+k6 v1.6.1+dirty (commit/2ac2bb560e-dirty, go1.25.7, linux/arm64)

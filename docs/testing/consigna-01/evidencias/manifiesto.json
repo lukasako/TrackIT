@@ -1,0 +1,44 @@
+{
+  "fecha_local": "2026-11-14T11:59:24.726000-03:00",
+  "zona_horaria": "America/Argentina/Buenos_Aires",
+  "commit_base": "225a9d45c4db5be1f23dd1a869b96950f87dff14",
+  "tipo": "Pruebas nuevas implementadas y ejecutadas",
+  "framework": "JUnit Jupiter; AssertJ; Mockito",
+  "clase": "com.trackit.api.UserAccountPolicyTest",
+  "resumen_junit": {
+    "name": "com.trackit.api.UserAccountPolicyTest",
+    "tests": "2",
+    "skipped": "0",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-11-14T14:59:24.726Z",
+    "hostname": "ab398b41f5a8",
+    "time": "0.043"
+  },
+  "casos": [
+    {
+      "name": "allows deactivation when another active administrator remains()",
+      "classname": "com.trackit.api.UserAccountPolicyTest",
+      "time": "0.021"
+    },
+    {
+      "name": "rejects deactivation of the last active administrator()",
+      "classname": "com.trackit.api.UserAccountPolicyTest",
+      "time": "0.021"
+    }
+  ],
+  "codigo_salida": 0,
+  "imagen_docker": "sha256:442f7cef09afee3d36cb17d5657c244ecad16e0de53ec87e81e4f6b1e065a4c8",
+  "comandos": [
+    "docker build --target test --tag trackit-consigna1-unit:local apps/api",
+    "docker run --name trackit-consigna1-unit-execution --entrypoint ./gradlew trackit-consigna1-unit:local test --tests com.trackit.api.UserAccountPolicyTest --no-daemon --rerun-tasks > docs/testing/consigna-01/evidencias/ejecucion.log 2>&1"
+  ],
+  "alcance": "Política de preservación de administrador aislada; repositorio simulado; sin Spring ni base de datos.",
+  "sha256": {
+    "apps/api/src/test/kotlin/com/trackit/api/UserAccountPolicyTest.kt": "b493836c2f326c5d1441e0c6a92cfc194a62951b1cae8d9c1f2aa021f4f69236",
+    "apps/api/src/main/kotlin/com/trackit/api/identity/UserAccountPolicy.kt": "039696fa8b3717f30560bfbf555a285e6f0509338c8b1aabcea7092a6be673d6",
+    "apps/api/build.gradle.kts": "65b6e42a8d072dcd4ee8f40a1057c957de8fa57c135bcf514a1214794a8ba123",
+    "docs/testing/consigna-01/evidencias/junit/TEST-com.trackit.api.UserAccountPolicyTest.xml": "8b46a35836fe14b8c147b835b0e746190b4a1ca1716f18f23b71b0124e8a8289",
+    "docs/testing/consigna-01/evidencias/ejecucion.log": "53e52ebfcfd99ff9d020d7317d1666e9dc213035706ea0d913d677784aca3b21"
+  }
+}

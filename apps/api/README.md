@@ -289,7 +289,7 @@ Completar offboarding inactiva la cuenta en la misma transacción y conserva sus
 
 V7 crea employee_lifecycles, lifecycle_tasks, lifecycle_asset_requirements y lifecycle_assignments con UUID, claves foráneas, restricciones de fechas y completado, unicidad de tareas/categorías por proceso y de vínculos. PostgreSQL rechaza vínculos de asignaciones de otra persona. Se registran eventos contextuales de creación, edición, tareas, necesidades, vínculos y estados, sin copiar notes o descripciones privadas al historial. Los vínculos y movimientos existentes se conservan al cerrar un proceso.
 
-Este bloque coordina preparación y entrega mediante tareas y asignaciones reales. V10 implementa LifecycleShipment y las modalidades SHIPMENT/OFFICE_PICKUP junto con las operaciones de envíos y recepciones. Web y mobile siguen utilizando sus maquetas y se integrarán posteriormente con estos contratos.
+Este bloque coordina preparación y entrega mediante tareas y asignaciones reales. V10 implementa LifecycleShipment y las modalidades SHIPMENT/OFFICE_PICKUP junto con las operaciones de envíos y recepciones. La web integra estos contratos; mobile conserva el alcance personal de la companion y no replica la administración de procesos.
 
 ## Solicitudes y aprobaciones
 
@@ -492,7 +492,7 @@ USER usa su ubicación registrada. Un activo con asignación abierta usa la ubic
 
 No se generan coordenadas por nombre de ciudad ni se realiza seguimiento GPS. Son referencias registradas, no una confirmación de posición física actual. El catálogo global incluye oficinas/depósitos activos aunque estén vacíos; un Manager solo descubre ubicaciones asociadas a su equipo. No expone domicilios históricos desvinculados por adivinar su UUID. Si una ubicación es compartida, el Manager obtiene solo los miembros y conteos de su equipo, incluso en el detalle.
 
-El renderizado del mapa y su proveedor se conectarán en la integración web. No se selecciona un proveedor comercial ni se incorporan claves de mapas en este bloque. La aplicación mobile companion mantiene sus consultas personales y no requiere acceder a estas rutas administrativas.
+La web conecta el mapa con OpenStreetMap mediante carga explícita, sin enviar nombres ni domicilios al proveedor y sin claves comerciales. La aplicación mobile companion mantiene sus consultas personales y no requiere acceder a estas rutas administrativas.
 
 #### Reportes y exportaciones
 
@@ -638,7 +638,7 @@ Para programar la copia diaria, crear primero `.backups` con `sh infra/productio
 15 3 * * * /bin/sh /opt/trackit/infra/production/backup.sh >> /opt/trackit/.backups/backup.log 2>&1
 ```
 
-La hora corresponde a la zona horaria del servidor. Estas copias locales no protegen frente a perder el servidor. Descargar y guardar al menos una copia diaria fuera del Cloud Server, cifrada; el destino y la automatización externa siguen pendientes de elección. La copia semanal del proveedor es una protección complementaria.
+La hora corresponde a la zona horaria del servidor. Estas copias locales no protegen frente a perder el servidor. Una copia cifrada fuera del Cloud Server y su prueba de recuperación son medidas operativas recomendadas; la ampliación de backups, destino externo y automatización no forman parte del alcance de este cierre del MVP. La copia semanal del proveedor es una protección complementaria.
 
 Para ensayar una restauración, usar exclusivamente una base vacía de prueba con las mismas cuentas/roles, restaurar el dump con `pg_restore --exit-on-error` y comprobar migraciones y conteos antes de considerarlo recuperable. Ante un incidente, conservar el volumen original; no ejecutar `down -v` ni borrar datos para solucionar un fallo de arranque. Respaldar también configuración/secretos y certificados por separado. Volver a una imagen anterior no deshace migraciones; solo es válido si el esquema mantiene compatibilidad.
 
@@ -664,7 +664,7 @@ La contraseña queda en `.secrets/smtp-password`, fuera de Git, montada de solo 
 
 V14 agrega `email_deliveries` (un envío por notificación) y `email_budgets` (contadores persistentes). Solo se encolan eventos nuevos de asignaciones/devoluciones, solicitudes, envíos y procesos de empleados mientras el correo está activo, en la misma transacción que la notificación. No se reenvían avisos históricos ni se agregan correos de alertas automáticas. No existe un endpoint público de envío o recuperación de contraseñas en este bloque. Los destinatarios y permisos son los ya establecidos por cada evento; se vuelve a comprobar que el usuario esté activo y conserve el correo registrado al encolar. La cola vence a las 24 horas.
 
-Los límites iniciales son 1.000 intentos por mes UTC y 100 por hora UTC; incluyen reintentos para no subestimar consumo. `MAIL_STOP_AT` detiene la cola al vencer la prueba y agrega un límite total de 1.000 para ese período, incluso si cruza un cambio de mes. No modificar esa fecha para recuperar cuota sin comprobar créditos con el proveedor. Las cuotas también pueden consumirse desde otros clientes del mismo proveedor, fuera del control de Track IT.
+Los límites iniciales son 1.000 intentos por mes UTC y 100 por hora UTC; incluyen reintentos para no subestimar consumo. `MAIL_STOP_AT` es una fecha de corte interna: detiene la cola al alcanzarla y agrega un límite total de 1.000 para ese período, incluso si cruza un cambio de mes. No extiende la vigencia de los créditos del proveedor. No modificar esa fecha para recuperar cuota sin comprobar créditos con el proveedor. Las cuotas también pueden consumirse desde otros clientes del mismo proveedor, fuera del control de Track IT.
 
 El worker reserva filas con bloqueo y lease; el envío de red sucede fuera de la transacción del negocio. Reintenta rechazos SMTP temporales explícitos (4xx) y errores seguros previos a la conexión, con espera exponencial entre 60 y 3.600 segundos, hasta ocho intentos. Una desconexión o timeout ambiguo, o un proceso interrumpido durante el envío, deja `UNKNOWN` y no se reintenta automáticamente: SMTP no garantiza entrega exactamente una vez. Los fallos permanentes quedan `FAILED`. Un fallo del proveedor no revierte la asignación o solicitud ya guardada. No se copian comentarios, domicilios ni datos de activos en el asunto/cuerpo, ni se registran credenciales, destinatarios o respuestas privadas de SMTP en logs.
 
@@ -675,7 +675,7 @@ sh infra/production/compose.sh exec -T db psql -U postgres -d trackit -c \
   "SELECT status, count(*) FROM trackit.email_deliveries GROUP BY status ORDER BY status;"
 ```
 
-`SENT` significa aceptado por SMTP, no entrega garantizada a la bandeja. Revisar rebotes en el proveedor y resultados `UNKNOWN` antes de cualquier intervención manual; no restablecer filas a `PENDING` indiscriminadamente. La confirmación real de recepción queda pendiente hasta verificar dominio y credenciales del entorno final.
+`SENT` significa aceptado por SMTP, no entrega garantizada a la bandeja. Revisar rebotes en el proveedor y resultados `UNKNOWN` antes de cualquier intervención manual; no restablecer filas a `PENDING` indiscriminadamente. La recepción real de correo fue confirmada por el operador el 14/11/2026. El envío está pausado desde EnvíaloSimple para conservar créditos. Esa pausa no desactiva la cola de Track IT: para evitar nuevos intentos, establecer `PRODUCTION_MAIL_ENABLED=false` y redesplegar; los eventos generados mientras está desactivado no se encolan para correo. No reactivar filas fallidas ni ampliar cuotas automáticamente al reanudar.
 
 Validación local: suite general de 461 pruebas del backend contra PostgreSQL descartable; 11 pruebas específicas de correo en su versión final, incluidas activación del contexto, transacción revertida, ausencia de backfill, destinatarios modificados, cuotas concurrentes, vencimiento de prueba, interrupciones y rechazo real de un servidor local sin STARTTLS antes de transmitir credenciales o mensajes. Dos pruebas Python comprueban preservación de secretos, contraseña literal y combinaciones de overlays. Compose se validó con datos sintéticos, comprobando que ambos montajes FCM/SMTP se conservan. No se enviaron correos externos.
 
@@ -685,6 +685,8 @@ Validación local del despliegue: compilación de la imagen, pruebas del comando
 
 La publicación web y su prueba aislada del build estático con HTTPS se describen en el [README de web](../web/README.md#publicación-https). `WEB_DOMAIN` usa `trackit.uno` cuando no está definido en una instalación anterior. No reemplazar los secretos existentes al actualizar. El bootstrap ADMIN del ejemplo anterior es solo para una base vacía.
 
-### Estado de validación final — 12/11/2026
+### Estado de validación final — 14/11/2026
 
-La comprobación pública confirmó API disponible, perfil protegido con 401 JSON, HTTPS y cabeceras web. El usuario confirmó que una notificación real llegó al Android y abrió la solicitud correspondiente. Queda por ejecutar la matriz completa de escenarios push y los flujos autenticados de los cinco roles en la versión publicada. El correo está implementado con cola persistente; quedan pendientes la verificación del dominio en EnvíaloSimple, credenciales SMTP y recepción real. Los respaldos locales están preparados; deben comprobarse su restauración y una copia externa antes del cierre de entrega.
+La comprobación pública del 14/11/2026 confirmó API disponible, perfil protegido con 401 JSON, HTTPS, cabeceras web, rutas SPA y assets publicados. El operador confirmó que una notificación real llegó al Android y abrió la solicitud correspondiente, y que el correo SMTP real se recibe correctamente. El envío de correo está pausado por decisión del operador. Queda por registrar la aceptación manual de los cinco roles y la matriz completa de escenarios push en la versión publicada; las pruebas automatizadas aisladas no sustituyen esa aceptación. Los scripts de respaldo existentes se conservan; no se agrega un bloque de recuperación o copia externa en este cierre.
+
+El cierre automatizado del 14/11/2026 volvió a comprobar la integración de ambos clientes contra API/PostgreSQL descartables. Web aprobó lint, build, 29 pruebas unitarias, integración REST y 37 escenarios de Chrome con alertas activas. Mobile aprobó lint, TypeScript, 13 pruebas unitarias y su integración REST de identidad, consultas propias, paginación, solicitudes, lectura de avisos, rotación y revocación. Las seis pruebas Python de publicación y configuración SMTP también pasaron. La primera ejecución de navegador tuvo un timeout aislado de login; la repetición completa pasó y no permite atribuir una causa a ese incidente. No se modificaron datos de producción ni se enviaron correos/push externos durante estas pruebas. No se generó otra APK ni se cambió código funcional en este cierre.

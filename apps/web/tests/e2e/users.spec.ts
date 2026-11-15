@@ -276,3 +276,29 @@ test('unknown and excluded module routes show not found and return to the author
   await page.getByRole('link', { name: 'Volver a mi inicio', exact: true }).click();
   await expect(page).toHaveURL(/configuracion$/);
 });
+
+test('sidebar collapses with accessible links persists on reload and keeps the mobile drawer usable', async ({ page }, info) => {
+  await login(page, accounts.Console);
+  const navigation = page.locator('#main-navigation');
+  await expect(navigation).toHaveCSS('width', '264px');
+  const collapse = page.getByRole('button', { name: 'Contraer barra lateral', exact: true });
+  await collapse.focus(); await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Expandir barra lateral', exact: true })).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigation).toHaveCSS('width', '80px');
+  await navigation.getByRole('link', { name: 'Activos', exact: true }).click();
+  await expect(page).toHaveURL(/activos$/);
+  await page.reload(); await expect(navigation).toHaveCSS('width', '80px');
+  await page.screenshot({ path: info.outputPath('sidebar-contraida.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(navigation).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
+  await expect(navigation).toBeVisible(); await expect(navigation).toHaveCSS('width', '264px');
+  await navigation.getByRole('link', { name: 'Solicitudes', exact: true }).click();
+  await expect(page).toHaveURL(/solicitudes$/); await expect(navigation).toBeHidden();
+  await page.getByRole('button', { name: 'Abrir menú de navegación', exact: true }).click();
+  await page.keyboard.press('Escape'); await expect(navigation).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Abrir menú de navegación', exact: true })).toBeFocused();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.getByRole('button', { name: 'Expandir barra lateral', exact: true }).click();
+  await expect(navigation).toHaveCSS('width', '264px');
+});

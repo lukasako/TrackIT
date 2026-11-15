@@ -35,6 +35,7 @@ type NavigationGroup = {
 
 type SidebarProps = {
   onNavigate?: () => void;
+  collapsed?: boolean;
 };
 
 const navigationGroups: NavigationGroup[] = [
@@ -139,7 +140,7 @@ const navigationGroups: NavigationGroup[] = [
   },
 ];
 
-export function Sidebar({ onNavigate }: SidebarProps) {
+export function Sidebar({ onNavigate, collapsed = false }: SidebarProps) {
   const { user } = useAuth();
 
   const visibleGroups = navigationGroups
@@ -158,7 +159,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <Boxes size={22} strokeWidth={2.2} aria-hidden="true" />
         </div>
 
-        <div className="min-w-0">
+        <div className={collapsed ? "min-w-0 lg:hidden" : "min-w-0"}>
           <p className="text-lg font-bold tracking-tight text-slate-950 dark:text-white">
             Track <span className="text-indigo-600 dark:text-indigo-400">IT</span>
           </p>
@@ -174,7 +175,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       >
         {visibleGroups.map((group) => (
           <section key={group.label}>
-            <h2 className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500">
+            <h2 className={`mb-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 dark:text-slate-500 ${collapsed ? "lg:sr-only" : ""}`}>
               {group.label}
             </h2>
 
@@ -185,12 +186,15 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                 return (
                   <NavLink
                     key={item.to}
+                    aria-label={item.label}
+                    title={collapsed ? item.label : undefined}
                     to={item.to}
                     end={item.end}
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       [
                         "group flex items-center gap-3 rounded-lg px-3 py-2.5",
+                        collapsed ? "lg:justify-center" : "",
                         "text-sm font-medium transition-colors duration-150",
                         "focus-visible:outline-none focus-visible:ring-2",
                         "focus-visible:ring-indigo-500",
@@ -209,7 +213,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
                       />
                       {item.to === "/notificaciones" && <NotificationIndicator />}
                     </span>
-                    <span>{item.label}</span>
+                    <span className={collapsed ? "lg:sr-only" : undefined}>{item.label}</span>
                   </NavLink>
                 );
               })}
@@ -218,7 +222,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         ))}
       </nav>
 
-      <div className="border-t border-slate-200 p-4 dark:border-white/10">
+      <div className={`border-t border-slate-200 p-4 dark:border-white/10 ${collapsed ? "lg:hidden" : ""}`}>
         <div className="rounded-xl bg-slate-50 p-3 dark:bg-white/[0.04]">
           <div className="mb-1 flex items-center gap-2">
             <span className="size-2 rounded-full bg-emerald-500" />

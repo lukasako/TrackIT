@@ -200,7 +200,7 @@ La ejecución completa de navegador se divide por defecto en dos particiones, ca
 
 - Validación del 14/11/2026: lint, build y 29 pruebas unitarias web aprobadas; integración WEB contra Spring/PostgreSQL y 37 escenarios de Chrome aprobados en dos entornos descartables, con evaluación real de alertas habilitada. La primera pasada registró un timeout de login con el correo vacío; la repetición completa en entornos nuevos pasó sin cambios de código ni reintentos automáticos de escenarios. Ese resultado no identifica la causa del timeout aislado.
 - Las rutas funcionales tienen una pantalla integrada y autorización en la API. Las rutas desconocidas y módulos excluidos muestran una página no encontrada, con retorno al inicio autorizado; no prometen funciones futuras.
-- No permanecen stores demostrativos ni adaptadores `integrationPending` en el código web. localStorage conserva el tema y la limpieza de claves antiguas; no se usa para persistir datos del negocio o tokens.
+- No permanecen stores demostrativos ni adaptadores `integrationPending` en el código web. localStorage conserva las preferencias de tema y barra lateral, y permite la limpieza de claves antiguas; no se usa para persistir datos del negocio o tokens.
 - La verificación pública del 14/11/2026 confirmó HTTPS, readiness, perfil protegido, web, rutas SPA, assets y cabeceras. No acredita por sí sola todos los flujos autenticados ni que el último commit local esté desplegado.
 - El usuario confirmó recepción push en Android y apertura de la solicitud. La matriz completa de estados del teléfono y cambios de cuenta requiere pruebas adicionales.
 - El operador confirmó la recepción real del correo transaccional con EnvíaloSimple. El envío está pausado en el proveedor; para detener también la cola del backend, desactivar `PRODUCTION_MAIL_ENABLED` y redesplegar según el README de la API.
@@ -209,3 +209,9 @@ La ejecución completa de navegador se divide por defecto en dos particiones, ca
 ## Aprobación adicional del Manager
 
 Desde el detalle de una solicitud existente de soporte/acceso, ADMIN o Soporte puede usar “Solicitar aprobación del Manager” e indicar el motivo. La opción depende de `allowedActions` del servidor. Se muestra la pausa en PENDING_APPROVAL; la atención no continúa hasta aprobar. El Manager actual recibe los avisos existentes y decide desde el detalle. El rechazo exige motivo y termina como Rechazada; la aprobación permite a Soporte continuar hasta Cerrada. No se elige un aprobador arbitrario ni se cambia el tipo de solicitud. La actualización requiere API con migración V15.
+
+## Barra lateral retraíble
+
+En escritorio, la cabecera permite contraer la barra a una columna de íconos y expandirla nuevamente. Los enlaces conservan nombre accesible, indicador activo y tooltip; los permisos y destinos siguen dependiendo del rol. La preferencia se guarda como booleano en `track-it-sidebar-collapsed`, sin usuarios, datos del negocio ni tokens. Si el almacenamiento no está disponible, el control sigue funcionando durante la sesión.
+
+En pantallas pequeñas continúa el menú completo superpuesto: abrir, navegar y cerrar no dependen del estado compacto de escritorio. Escape cierra el menú y devuelve el foco al botón. La comprobación en Chrome cubre teclado, navegación por íconos, persistencia al recargar, cambio de viewport, cierre por navegación y Escape, y expansión posterior.

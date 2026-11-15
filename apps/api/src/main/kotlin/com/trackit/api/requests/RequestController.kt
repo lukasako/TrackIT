@@ -48,6 +48,12 @@ class RequestController(private val service: RequestService) {
         return ResponseEntity.created(URI.create("/api/v1/requests/${result.id}")).body(result)
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    @PostMapping("/{id}/approval-request", consumes = ["application/json"])
+    fun requestApproval(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,
+        @Valid @RequestBody input: RequestApprovalInput): RequestDetailResponse =
+        service.requestApproval(UUID.fromString(jwt.subject), id, input)
+
     @PreAuthorize("hasRole('MANAGER')")
     @PostMapping("/{id}/decision", consumes = ["application/json"])
     fun decide(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: RequestDecisionInput): RequestDetailResponse = service.decide(UUID.fromString(jwt.subject), id, input)

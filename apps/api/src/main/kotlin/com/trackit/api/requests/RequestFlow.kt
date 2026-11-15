@@ -2,6 +2,8 @@ package com.trackit.api.requests
 
 internal object RequestFlow {
     val assetTypes = setOf(RequestType.ASSET_CHANGE, RequestType.NEW_ASSET)
+    val optionalApprovalTypes = setOf(RequestType.SUPPORT, RequestType.ACCESS_REQUEST)
+    val approvalRequestStatuses = setOf(RequestStatus.SUBMITTED, RequestStatus.IN_PROGRESS, RequestStatus.WAITING_USER)
     val terminal = setOf(RequestStatus.REJECTED, RequestStatus.CANCELLED, RequestStatus.CLOSED)
     val cancellable = setOf(RequestStatus.SUBMITTED, RequestStatus.PENDING_APPROVAL, RequestStatus.APPROVED)
     val assignable = setOf(RequestStatus.SUBMITTED, RequestStatus.APPROVED, RequestStatus.IN_PROGRESS, RequestStatus.WAITING_USER)

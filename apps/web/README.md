@@ -205,3 +205,7 @@ La ejecución completa de navegador se divide por defecto en dos particiones, ca
 - El usuario confirmó recepción push en Android y apertura de la solicitud. La matriz completa de estados del teléfono y cambios de cuenta requiere pruebas adicionales.
 - El operador confirmó la recepción real del correo transaccional con EnvíaloSimple. El envío está pausado en el proveedor; para detener también la cola del backend, desactivar `PRODUCTION_MAIL_ENABLED` y redesplegar según el README de la API.
 - Antes de cerrar la entrega deben registrarse las pruebas manuales de los cinco roles en la versión publicada. La ampliación de backups, recuperación y copia externa queda fuera del alcance de este cierre.
+
+## Aprobación adicional del Manager
+
+Desde el detalle de una solicitud existente de soporte/acceso, ADMIN o Soporte puede usar “Solicitar aprobación del Manager” e indicar el motivo. La opción depende de `allowedActions` del servidor. Se muestra la pausa en PENDING_APPROVAL; la atención no continúa hasta aprobar. El Manager actual recibe los avisos existentes y decide desde el detalle. El rechazo exige motivo y termina como Rechazada; la aprobación permite a Soporte continuar hasta Cerrada. No se elige un aprobador arbitrario ni se cambia el tipo de solicitud. La actualización requiere API con migración V15.

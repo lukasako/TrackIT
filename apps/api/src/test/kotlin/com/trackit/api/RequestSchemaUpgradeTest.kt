@@ -13,7 +13,7 @@ import java.util.UUID
 @EnabledIfEnvironmentVariable(named = "RUN_REQUEST_UPGRADE_TEST", matches = "true")
 class RequestSchemaUpgradeTest {
     @Test
-    fun `V9 backfills metadata and V10 V11 V12 preserve data and V13 reconciles renewal history`() {
+    fun `versioned upgrades preserve requests and renewal history through optional approval in V15`() {
         val url = requireNotNull(System.getenv("DB_URL"))
         val password = requireNotNull(System.getenv("DB_MIGRATOR_PASSWORD"))
         DriverManager.getConnection(url, "trackit_migrator", password).use { connection ->
@@ -159,6 +159,20 @@ class RequestSchemaUpgradeTest {
             }
             assertThat(rows(connection,"select version,checksum,installed_on from trackit.flyway_schema_history where version <> '13' order by installed_rank")).isEqualTo(previousVersions)
             assertThat(flyway("13").validateWithResult().validationSuccessful).isTrue()
+            assertThat(flyway("14").migrate().migrationsExecuted).isEqualTo(1)
+            val requestColumns = rows(connection,"select column_name from information_schema.columns where table_schema='trackit' and table_name='requests' order by ordinal_position").map { requireNotNull(it.single()) }.joinToString(",")
+            val requestsBeforeV15 = rows(connection,"select $requestColumns from trackit.requests order by id")
+            val migrationsBeforeV15 = rows(connection,"select version,checksum,installed_on from trackit.flyway_schema_history order by installed_rank")
+            assertThat(flyway("15").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(rows(connection,"select $requestColumns from trackit.requests order by id")).isEqualTo(requestsBeforeV15)
+            assertThat(rows(connection,"select count(*) from trackit.requests where approval_requested_by_user_id is not null")).isEqualTo(listOf(listOf("0")))
+            assertThat(rows(connection,"select version,checksum,installed_on from trackit.flyway_schema_history where version <> '15' order by installed_rank")).isEqualTo(migrationsBeforeV15)
+            org.junit.jupiter.api.assertThrows<java.sql.SQLException> { execute("update trackit.requests set status='PENDING_APPROVAL' where id=?", support) }
+            execute("update trackit.requests set status='PENDING_APPROVAL',approval_requested_by_user_id=?,approval_manager_id=? where id=?",oldManager,currentManager,support)
+            org.junit.jupiter.api.assertThrows<java.sql.SQLException> { execute("update trackit.requests set status='IN_PROGRESS' where id=?",support) }
+            assertThat(flyway("15").migrate().migrationsExecuted).isZero()
+            assertThat(flyway("15").validateWithResult().validationSuccessful).isTrue()
+
         }
     }
 

@@ -92,3 +92,44 @@ test('resource scope stale decisions uncertain comments and paginated history ar
     await page.getByRole('button', { name: 'Cerrar detalle', exact: true }).click(); await page.getByRole('searchbox', { name: 'Buscar solicitudes' }).fill(`Listado solicitudes ${suffix}`); await expect(page.getByText('21 solicitudes encontradas', { exact: true })).toBeVisible(); await page.getByRole('combobox', { name: 'Filtrar por prioridad', exact: true }).selectOption('LOW'); await page.getByRole('button', { name: 'Siguiente', exact: true }).click(); await expect(page.getByText('Página 2 de 2', { exact: true })).toBeVisible(); await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: info.outputPath('solicitudes-mobile.png'), fullPage: true, animations: 'disabled' });
   } finally { await employee.logout(); await managerContext.close(); await adminContext.close(); }
 });
+
+test('support pauses existing requests for manager approval and follows approval or terminal rejection', async ({ browser }) => {
+  await withFixtureAdmin(async admin => {
+    for (const [key, role] of [['APPROVAL_MANAGER', 'MANAGER'], ['APPROVAL_SUPPORT', 'IT_SUPPORT'], ['APPROVAL_EMPLOYEE', 'EMPLOYEE']]) {
+      users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Aprobación ${suffix}`, lastName: role, email: `approval-${role.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: role === 'EMPLOYEE' ? users.APPROVAL_MANAGER.id : null }) });
+    }
+  });
+  const supportContext = await browser.newContext(); const managerContext = await browser.newContext();
+  const support = await supportContext.newPage(); const manager = await managerContext.newPage();
+  const employee = testClient(testEnvironment().base); await employee.login(users.APPROVAL_EMPLOYEE.email, password);
+  try {
+    await login(support, 'APPROVAL_SUPPORT'); await login(manager, 'APPROVAL_MANAGER');
+    for (const approved of [true, false]) {
+      const item = await employee.request<RequestDetail>('/requests', { method: 'POST', body: JSON.stringify({ type: approved ? 'SUPPORT' : 'ACCESS_REQUEST', title: `Autorización adicional ${approved} ${suffix}`, description: 'Acceso que requiere revisión del Manager' }) });
+      await support.goto(`/solicitudes?requestId=${item.id}`);
+      await support.getByLabel('Motivo de aprobación requerida', { exact: true }).fill('Acceso sensible, revisar autorización');
+      await support.getByRole('button', { name: 'Solicitar aprobación', exact: true }).click();
+      await expect(support.getByRole('dialog')).toContainText('Esperando la decisión del Manager');
+      await expect(support.getByRole('button', { name: 'Iniciar atención', exact: true })).toHaveCount(0);
+      await manager.goto(`/solicitudes?requestId=${item.id}`);
+      if (approved) await manager.getByRole('button', { name: 'Aprobar solicitud', exact: true }).click();
+      else {
+        await manager.getByLabel('Motivo de la decisión', { exact: true }).fill('No autorizado por el Manager');
+        await manager.getByRole('button', { name: 'Rechazar solicitud', exact: true }).click();
+      }
+      await expect(manager.getByRole('dialog')).toContainText(approved ? 'Solicitud aprobada.' : 'Solicitud rechazada.');
+      await support.getByRole('button', { name: 'Actualizar solicitud', exact: true }).click();
+      if (approved) {
+        for (const label of ['Iniciar atención', 'Resolver solicitud', 'Cerrar solicitud']) {
+          await support.getByRole('button', { name: label, exact: true }).click();
+        }
+        await expect(support.getByRole('dialog')).toContainText('Cerrada');
+      } else {
+        await expect(support.getByRole('dialog')).toContainText('Motivo del rechazo: No autorizado por el Manager');
+        await expect(support.getByRole('button', { name: 'Resolver solicitud', exact: true })).toHaveCount(0);
+      }
+      const current = await employee.request<RequestDetail>(`/requests/${item.id}`);
+      expect(current.status).toBe(approved ? 'CLOSED' : 'REJECTED');
+    }
+  } finally { await employee.logout(); await supportContext.close(); await managerContext.close(); }
+});

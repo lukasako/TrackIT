@@ -38,6 +38,8 @@ class RequestItemResponse(item: RequestItem) {
     val position: Int = item.position
 }
 
+class RequestApprovalInput(@field:NotBlank @field:Size(max = 1000) val reason: String)
+
 class RequestDecisionInput(@field:NotNull val approved: Boolean?, @field:Size(max = 1000) val reason: String? = null)
 class RequestStateInput(val status: RequestStatus)
 class RequestAssigneeInput(val assignedToId: UUID)
@@ -58,6 +60,8 @@ open class RequestSummaryResponse(request: ItRequest, actor: InventoryAccess.Act
     val managerId: UUID? = request.requestedBy.manager?.id
     val approvedByUserId: UUID? = request.approvedBy?.id
     val assignedToId: UUID? = request.assignedTo?.id
+    val approvalRequired: Boolean = request.requiresApproval()
+    val approvalRequestedById: UUID? = request.approvalRequestedBy?.id
     val approvalDate: Instant? = request.approvalDate
     val createdAt: Instant = request.createdAt
     val updatedAt: Instant = request.updatedAt
@@ -69,6 +73,7 @@ open class RequestSummaryResponse(request: ItRequest, actor: InventoryAccess.Act
         }
         if (request.requestedBy.id == actor.user.id && request.status in RequestFlow.cancellable) add("CANCEL")
         if (request.status !in RequestFlow.terminal) add("COMMENT")
+        if (access.canRequestApproval(actor, request)) add("REQUEST_APPROVAL")
         if (access.operator(actor)) {
             if (request.status in RequestFlow.assignable) add("ASSIGN")
             RequestFlow.workTransitions[request.status].orEmpty().forEach { target ->

@@ -16,9 +16,10 @@ class NotificationEvents(private val jdbc: JdbcTemplate,private val email:EmailQ
     fun request(actor: UUID, request: ItRequest, action: String) {
         val targets = mutableSetOf(request.requestedBy.id)
         request.assignedTo?.id?.let(targets::add)
-        if (action == "REQUEST_CREATED" || action == "REQUEST_APPROVED") {
+        if (action == "REQUEST_CREATED" || action == "REQUEST_APPROVED" || action == "REQUEST_APPROVAL_REQUESTED") {
             if (request.status == RequestStatus.PENDING_APPROVAL) request.approvalManager?.id?.let(targets::add) else targets.addAll(operators())
         }
+        if (action == "REQUEST_APPROVED" || action == "REQUEST_REJECTED") request.approvalRequestedBy?.id?.let(targets::add)
         if (action == "REQUEST_COMMENT_ADDED") request.requestedBy.manager?.id?.let(targets::add)
         targets.remove(actor)
         targets.forEach { user ->

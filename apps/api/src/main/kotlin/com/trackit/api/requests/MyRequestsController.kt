@@ -2,6 +2,7 @@ package com.trackit.api.requests
 
 import com.trackit.api.identity.PageResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
+import jakarta.validation.Valid
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.Size
@@ -31,4 +32,10 @@ class MyRequestsController(private val service: RequestService) {
     fun comments(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,
         @RequestParam(defaultValue = "0") @Min(0) page: Int,
         @RequestParam(defaultValue = "20") @Min(1) @Max(100) size: Int): PageResponse<RequestCommentResponse> = service.comments(UUID.fromString(jwt.subject), id, true, page, size)
+
+    @PostMapping("/{id}/comments")
+    @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    fun comment(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,
+        @Valid @RequestBody input: RequestCommentInput): RequestCommentResponse =
+        service.comment(UUID.fromString(jwt.subject), id, input, true)
 }

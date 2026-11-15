@@ -24,9 +24,12 @@ class ItRequest(
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "approved_by_user_id") var approvedBy: User? = null,
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "assigned_to_user_id") var assignedTo: User? = null,
     @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "approval_manager_id") var approvalManager: User? = null,
+    @ManyToOne(fetch = FetchType.LAZY) @JoinColumn(name = "approval_requested_by_user_id") var approvalRequestedBy: User? = null,
     @Column(name = "rejection_reason", columnDefinition = "text") var rejectionReason: String? = null,
     @Column(name = "approval_date") var approvalDate: Instant? = null,
     @Column(name = "resolved_at") var resolvedAt: Instant? = null,
     @Column(name = "created_at", nullable = false) val createdAt: Instant,
     @Column(name = "updated_at", nullable = false) var updatedAt: Instant = createdAt
-)
+) {
+    fun requiresApproval(): Boolean = type in RequestFlow.assetTypes || approvalRequestedBy != null
+}

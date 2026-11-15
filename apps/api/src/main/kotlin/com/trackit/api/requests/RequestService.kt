@@ -77,17 +77,36 @@ class RequestService(private val requests: ItRequestRepository, private val refe
     }
 
     @Transactional
+    fun requestApproval(actorId: UUID, id: UUID, input: RequestApprovalInput): RequestDetailResponse {
+        val actor = writer(actorId)
+        requireOperator(actor)
+        val request = locked(actor, id)
+        if (!access.canRequestApproval(actor, request)) throw ApiFailure(409, "APPROVAL_NOT_ALLOWED", "Esta solicitud no admite otra petición de aprobación.")
+        if (request.requestedBy.status != UserStatus.ACTIVE) throw ApiFailure(409, "INACTIVE_REQUESTER", "El solicitante debe estar activo.")
+        val manager = manager(request.requestedBy)
+        val reason = requiredBody(input.reason)
+        val previous = request.status
+        request.approvalRequestedBy = actor.user
+        request.approvalManager = manager
+        request.status = RequestStatus.PENDING_APPROVAL
+        request.updatedAt = changedAt(request)
+        comments.saveAndFlush(RequestComment(request = request, author = actor.user, message = reason, createdAt = request.updatedAt))
+        event(actor, request, "REQUEST_APPROVAL_REQUESTED", mapOf("status" to previous), mapOf("status" to request.status, "approvalManagerId" to manager.id, "approvalRequestedById" to actor.user.id))
+        return response(request, actor)
+    }
+
+    @Transactional
     fun decide(actorId: UUID, id: UUID, input: RequestDecisionInput): RequestDetailResponse {
         val actor = writer(actorId)
         if (actor.role != RoleName.MANAGER) forbidden()
         val request = locked(actor, id)
         if (request.requestedBy.id == actor.user.id) forbidden()
         if (request.requestedBy.manager?.id != actor.user.id) forbidden()
-        if (request.type !in RequestFlow.assetTypes || request.status != RequestStatus.PENDING_APPROVAL) throw ApiFailure(409, "DECISION_NOT_PENDING", "La solicitud no está pendiente de aprobación de activos.")
+        if (!request.requiresApproval() || request.status != RequestStatus.PENDING_APPROVAL) throw ApiFailure(409, "DECISION_NOT_PENDING", "La solicitud no está pendiente de aprobación.")
         val approved = input.approved ?: throw ApiFailure(400, "VALIDATION_ERROR", "Indicá la decisión.")
         val reason = inventoryText(input.reason, true)
         if (!approved && reason == null) throw ApiFailure(400, "REJECTION_REASON_REQUIRED", "Indicá el motivo del rechazo.")
-        if (approved && request.requestedBy.status != UserStatus.ACTIVE) throw ApiFailure(409, "INACTIVE_REQUESTER", "No se puede aprobar equipamiento para un usuario inactivo.")
+        if (approved && request.requestedBy.status != UserStatus.ACTIVE) throw ApiFailure(409, "INACTIVE_REQUESTER", "No se puede aprobar una solicitud para un usuario inactivo.")
         if (request.approvalManager?.id != actor.user.id) {
             val previousManager = request.approvalManager?.id
             request.approvalManager = actor.user
@@ -162,9 +181,10 @@ class RequestService(private val requests: ItRequestRepository, private val refe
     }
 
     @Transactional
-    fun comment(actorId: UUID, id: UUID, input: RequestCommentInput): RequestCommentResponse {
+    fun comment(actorId: UUID, id: UUID, input: RequestCommentInput, own: Boolean = false): RequestCommentResponse {
         val actor = writer(actorId)
         val request = locked(actor, id)
+        access.requireRead(actor, request, own)
         if (request.status in RequestFlow.terminal) throw ApiFailure(409, "REQUEST_CLOSED", "La solicitud no admite nuevos comentarios.")
         val comment = comments.saveAndFlush(RequestComment(request = request, author = actor.user, message = requiredBody(input.body), createdAt = changedAt(request)))
         request.updatedAt = comment.createdAt

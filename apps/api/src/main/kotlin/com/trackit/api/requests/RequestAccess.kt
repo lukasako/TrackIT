@@ -22,8 +22,12 @@ class RequestAccess(private val access: InventoryAccess) {
         if (!canRead(actor, request, own)) throw ApiFailure(404, "NOT_FOUND", "Solicitud no encontrada.")
     }
     fun canDecide(actor: InventoryAccess.Actor, request: ItRequest): Boolean = actor.role == RoleName.MANAGER &&
-        request.type in RequestFlow.assetTypes && request.status == RequestStatus.PENDING_APPROVAL &&
+        request.requiresApproval() && request.status == RequestStatus.PENDING_APPROVAL &&
         request.requestedBy.id != actor.user.id && request.requestedBy.manager?.id == actor.user.id
+
+    fun canRequestApproval(actor: InventoryAccess.Actor, request: ItRequest): Boolean = operator(actor) &&
+        request.type in RequestFlow.optionalApprovalTypes && request.approvalRequestedBy == null &&
+        request.status in RequestFlow.approvalRequestStatuses
 
     fun scope(actor: InventoryAccess.Actor, own: Boolean = false, q: String? = null, type: RequestType? = null,
         status: RequestStatus? = null, requesterId: UUID? = null, assignedToId: UUID? = null, priority: RequestPriority? = null): Specification<ItRequest> {

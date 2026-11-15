@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Bell, LogOut, Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Bell, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Sun, X } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 
 import { useAuth } from "../auth/useAuth";
@@ -13,6 +13,21 @@ export function AppLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('track-it-sidebar-collapsed') === 'true'; } catch { return false; }
+  });
+  const menuButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === 'Escape') { setSidebarOpen(false); menuButton.current?.focus(); } };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [sidebarOpen]);
+  function toggleSidebar() {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    try { localStorage.setItem('track-it-sidebar-collapsed', String(next)); } catch {}
+  }
 
   async function handleLogout() {
     await logout();
@@ -35,19 +50,20 @@ export function AppLayout() {
         />
       )}
 
-      <aside
+      <aside id="main-navigation"
         className={[
           "fixed inset-y-0 left-0 z-50 w-[264px]",
           "border-r border-slate-200 dark:border-white/10",
           "transition-transform duration-200 ease-out",
-          "lg:translate-x-0",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full",
+          "lg:translate-x-0 lg:visible",
+          sidebarCollapsed ? "lg:w-20" : "lg:w-[264px]",
+          sidebarOpen ? "translate-x-0 visible" : "-translate-x-full invisible",
         ].join(" ")}
       >
-        <Sidebar onNavigate={() => setSidebarOpen(false)} />
+        <Sidebar collapsed={sidebarCollapsed} onNavigate={() => setSidebarOpen(false)} />
       </aside>
 
-      <div className="min-h-screen lg:pl-[264px]">
+      <div className={`min-h-screen ${sidebarCollapsed ? "lg:pl-20" : "lg:pl-[264px]"}`}>
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-xl dark:border-white/10 dark:bg-[#0b0d12]/90 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
@@ -57,6 +73,8 @@ export function AppLayout() {
                   ? "Cerrar menú de navegación"
                   : "Abrir menú de navegación"
               }
+              ref={menuButton}
+              aria-controls="main-navigation"
               aria-expanded={sidebarOpen}
               onClick={() => setSidebarOpen((open) => !open)}
               className="flex size-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:bg-white/10 lg:hidden"
@@ -64,6 +82,7 @@ export function AppLayout() {
               {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
 
+            <button type="button" onClick={toggleSidebar} aria-controls="main-navigation" aria-expanded={!sidebarCollapsed} aria-label={sidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral"} title={sidebarCollapsed ? "Expandir barra lateral" : "Contraer barra lateral"} className="hidden size-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10 lg:flex">{sidebarCollapsed ? <PanelLeftOpen size={20} aria-hidden="true" /> : <PanelLeftClose size={20} aria-hidden="true" />}</button>
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-200">
                 Plataforma de gestión IT

@@ -162,9 +162,10 @@ class RequestService(private val requests: ItRequestRepository, private val refe
     }
 
     @Transactional
-    fun comment(actorId: UUID, id: UUID, input: RequestCommentInput): RequestCommentResponse {
+    fun comment(actorId: UUID, id: UUID, input: RequestCommentInput, own: Boolean = false): RequestCommentResponse {
         val actor = writer(actorId)
         val request = locked(actor, id)
+        access.requireRead(actor, request, own)
         if (request.status in RequestFlow.terminal) throw ApiFailure(409, "REQUEST_CLOSED", "La solicitud no admite nuevos comentarios.")
         val comment = comments.saveAndFlush(RequestComment(request = request, author = actor.user, message = requiredBody(input.body), createdAt = changedAt(request)))
         request.updatedAt = comment.createdAt

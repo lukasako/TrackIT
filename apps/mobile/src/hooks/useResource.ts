@@ -53,6 +53,7 @@ export function usePage<T>(path: string) {
   return {
     ...resource,
     page,
+    goTo: (value: number) => setPage(Math.max(0, value)),
     previous: () => setPage((n) => Math.max(0, n - 1)),
     next: () => setPage((n) => n + 1),
   };

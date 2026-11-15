@@ -89,3 +89,9 @@ La revisión visual 1.0.1 (versionCode 2) está disponible en el [build Android 
 El usuario confirmó en un Android físico con la APK instalada y una cuenta EMPLOYEE que llegó una notificación real generada por la operación indicada desde web y que, al tocarla, se abrió la solicitud correspondiente. El texto del aviso fue genérico. Esta evidencia valida el recorrido backend → FCM → dispositivo → detalle autenticado. No se registraron tokens, credenciales ni contenido privado de la solicitud.
 
 Queda por ejecutar separadamente la matriz completa de primer plano, segundo plano, aplicación cerrada, permiso denegado, cambio de cuenta, logout y rotación de token; la prueba anterior no acredita por sí sola todos esos casos.
+
+## Conversación por solicitud
+
+El detalle de una solicitud permite enviar mensajes al equipo IT mediante `POST /api/v1/me/requests/{id}/comments`, con máximo de 1.000 caracteres. El servidor determina el autor y exige que la solicitud pertenezca al usuario autenticado, incluso si tiene rol ADMIN. La web sigue respondiendo desde sus comentarios existentes; ambos clientes comparten conversación y avisos. Se conservan páginas de 20 mensajes y una actualización cada 15 segundos solo con la pantalla enfocada y la app activa, además del refresco manual y por push. No se agrega un chat independiente ni adjuntos.
+
+CLOSED, CANCELLED y REJECTED quedan en solo lectura. El envío bloquea dobles pulsaciones y no reintenta fallos ambiguos; ante un resultado incierto se debe revisar la conversación y descartar el borrador antes de escribir otro mensaje. Los borradores quedan solo en memoria. Desplegar el endpoint de API antes de distribuir una APK con este formulario.

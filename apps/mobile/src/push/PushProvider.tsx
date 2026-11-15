@@ -1,3 +1,4 @@
+import { ThemedText as Text } from "../components/ThemedText";
 import {
   createContext,
   useCallback,
@@ -7,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AppState, Platform, Pressable, Text, View } from "react-native";
+import { AppState, Platform, Pressable, View } from "react-native";
 import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import * as Crypto from "expo-crypto";
@@ -15,7 +16,7 @@ import { router } from "expo-router";
 import { useSession } from "../auth/SessionProvider";
 import { invalidateResource } from "../api/resourceEvents";
 import { errorMessage } from "../api/client";
-import { styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 
 const pushContext = createContext({
   available: false,
@@ -266,15 +267,26 @@ export function PushProvider({ children }: { children: ReactNode }) {
   );
 }
 export function PushSettings() {
+  const { styles } = useTheme();
   const { available, status, busy, enable, disable } = useContext(pushContext);
   return (
     <View style={{ paddingVertical: 20, gap: 16 }}>
       <Text style={styles.sectionTitle}>Notificaciones push</Text>
       <Text>{status}</Text>
-      <Pressable disabled={busy || !available} onPress={enable}>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.actionButton}
+        disabled={busy || !available}
+        onPress={enable}
+      >
         <Text style={styles.textAction}>Activar o reintentar</Text>
       </Pressable>
-      <Pressable disabled={busy || !available} onPress={disable}>
+      <Pressable
+        accessibilityRole="button"
+        style={styles.actionButton}
+        disabled={busy || !available}
+        onPress={disable}
+      >
         <Text style={styles.textAction}>Desactivar push</Text>
       </Pressable>
     </View>

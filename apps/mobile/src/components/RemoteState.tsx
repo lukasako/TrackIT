@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { C, styles } from "../theme";
+import { ThemedText as Text } from "./ThemedText";
+import { ActivityIndicator, Pressable, View } from "react-native";
+import { useTheme } from "../ThemeProvider";
 export function RemoteState({
   loading,
   error,
@@ -11,6 +12,7 @@ export function RemoteState({
   empty?: boolean;
   reload(): unknown;
 }) {
+  const { C, styles } = useTheme();
   return (
     <View style={{ paddingVertical: 16, gap: 12 }}>
       {loading ? (
@@ -28,6 +30,7 @@ export function RemoteState({
         </Text>
       ) : null}
       <Pressable
+        style={styles.actionButton}
         accessibilityRole="button"
         onPress={() => {
           void reload();
@@ -52,6 +55,7 @@ export function Pagination({
   previous(): void;
   next(): void;
 }) {
+  const { C, styles } = useTheme();
   return totalPages > 1 ? (
     <View
       style={{
@@ -63,6 +67,7 @@ export function Pagination({
       <Pressable
         disabled={loading || page === 0}
         onPress={previous}
+        style={styles.actionButton}
         accessibilityRole="button"
       >
         <Text style={{ color: page === 0 ? C.muted : C.primary }}>
@@ -75,6 +80,7 @@ export function Pagination({
       <Pressable
         disabled={loading || page + 1 >= totalPages}
         onPress={next}
+        style={styles.actionButton}
         accessibilityRole="button"
       >
         <Text style={{ color: page + 1 >= totalPages ? C.muted : C.primary }}>

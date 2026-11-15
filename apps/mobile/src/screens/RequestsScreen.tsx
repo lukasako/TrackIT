@@ -5,8 +5,9 @@ import { Pagination, RemoteState } from "../components/RemoteState";
 import { usePage } from "../hooks/useResource";
 import { requestView } from "../api/presentation";
 import type { PersonalRequest } from "../api/contracts";
-import { styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 export function RequestsScreen() {
+  const { styles } = useTheme();
   const result = usePage<PersonalRequest>("/me/requests");
   return (
     <>

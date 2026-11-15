@@ -60,6 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       allowBackup: false,
+      softwareKeyboardLayoutMode: "resize",
       package: identifier,
       ...(push ? { googleServicesFile } : {}),
     },
@@ -72,6 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       "expo-status-bar",
+      "expo-system-ui",
       "expo-router",
       "expo-secure-store",
       [

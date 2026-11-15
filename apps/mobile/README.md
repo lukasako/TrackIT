@@ -89,3 +89,23 @@ La revisión visual 1.0.1 (versionCode 2) está disponible en el [build Android 
 El usuario confirmó en un Android físico con la APK instalada y una cuenta EMPLOYEE que llegó una notificación real generada por la operación indicada desde web y que, al tocarla, se abrió la solicitud correspondiente. El texto del aviso fue genérico. Esta evidencia valida el recorrido backend → FCM → dispositivo → detalle autenticado. No se registraron tokens, credenciales ni contenido privado de la solicitud.
 
 Queda por ejecutar separadamente la matriz completa de primer plano, segundo plano, aplicación cerrada, permiso denegado, cambio de cuenta, logout y rotación de token; la prueba anterior no acredita por sí sola todos esos casos.
+
+## Conversación por solicitud
+
+El detalle de una solicitud permite enviar mensajes al equipo IT mediante `POST /api/v1/me/requests/{id}/comments`, con máximo de 1.000 caracteres. El servidor determina el autor y exige que la solicitud pertenezca al usuario autenticado, incluso si tiene rol ADMIN. La web sigue respondiendo desde sus comentarios existentes; ambos clientes comparten conversación y avisos. Se conservan páginas de 20 mensajes y una actualización cada 15 segundos solo con la pantalla enfocada y la app activa, además del refresco manual y por push. No se agrega un chat independiente ni adjuntos.
+
+CLOSED, CANCELLED y REJECTED quedan en solo lectura. El envío bloquea dobles pulsaciones y no reintenta fallos ambiguos; ante un resultado incierto se debe revisar la conversación y descartar el borrador antes de escribir otro mensaje. Los borradores quedan solo en memoria. Desplegar el endpoint de API antes de distribuir una APK con este formulario.
+
+## Teclado
+
+Login y el contenedor privado usan `KeyboardAvoidingView` con `behavior="padding"` también en Android edge-to-edge. Los formularios conservan desplazamiento y permiten cerrar el teclado arrastrando; el contenedor Android declara `softwareKeyboardLayoutMode="resize"` para evitar combinar padding con pan. La visualización del campo multilínea y del botón de envío debe verificarse con el teclado real en la nueva APK, incluyendo tamaños de fuente grandes.
+
+## Apariencia y controles táctiles — 1.0.2
+
+La app ofrece Claro, Oscuro y Sistema desde Perfil y un cambio rápido desde login. La preferencia se guarda separada de la sesión, sin datos del negocio; Sistema sigue los cambios del dispositivo. Los colores de textos, tarjetas, avisos, formularios y barras usan paletas comunes, con botones de acción de contraste comprobado. Acciones como Ver todos, Actualizar, paginación, lectura y configuración push tienen contorno y área táctil mínima de 44 puntos. Las filas de recursos conservan sus tarjetas. La versión 1.0.2 usa versionCode 3 y requiere otra APK para aplicar apariencia automática y teclado nativo. El ajuste físico final se verifica instalándola en Android, incluyendo teclado y cambio de tema.
+
+## APK de los bloques mobile — 15/11/2026
+
+La APK 1.0.2 (versionCode 3), desde `5b80677`, está disponible en [Expo](https://expo.dev/accounts/lukmorales/projects/trackit/builds/9a440e71-c68d-42fd-935f-424981eb7650). El build utiliza las credenciales Android existentes. Se comprobó integridad ZIP, DEX y ARM64, API pública en el bundle y manifest binario: paquete `com.trackit.trackit`, versión 1.0.2/3, `allowBackup=false`, `usesCleartextTraffic=false`, permiso de notificaciones y teclado resize. Se identificó el bloque de firma APK v2.
+
+Lint y TypeScript pasaron sin advertencias; 15 pruebas unitarias, incluidas preferencias y contraste, aprobadas. La integración mobile contra API/PostgreSQL descartables comprobó envío propio, autor de sesión y rechazo de mensajes sobre solicitudes ajenas. Las pruebas backend de solicitudes también pasaron con el endpoint personal. La instalación física, teclado con distintos tamaños de fuente, cambio de tema y respuesta push del chat se validan con esta nueva APK después de desplegar la API; no se atribuyen esas pruebas de dispositivo a la versión nueva antes de realizarlas. No se hizo push a GitHub ni se modificó producción.

@@ -1,16 +1,18 @@
-import { Text, View } from "react-native";
+import { ThemedText as Text } from "../../../components/ThemedText";
+import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { usePage, useResource } from "../../../hooks/useResource";
+import { useResource } from "../../../hooks/useResource";
 import { Header, RequestStatusPill } from "../../../components/Common";
-import { Pagination, RemoteState } from "../../../components/RemoteState";
+import { RemoteState } from "../../../components/RemoteState";
 import { dateLabel, requestTypes } from "../../../api/presentation";
-import type { RequestDetail, RequestComment } from "../../../api/contracts";
-import { styles } from "../../../theme";
+import type { RequestDetail } from "../../../api/contracts";
+import { RequestConversation } from "../../../components/RequestConversation";
+import { useTheme } from "../../../ThemeProvider";
 export default function RequestScreen() {
+  const { styles } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const path = `/me/requests/${encodeURIComponent(id)}`;
   const result = useResource<RequestDetail>(path);
-  const comments = usePage<RequestComment>(`${path}/comments`);
   const item = result.data;
   return (
     <>
@@ -53,27 +55,7 @@ export default function RequestScreen() {
               </Text>
             ))}
           </View>
-          <Text style={styles.sectionTitle}>Comentarios</Text>
-          <RemoteState
-            {...comments}
-            empty={comments.data?.totalElements === 0}
-          />
-          {comments.data?.items.map((comment) => (
-            <View
-              key={comment.id}
-              style={[styles.card, { padding: 16, marginVertical: 6 }]}
-            >
-              <Text style={styles.listRowTitle}>{comment.authorName}</Text>
-              <Text>{comment.body}</Text>
-              <Text style={styles.requestDate}>
-                {dateLabel(comment.createdAt)}
-              </Text>
-            </View>
-          ))}
-          <Pagination
-            {...comments}
-            totalPages={comments.data?.totalPages ?? 0}
-          />
+          <RequestConversation key={item.id} path={path} status={item.status} />
         </>
       ) : null}
     </>

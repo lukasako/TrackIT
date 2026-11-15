@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { ThemedText as Text } from "../components/ThemedText";
+import { Pressable, View } from "react-native";
 import { Package, Workflow } from "lucide-react-native";
 import { router } from "expo-router";
 import { useSession } from "../auth/SessionProvider";
@@ -7,8 +8,9 @@ import { RemoteState } from "../components/RemoteState";
 import { AssetRow, RequestRow, SectionTitle } from "../components/Common";
 import { assetView, requestView } from "../api/presentation";
 import type { Page, PersonalAsset, PersonalRequest } from "../api/contracts";
-import { C, styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 export function DashboardScreen() {
+  const { C, styles } = useTheme();
   const { user } = useSession();
   const assets = useResource<Page<PersonalAsset>>("/me/assets?size=2");
   const requests = useResource<Page<PersonalRequest>>("/me/requests?size=2");
@@ -49,7 +51,7 @@ export function DashboardScreen() {
           style={[styles.metricCard, styles.metricCardPrimary]}
           onPress={() => router.push("/assets")}
         >
-          <Package size={24} color={C.surface} />
+          <Package size={24} color={C.onPrimary} />
           <Text style={[styles.metricValue, styles.metricValuePrimary]}>
             {assets.data?.totalElements ?? "—"}
           </Text>

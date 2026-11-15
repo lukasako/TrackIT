@@ -13,6 +13,7 @@ import type {
   PersonalRequest,
   Notification,
   Profile,
+  RequestComment,
   Tokens,
 } from "../src/api/contracts.ts";
 
@@ -165,6 +166,9 @@ test(
       } finally {
         await call("/auth/logout", { refreshToken: loginA.refreshToken });
       }
+      const message = await clients[0].request<RequestComment>(`/me/requests/${ownRequest!.id}/comments`, { method: "POST", body: JSON.stringify({ body: "Mensaje desde mobile" }) });
+      assert.equal(message.authorId, users[0].id);
+      await assert.rejects(clients[1].request(`/me/requests/${ownRequest!.id}/comments`, { method: "POST", body: JSON.stringify({ body: "Ajeno" }) }), (failure: unknown) => failure instanceof ApiError && failure.status === 404);
       const requests =
         await clients[0].request<Page<PersonalRequest>>("/me/requests");
       assert.equal(requests.totalElements, 1);

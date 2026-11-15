@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { ThemedText as Text } from "./ThemedText";
+import { Pressable, View } from "react-native";
 import {
   Bell,
   Boxes,
@@ -10,10 +11,11 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { requestStatuses } from "../api/presentation";
-import { C, styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 import type { Asset, Notice, RequestItem, RequestStatus, Tab } from "../types";
 
 export function BrandMark({ size = 44 }: { size?: number }) {
+  const { C, styles } = useTheme();
   return (
     <View
       style={[
@@ -21,7 +23,7 @@ export function BrandMark({ size = 44 }: { size?: number }) {
         { width: size, height: size, borderRadius: size * 0.28 },
       ]}
     >
-      <Boxes size={size * 0.56} color={C.surface} strokeWidth={2} />
+      <Boxes size={size * 0.56} color={C.onPrimary} strokeWidth={2} />
     </View>
   );
 }
@@ -35,11 +37,16 @@ export function SectionTitle({
   action?: string;
   onAction?: () => void;
 }) {
+  const { styles } = useTheme();
   return (
     <View style={styles.sectionTitleRow}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {action && onAction ? (
-        <Pressable onPress={onAction} hitSlop={8}>
+        <Pressable
+          onPress={onAction}
+          accessibilityRole="button"
+          style={styles.actionButton}
+        >
           <Text style={styles.textAction}>{action}</Text>
         </Pressable>
       ) : null}
@@ -54,6 +61,7 @@ export function Pill({
   label: string;
   tone?: "teal" | "green" | "amber" | "blue" | "red" | "gray";
 }) {
+  const { styles } = useTheme();
   const toneStyle = {
     teal: { container: styles.pillTeal, text: styles.pillTextTeal },
     green: { container: styles.pillGreen, text: styles.pillTextGreen },
@@ -90,6 +98,7 @@ export function TopBar({
   onNotifications: () => void;
   unreadCount: number;
 }) {
+  const { C, styles } = useTheme();
   return (
     <View style={styles.topBar}>
       <View style={styles.brandLockup}>
@@ -131,6 +140,7 @@ export function BottomNavigation({
   onNavigate: (tab: Tab) => void;
   unreadCount: number;
 }) {
+  const { C, styles } = useTheme();
   const tabs: { id: Tab; label: string; icon: LucideIcon }[] = [
     { id: "home", label: "Inicio", icon: House },
     { id: "assets", label: "Mis activos", icon: Package },
@@ -178,6 +188,7 @@ export function AssetRow({
   asset: Asset;
   compact?: boolean;
 }) {
+  const { C, styles } = useTheme();
   return (
     <View style={styles.listRow}>
       <View style={styles.assetIconBox}>
@@ -218,6 +229,7 @@ export function AssetRow({
 }
 
 export function RequestRow({ item }: { item: RequestItem }) {
+  const { C, styles } = useTheme();
   return (
     <View style={styles.requestRow}>
       <View
@@ -244,6 +256,7 @@ export function RequestRow({ item }: { item: RequestItem }) {
 }
 
 export function NoticeRow({ notice }: { notice: Notice }) {
+  const { C, styles } = useTheme();
   return (
     <View style={[styles.noticeRow, !notice.read && styles.noticeUnread]}>
       <View style={styles.noticeIconBox}>
@@ -270,6 +283,7 @@ export function Header({
   subtitle: string;
   onBack?: () => void;
 }) {
+  const { C, styles } = useTheme();
   return (
     <View style={styles.pageHeader}>
       {onBack ? (

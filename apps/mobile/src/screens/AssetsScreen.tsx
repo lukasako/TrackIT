@@ -5,8 +5,9 @@ import { Pagination, RemoteState } from "../components/RemoteState";
 import { usePage } from "../hooks/useResource";
 import { assetView } from "../api/presentation";
 import type { PersonalAsset } from "../api/contracts";
-import { styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 export function AssetsScreen() {
+  const { styles } = useTheme();
   const result = usePage<PersonalAsset>("/me/assets");
   return (
     <>

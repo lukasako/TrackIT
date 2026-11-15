@@ -71,6 +71,7 @@ export interface RequestDetail extends PersonalRequest {
 }
 export interface RequestComment {
   id: string;
+  authorId: string;
   authorName: string;
   body: string;
   createdAt: string;

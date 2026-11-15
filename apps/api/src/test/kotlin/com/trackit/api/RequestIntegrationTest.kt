@@ -488,6 +488,22 @@ class RequestIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from trackit.request_items", Long::class.java)).isEqualTo(2)
     }
 
+    @Test
+    fun `personal conversation writes are restricted to the requester even for administrators`() {
+        val owner = fixture(RoleName.EMPLOYEE)
+        val admin = fixture(RoleName.ADMIN)
+        val id = json(create(owner))["id"] as String
+        val path = "/api/v1/me/requests/$id/comments"
+        assertThat(request("POST", path, mapOf("body" to "Mensaje personal"), owner).statusCode()).isEqualTo(201)
+        assertThat(request("POST", path, mapOf("body" to "Ajeno"), admin).statusCode()).isEqualTo(404)
+        assertThat(request("POST", path, mapOf("body" to "  "), owner).statusCode()).isEqualTo(400)
+        assertThat(request("POST", path, mapOf("body" to "Suplantado", "authorId" to admin.id), owner).statusCode()).isEqualTo(400)
+        assertThat(comment(admin, id, "Respuesta de soporte").statusCode()).isEqualTo(201)
+        assertThat(items(request("GET", path, actor = owner))).hasSize(2)
+        assertThat(request("POST", "/api/v1/requests/$id/cancel", actor = owner).statusCode()).isEqualTo(200)
+        assertThat(request("POST", path, mapOf("body" to "Cerrada"), owner).statusCode()).isEqualTo(409)
+    }
+
     private fun create(actor: Person, type: String = "SUPPORT", extra: Map<String, Any?> = emptyMap()): HttpResponse<String> = request("POST", "/api/v1/requests", input(type) + extra, actor).also { if (it.statusCode() == 201) record(it) }
     private fun input(type: String = "SUPPORT"): Map<String, Any?> = mapOf("type" to type, "title" to "Solicitud de prueba", "description" to "Descripción de prueba") +
         if (type == "NEW_ASSET") mapOf("requestedItems" to listOf(item(category()))) else emptyMap()

@@ -1,3 +1,4 @@
+import { ThemedText as Text } from "../components/ThemedText";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -5,21 +6,23 @@ import {
   EyeOff,
   LockKeyhole,
   Mail,
+  Moon,
+  Sun,
 } from "lucide-react-native";
 import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from "react-native";
 import { errorMessage } from "../api/client";
 import { useSession } from "../auth/SessionProvider";
 import { BrandMark } from "../components/Common";
-import { C, styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 
 export function LoginScreen() {
+  const { C, styles, dark, setPreference, ready } = useTheme();
   const { login, client, error: sessionError } = useSession();
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
@@ -48,10 +51,7 @@ export function LoginScreen() {
 
   return (
     <View style={styles.root}>
-      <KeyboardAvoidingView
-        style={styles.loginRoot}
-        behavior="padding"
-      >
+      <KeyboardAvoidingView style={styles.loginRoot} behavior="padding">
         <ScrollView
           contentContainerStyle={styles.loginScroll}
           keyboardShouldPersistTaps="handled"
@@ -59,6 +59,24 @@ export function LoginScreen() {
           keyboardDismissMode="on-drag"
         >
           <View style={styles.loginTopAccent} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              dark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"
+            }
+            disabled={!ready}
+            onPress={() => setPreference(dark ? "light" : "dark")}
+            style={[
+              styles.iconButton,
+              { alignSelf: "flex-end", marginBottom: 12 },
+            ]}
+          >
+            {dark ? (
+              <Sun color={C.ink} size={22} />
+            ) : (
+              <Moon color={C.ink} size={22} />
+            )}
+          </Pressable>
           <View style={styles.loginBrandArea}>
             <BrandMark size={58} />
             <View>
@@ -157,7 +175,7 @@ export function LoginScreen() {
               </Text>
               <ArrowRight
                 size={20}
-                color={C.surface}
+                color={C.onPrimary}
                 style={{ position: "absolute", right: 18 }}
               />
             </Pressable>

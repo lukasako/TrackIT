@@ -73,6 +73,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     },
     plugins: [
       "expo-status-bar",
+      "expo-system-ui",
       "expo-router",
       "expo-secure-store",
       [

@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { ThemedText as Text } from "../../../components/ThemedText";
+import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useResource } from "../../../hooks/useResource";
 import { Header, RequestStatusPill } from "../../../components/Common";
@@ -6,8 +7,9 @@ import { RemoteState } from "../../../components/RemoteState";
 import { dateLabel, requestTypes } from "../../../api/presentation";
 import type { RequestDetail } from "../../../api/contracts";
 import { RequestConversation } from "../../../components/RequestConversation";
-import { styles } from "../../../theme";
+import { useTheme } from "../../../ThemeProvider";
 export default function RequestScreen() {
+  const { styles } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const path = `/me/requests/${encodeURIComponent(id)}`;
   const result = useResource<RequestDetail>(path);

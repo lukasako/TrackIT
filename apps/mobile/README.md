@@ -99,3 +99,7 @@ CLOSED, CANCELLED y REJECTED quedan en solo lectura. El envío bloquea dobles pu
 ## Teclado
 
 Login y el contenedor privado usan `KeyboardAvoidingView` con `behavior="padding"` también en Android edge-to-edge. Los formularios conservan desplazamiento y permiten cerrar el teclado arrastrando; el contenedor Android declara `softwareKeyboardLayoutMode="resize"` para evitar combinar padding con pan. La visualización del campo multilínea y del botón de envío debe verificarse con el teclado real en la nueva APK, incluyendo tamaños de fuente grandes.
+
+## Apariencia y controles táctiles — 1.0.2
+
+La app ofrece Claro, Oscuro y Sistema desde Perfil y un cambio rápido desde login. La preferencia se guarda separada de la sesión, sin datos del negocio; Sistema sigue los cambios del dispositivo. Los colores de textos, tarjetas, avisos, formularios y barras usan paletas comunes, con botones de acción de contraste comprobado. Acciones como Ver todos, Actualizar, paginación, lectura y configuración push tienen contorno y área táctil mínima de 44 puntos. Las filas de recursos conservan sus tarjetas. La versión 1.0.2 usa versionCode 3 y requiere otra APK para aplicar apariencia automática y teclado nativo. El ajuste físico final se verifica instalándola en Android, incluyendo teclado y cambio de tema.

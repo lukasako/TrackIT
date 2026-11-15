@@ -1,20 +1,34 @@
+import { ThemeProvider, useTheme } from "../ThemeProvider";
+import { ThemedText as Text } from "../components/ThemedText";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { SessionProvider, useSession } from "../auth/SessionProvider";
 function Navigation() {
+  const { C, dark } = useTheme();
   const { user, loading } = useSession();
   if (loading)
     return (
-      <View style={{ flex: 1, justifyContent: "center" }}>
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "center",
+          backgroundColor: C.background,
+        }}
+      >
         <ActivityIndicator accessibilityLabel="Restaurando sesión" />
       </View>
     );
   return (
     <>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <StatusBar style={dark ? "light" : "dark"} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: C.background },
+        }}
+      >
         <Stack.Protected guard={!user}>
           <Stack.Screen name="login" />
         </Stack.Protected>
@@ -28,9 +42,11 @@ function Navigation() {
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <SessionProvider>
-        <Navigation />
-      </SessionProvider>
+      <ThemeProvider>
+        <SessionProvider>
+          <Navigation />
+        </SessionProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

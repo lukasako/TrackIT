@@ -1,12 +1,14 @@
-import { Text, View } from "react-native";
+import { ThemedText as Text } from "../../../components/ThemedText";
+import { View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useResource } from "../../../hooks/useResource";
 import { AssetRow, Header } from "../../../components/Common";
 import { RemoteState } from "../../../components/RemoteState";
 import { assetView, dateLabel } from "../../../api/presentation";
 import type { PersonalAsset } from "../../../api/contracts";
-import { styles } from "../../../theme";
+import { useTheme } from "../../../ThemeProvider";
 export default function AssetDetail() {
+  const { styles } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const result = useResource<PersonalAsset>(
     `/me/assets/${encodeURIComponent(id)}`,

@@ -1,5 +1,6 @@
+import { ThemedText as Text } from "../components/ThemedText";
 import { useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { Header } from "../components/Common";
 import { RemoteState } from "../components/RemoteState";
@@ -7,9 +8,17 @@ import { useSession } from "../auth/SessionProvider";
 import { useResource } from "../hooks/useResource";
 import { initials, roles } from "../api/presentation";
 import type { Profile } from "../api/contracts";
-import { styles } from "../theme";
+import { useTheme } from "../ThemeProvider";
 import { PushSettings } from "../push/PushProvider";
 export function ProfileScreen() {
+  const {
+    C,
+    styles,
+    preference,
+    setPreference,
+    ready,
+    error: themeError,
+  } = useTheme();
   const { logout } = useSession();
   const result = useResource<Profile>("/me");
   const [busy, setBusy] = useState(false);
@@ -68,6 +77,47 @@ export function ProfileScreen() {
           ))}
         </View>
       ) : null}
+      <View style={[styles.card, { marginTop: 18, padding: 16, gap: 12 }]}>
+        <Text style={styles.sectionTitle}>Apariencia</Text>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel="Tema de la aplicación"
+          style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}
+        >
+          {(
+            [
+              ["system", "Sistema"],
+              ["light", "Claro"],
+              ["dark", "Oscuro"],
+            ] as const
+          ).map(([value, label]) => (
+            <Pressable
+              key={value}
+              disabled={!ready}
+              accessibilityRole="radio"
+              accessibilityState={{
+                checked: preference === value,
+                disabled: !ready,
+              }}
+              onPress={() => setPreference(value)}
+              style={[
+                styles.actionButton,
+                preference === value && {
+                  backgroundColor: C.primaryLight,
+                  borderColor: C.primary,
+                },
+              ]}
+            >
+              <Text style={styles.textAction}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {themeError ? (
+          <Text accessibilityRole="alert" style={{ color: C.red }}>
+            {themeError}
+          </Text>
+        ) : null}
+      </View>
       <PushSettings />
       <Pressable disabled={busy} style={styles.signOutButton} onPress={signOut}>
         <Text style={styles.signOutText}>

@@ -1,5 +1,6 @@
+import { ThemedText as Text } from "../../../components/ThemedText";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSession } from "../../../auth/SessionProvider";
 import { useResource } from "../../../hooks/useResource";
@@ -9,8 +10,9 @@ import { dateLabel } from "../../../api/presentation";
 import { invalidateResource } from "../../../api/resourceEvents";
 import { errorMessage } from "../../../api/client";
 import type { Notification } from "../../../api/contracts";
-import { styles } from "../../../theme";
+import { useTheme } from "../../../ThemeProvider";
 export default function NotificationDetail() {
+  const { styles } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const path = `/me/notifications/${encodeURIComponent(id)}`;
   const { client } = useSession();
@@ -53,7 +55,12 @@ export default function NotificationDetail() {
           <Text>{item.message}</Text>
           <Text>{dateLabel(item.createdAt)}</Text>
           {item.relatedCode ? <Text>{item.relatedCode}</Text> : null}
-          <Pressable disabled={busy} onPress={mark}>
+          <Pressable
+            accessibilityRole="button"
+            style={styles.actionButton}
+            disabled={busy}
+            onPress={mark}
+          >
             <Text style={styles.textAction}>
               {busy
                 ? "Guardando…"
@@ -65,6 +72,8 @@ export default function NotificationDetail() {
           {item.resourceId &&
           (item.resourceType === "REQUEST" || item.resourceType === "ASSET") ? (
             <Pressable
+              accessibilityRole="button"
+              style={styles.actionButton}
               onPress={() =>
                 router.push({
                   pathname:

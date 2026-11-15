@@ -8,7 +8,6 @@ import {
 } from "lucide-react-native";
 import {
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -51,12 +50,13 @@ export function LoginScreen() {
     <View style={styles.root}>
       <KeyboardAvoidingView
         style={styles.loginRoot}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        behavior="padding"
       >
         <ScrollView
           contentContainerStyle={styles.loginScroll}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          keyboardDismissMode="on-drag"
         >
           <View style={styles.loginTopAccent} />
           <View style={styles.loginBrandArea}>

@@ -95,3 +95,7 @@ Queda por ejecutar separadamente la matriz completa de primer plano, segundo pla
 El detalle de una solicitud permite enviar mensajes al equipo IT mediante `POST /api/v1/me/requests/{id}/comments`, con máximo de 1.000 caracteres. El servidor determina el autor y exige que la solicitud pertenezca al usuario autenticado, incluso si tiene rol ADMIN. La web sigue respondiendo desde sus comentarios existentes; ambos clientes comparten conversación y avisos. Se conservan páginas de 20 mensajes y una actualización cada 15 segundos solo con la pantalla enfocada y la app activa, además del refresco manual y por push. No se agrega un chat independiente ni adjuntos.
 
 CLOSED, CANCELLED y REJECTED quedan en solo lectura. El envío bloquea dobles pulsaciones y no reintenta fallos ambiguos; ante un resultado incierto se debe revisar la conversación y descartar el borrador antes de escribir otro mensaje. Los borradores quedan solo en memoria. Desplegar el endpoint de API antes de distribuir una APK con este formulario.
+
+## Teclado
+
+Login y el contenedor privado usan `KeyboardAvoidingView` con `behavior="padding"` también en Android edge-to-edge. Los formularios conservan desplazamiento y permiten cerrar el teclado arrastrando; el contenedor Android declara `softwareKeyboardLayoutMode="resize"` para evitar combinar padding con pan. La visualización del campo multilínea y del botón de envío debe verificarse con el teclado real en la nueva APK, incluyendo tamaños de fuente grandes.

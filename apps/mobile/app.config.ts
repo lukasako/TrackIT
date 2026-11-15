@@ -60,6 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       allowBackup: false,
+      softwareKeyboardLayoutMode: "resize",
       package: identifier,
       ...(push ? { googleServicesFile } : {}),
     },

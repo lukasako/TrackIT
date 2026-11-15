@@ -1,5 +1,5 @@
 import { Slot, router, usePathname } from "expo-router";
-import { ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BottomNavigation, TopBar } from "../../components/Common";
 import { useSession } from "../../auth/SessionProvider";
@@ -25,6 +25,7 @@ export default function PrivateLayout() {
     router.navigate(tab === "home" ? "/" : `/${tab}`);
   return (
     <PushProvider key={user!.id}>
+      <KeyboardAvoidingView behavior="padding" style={styles.root}>
       <SafeAreaView style={styles.root}>
         <TopBar
           initials={initials(user!.firstName, user!.lastName)}
@@ -37,6 +38,7 @@ export default function PrivateLayout() {
           style={styles.pageScroll}
           contentContainerStyle={styles.pageContent}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
         >
           <Slot />
           <View style={styles.bottomSpacer} />
@@ -47,6 +49,7 @@ export default function PrivateLayout() {
           unreadCount={unread.data?.count ?? 0}
         />
       </SafeAreaView>
+      </KeyboardAvoidingView>
     </PushProvider>
   );
 }

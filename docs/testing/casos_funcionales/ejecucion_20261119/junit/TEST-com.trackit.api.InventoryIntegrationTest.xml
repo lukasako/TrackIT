@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.InventoryIntegrationTest" tests="35" skipped="0" failures="0" errors="0" timestamp="2026-11-20T01:18:55.630Z" hostname="4d8ece43f97f" time="25.227">
+  <properties/>
+  <testcase name="[1] status = &quot;INACTIVE&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.747"/>
+  <testcase name="[2] status = &quot;LOST&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.706"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.515"/>
+  <testcase name="[2] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.491"/>
+  <testcase name="manager scope applies before filters counts pages and detail and follows current team()" classname="com.trackit.api.InventoryIntegrationTest" time="2.141"/>
+  <testcase name="updates preserve assignment identity and avoid duplicate history or locations()" classname="com.trackit.api.InventoryIntegrationTest" time="0.728"/>
+  <testcase name="concurrent creation generates distinct server codes()" classname="com.trackit.api.InventoryIntegrationTest" time="0.927"/>
+  <testcase name="filters pagination and literal search reflect persisted asset state()" classname="com.trackit.api.InventoryIntegrationTest" time="0.711"/>
+  <testcase name="[1] query = &quot;page=-1&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.459"/>
+  <testcase name="[2] query = &quot;size=0&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.459"/>
+  <testcase name="[3] query = &quot;size=101&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.461"/>
+  <testcase name="[4] query = &quot;sort=comments&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.459"/>
+  <testcase name="[5] query = &quot;direction=invalid&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.457"/>
+  <testcase name="[6] query = &quot;condition=BROKEN&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.458"/>
+  <testcase name="[7] query = &quot;status=ASSIGNED&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.462"/>
+  <testcase name="[8] query = &quot;categoryId=invalid&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.457"/>
+  <testcase name="[9] query = &quot;assigned=invalid&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.458"/>
+  <testcase name="category status requires a boolean and profile update cannot bypass status operation()" classname="com.trackit.api.InventoryIntegrationTest" time="0.473"/>
+  <testcase name="anonymous inventory requests require authentication()" classname="com.trackit.api.InventoryIntegrationTest" time="0.006"/>
+  <testcase name="concurrent serial conflict rolls back location asset and history together()" classname="com.trackit.api.InventoryIntegrationTest" time="0.924"/>
+  <testcase name="state input rejects empty patch and missing resources return not found()" classname="com.trackit.api.InventoryIntegrationTest" time="0.476"/>
+  <testcase name="[1] role = ADMIN" classname="com.trackit.api.InventoryIntegrationTest" time="1.169"/>
+  <testcase name="[2] role = IT_SUPPORT" classname="com.trackit.api.InventoryIntegrationTest" time="1.155"/>
+  <testcase name="[3] role = HR" classname="com.trackit.api.InventoryIntegrationTest" time="1.16"/>
+  <testcase name="[4] role = MANAGER" classname="com.trackit.api.InventoryIntegrationTest" time="1.155"/>
+  <testcase name="[5] role = EMPLOYEE" classname="com.trackit.api.InventoryIntegrationTest" time="1.156"/>
+  <testcase name="asset input rejects invalid references states coordinates and client controlled identity()" classname="com.trackit.api.InventoryIntegrationTest" time="0.48"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.505"/>
+  <testcase name="[2] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.5"/>
+  <testcase name="HR can read global assets including unassigned stock without write access()" classname="com.trackit.api.InventoryIntegrationTest" time="1.159"/>
+  <testcase name="category rename and asset changes retain history with no physical deletion route()" classname="com.trackit.api.InventoryIntegrationTest" time="0.469"/>
+  <testcase name="[1] role = &quot;HR&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.946"/>
+  <testcase name="[2] role = &quot;MANAGER&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.947"/>
+  <testcase name="[3] role = &quot;EMPLOYEE&quot;" classname="com.trackit.api.InventoryIntegrationTest" time="0.946"/>
+  <testcase name="category normalization prevents duplicates while serial numbers remain optional()" classname="com.trackit.api.InventoryIntegrationTest" time="0.476"/>
+  <system-out><![CDATA[2026-11-20T01:18:54.945Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.InventoryIntegrationTest]: InventoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:18:54.945Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.InventoryIntegrationTest
+2026-11-20T01:18:54.946Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.InventoryIntegrationTest]: InventoryIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:18:54.946Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.InventoryIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-20T01:18:54.955Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.InventoryIntegrationTest   : Starting InventoryIntegrationTest using Java 21.0.13 with PID 279 (started by root in /workspace)
+2026-11-20T01:18:54.955Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.InventoryIntegrationTest   : No active profile set, falling back to 1 default profile: "default"
+2026-11-20T01:18:55.017Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-20T01:18:55.026Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 7 ms. Found 24 JPA repository interfaces.
+2026-11-20T01:18:55.064Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-20T01:18:55.065Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-20T01:18:55.065Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-20T01:18:55.074Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 119 ms
+2026-11-20T01:18:55.102Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-20T01:18:55.107Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.002s)
+2026-11-20T01:18:55.110Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": 15
+2026-11-20T01:18:55.110Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "trackit" is up to date. No migration necessary.
+2026-11-20T01:18:55.117Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-20T01:18:55.125Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-20T01:18:55.125Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-11-20T01:18:55.128Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@41ac4185
+2026-11-20T01:18:55.128Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-11-20T01:18:55.130Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-20T01:18:55.186Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-20T01:18:55.192Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:18:55.623Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-20T01:18:55.628Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 40909 (http) with context path '/'
+2026-11-20T01:18:55.630Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.InventoryIntegrationTest   : Started InventoryIntegrationTest in 0.682 seconds (process running for 69.23)
+2026-11-20T01:18:55.630Z  WARN 279 --- [trackit-assignment-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-20T01:18:56.091Z  INFO 279 --- [trackit-assignment-tests] [o-auto-3-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-20T01:18:56.091Z  INFO 279 --- [trackit-assignment-tests] [o-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-20T01:18:56.092Z  INFO 279 --- [trackit-assignment-tests] [o-auto-3-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

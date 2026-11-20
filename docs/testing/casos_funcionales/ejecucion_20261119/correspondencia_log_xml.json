@@ -1,0 +1,1978 @@
+[
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "name lookups support active records and reject ambiguous or inactive sites()",
+    "name": "name lookups support active records and reject ambiguous or inactive sites()",
+    "xml_index": 1,
+    "time": 1.311,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "embedded macros and oversized expanded content are refused before parsing(String)",
+    "name": "[1] scenario = \"macro\"",
+    "xml_index": 2,
+    "time": 0.53,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "embedded macros and oversized expanded content are refused before parsing(String)",
+    "name": "[2] scenario = \"archive-size\"",
+    "xml_index": 3,
+    "time": 0.558,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "embedded macros and oversized expanded content are refused before parsing(String)",
+    "name": "[3] scenario = \"structure\"",
+    "xml_index": 4,
+    "time": 0.523,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "concurrent repeated confirmation creates each physical asset once()",
+    "name": "concurrent repeated confirmation creates each physical asset once()",
+    "xml_index": 5,
+    "time": 0.63,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid selections cannot import any part of a fresh preview()",
+    "name": "invalid selections cannot import any part of a fresh preview()",
+    "xml_index": 6,
+    "time": 0.547,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "operators preview Excel without creating assets then confirm chosen valid rows atomically(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 7,
+    "time": 0.533,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "operators preview Excel without creating assets then confirm chosen valid rows atomically(String)",
+    "name": "[2] role = \"IT_SUPPORT\"",
+    "xml_index": 8,
+    "time": 0.526,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "template is a valid workbook with required headers text serial and validation lists()",
+    "name": "template is a valid workbook with required headers text serial and validation lists()",
+    "xml_index": 9,
+    "time": 0.51,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "optional fields overrides and blank rows retain physical row numbers and leading zeros()",
+    "name": "optional fields overrides and blank rows retain physical row numbers and leading zeros()",
+    "xml_index": 10,
+    "time": 0.514,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "nonoperators cannot import Excel or consult documentary references(String)",
+    "name": "[1] role = \"HR\"",
+    "xml_index": 11,
+    "time": 0.51,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "nonoperators cannot import Excel or consult documentary references(String)",
+    "name": "[2] role = \"MANAGER\"",
+    "xml_index": 12,
+    "time": 0.492,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "nonoperators cannot import Excel or consult documentary references(String)",
+    "name": "[3] role = \"EMPLOYEE\"",
+    "xml_index": 13,
+    "time": 0.493,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "database failure after an earlier insert rolls back assets events and batch completion()",
+    "name": "database failure after an earlier insert rolls back assets events and batch completion()",
+    "xml_index": 14,
+    "time": 0.516,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "oversized uploads and anonymous requests have sanitized errors()",
+    "name": "oversized uploads and anonymous requests have sanitized errors()",
+    "xml_index": 15,
+    "time": 0.518,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "reference metadata and comments are authorized by asset and preserve contextual history()",
+    "name": "reference metadata and comments are authorized by asset and preserve contextual history()",
+    "xml_index": 16,
+    "time": 0.568,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "batch listing cannot bypass import role permissions(String)",
+    "name": "[1] role = \"HR\"",
+    "xml_index": 17,
+    "time": 0.486,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "batch listing cannot bypass import role permissions(String)",
+    "name": "[2] role = \"MANAGER\"",
+    "xml_index": 18,
+    "time": 0.483,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "batch listing cannot bypass import role permissions(String)",
+    "name": "[3] role = \"EMPLOYEE\"",
+    "xml_index": 19,
+    "time": 0.479,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "batch ownership expiration discard and quota protect temporary source data()",
+    "name": "batch ownership expiration discard and quota protect temporary source data()",
+    "xml_index": 20,
+    "time": 1.093,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[1] scenario = \"name\"",
+    "xml_index": 21,
+    "time": 0.492,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[2] scenario = \"model\"",
+    "xml_index": 22,
+    "time": 0.488,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[3] scenario = \"condition\"",
+    "xml_index": 23,
+    "time": 0.493,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[4] scenario = \"status\"",
+    "xml_index": 24,
+    "time": 0.484,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[5] scenario = \"category\"",
+    "xml_index": 25,
+    "time": 0.49,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[6] scenario = \"site\"",
+    "xml_index": 26,
+    "time": 0.482,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[7] scenario = \"serial-numeric\"",
+    "xml_index": 27,
+    "time": 0.485,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[8] scenario = \"formula\"",
+    "xml_index": 28,
+    "time": 0.489,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[9] scenario = \"long-text\"",
+    "xml_index": 29,
+    "time": 0.485,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "row errors identify invalid cells and never allow their confirmation(String)",
+    "name": "[10] scenario = \"control\"",
+    "xml_index": 30,
+    "time": 0.488,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "confirmation revalidates changes since preview and rolls back every selected row(String)",
+    "name": "[1] scenario = \"category\"",
+    "xml_index": 31,
+    "time": 0.484,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "confirmation revalidates changes since preview and rolls back every selected row(String)",
+    "name": "[2] scenario = \"site\"",
+    "xml_index": 32,
+    "time": 0.485,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "confirmation revalidates changes since preview and rolls back every selected row(String)",
+    "name": "[3] scenario = \"serial\"",
+    "xml_index": 33,
+    "time": 0.489,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "duplicates inside workbook and inventory are rejected case insensitively()",
+    "name": "duplicates inside workbook and inventory are rejected case insensitively()",
+    "xml_index": 34,
+    "time": 0.518,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "fifty worksheet rows create fifty independently identified physical assets()",
+    "name": "fifty worksheet rows create fifty independently identified physical assets()",
+    "xml_index": 35,
+    "time": 0.623,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[1] scenario = \"missing-header\"",
+    "xml_index": 36,
+    "time": 0.48,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[2] scenario = \"duplicate-header\"",
+    "xml_index": 37,
+    "time": 0.481,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[3] scenario = \"unknown-header\"",
+    "xml_index": 38,
+    "time": 0.471,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[4] scenario = \"empty\"",
+    "xml_index": 39,
+    "time": 0.477,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[5] scenario = \"too-many\"",
+    "xml_index": 40,
+    "time": 0.51,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[6] scenario = \"wrong-extension\"",
+    "xml_index": 41,
+    "time": 0.478,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid workbooks are rejected without creating preview records(String)",
+    "name": "[7] scenario = \"bad-bytes\"",
+    "xml_index": 42,
+    "time": 0.474,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "operators list only their own import batches before pagination(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 43,
+    "time": 0.968,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "operators list only their own import batches before pagination(String)",
+    "name": "[2] role = \"IT_SUPPORT\"",
+    "xml_index": 44,
+    "time": 0.961,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid reference protocols and embedded credentials are rejected(String)",
+    "name": "[1] url = \"http://example.invalid/file\"",
+    "xml_index": 45,
+    "time": 0.469,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid reference protocols and embedded credentials are rejected(String)",
+    "name": "[2] url = \"file:///etc/passwd\"",
+    "xml_index": 46,
+    "time": 0.47,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid reference protocols and embedded credentials are rejected(String)",
+    "name": "[3] url = \"javascript:alert(1)\"",
+    "xml_index": 47,
+    "time": 0.474,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid reference protocols and embedded credentials are rejected(String)",
+    "name": "[4] url = \"https://user:secret@example.invalid/file\"",
+    "xml_index": 48,
+    "time": 0.473,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssetImportIntegrationTest",
+    "method": "invalid reference protocols and embedded credentials are rejected(String)",
+    "name": "[5] url = \"not a url\"",
+    "xml_index": 49,
+    "time": 0.47,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "failed reassignment leaves previous assignment asset and history unchanged(String)",
+    "name": "[1] scenario = \"same-recipient\"",
+    "xml_index": 1,
+    "time": 0.996,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "failed reassignment leaves previous assignment asset and history unchanged(String)",
+    "name": "[2] scenario = \"inactive-recipient\"",
+    "xml_index": 2,
+    "time": 0.937,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "failed reassignment leaves previous assignment asset and history unchanged(String)",
+    "name": "[3] scenario = \"lost-asset\"",
+    "xml_index": 3,
+    "time": 0.936,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "failed reassignment leaves previous assignment asset and history unchanged(String)",
+    "name": "[4] scenario = \"invalid-location\"",
+    "xml_index": 4,
+    "time": 0.924,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid batches and client controlled assignment metadata are rejected()",
+    "name": "invalid batches and client controlled assignment metadata are rejected()",
+    "xml_index": 5,
+    "time": 0.731,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "concurrent returns record only one receiver and one return event()",
+    "name": "concurrent returns record only one receiver and one return event()",
+    "xml_index": 6,
+    "time": 1.168,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "batch assignment preserves requested order and creates all records()",
+    "name": "batch assignment preserves requested order and creates all records()",
+    "xml_index": 7,
+    "time": 0.975,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "inactive classification does not invalidate an existing assets assignment eligibility()",
+    "name": "inactive classification does not invalidate an existing assets assignment eligibility()",
+    "xml_index": 8,
+    "time": 0.707,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "recipient inactivation and assignment agree on a transactional order()",
+    "name": "recipient inactivation and assignment agree on a transactional order()",
+    "xml_index": 9,
+    "time": 1.157,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "list filters search and asset history paginate without losing returned records()",
+    "name": "list filters search and asset history paginate without losing returned records()",
+    "xml_index": 10,
+    "time": 1.003,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "return followed by new assignment keeps previous identity condition and dates()",
+    "name": "return followed by new assignment keeps previous identity condition and dates()",
+    "xml_index": 11,
+    "time": 0.968,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "operators assign return update received condition and retain assignment history(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 12,
+    "time": 0.951,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "operators assign return update received condition and retain assignment history(String)",
+    "name": "[2] role = \"IT_SUPPORT\"",
+    "xml_index": 13,
+    "time": 0.951,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "every active user role can receive an asset(RoleName)",
+    "name": "[1] role = ADMIN",
+    "xml_index": 14,
+    "time": 0.924,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "every active user role can receive an asset(RoleName)",
+    "name": "[2] role = IT_SUPPORT",
+    "xml_index": 15,
+    "time": 0.92,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "every active user role can receive an asset(RoleName)",
+    "name": "[3] role = HR",
+    "xml_index": 16,
+    "time": 0.929,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "every active user role can receive an asset(RoleName)",
+    "name": "[4] role = MANAGER",
+    "xml_index": 17,
+    "time": 0.914,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "every active user role can receive an asset(RoleName)",
+    "name": "[5] role = EMPLOYEE",
+    "xml_index": 18,
+    "time": 0.92,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "two operators competing for one asset create exactly one active assignment and event()",
+    "name": "two operators competing for one asset create exactly one active assignment and event()",
+    "xml_index": 19,
+    "time": 1.139,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[1] query = \"page=-1\"",
+    "xml_index": 20,
+    "time": 0.464,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[2] query = \"size=0\"",
+    "xml_index": 21,
+    "time": 0.462,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[3] query = \"size=101\"",
+    "xml_index": 22,
+    "time": 0.461,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[4] query = \"sort=passwordHash\"",
+    "xml_index": 23,
+    "time": 0.46,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[5] query = \"direction=invalid\"",
+    "xml_index": 24,
+    "time": 0.462,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[6] query = \"status=LOST\"",
+    "xml_index": 25,
+    "time": 0.467,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[7] query = \"assetId=invalid\"",
+    "xml_index": 26,
+    "time": 0.46,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid filters return sanitized errors(String)",
+    "name": "[8] query = \"userId=invalid\"",
+    "xml_index": 27,
+    "time": 0.457,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "future movements cannot be silently backdated by the server()",
+    "name": "future movements cannot be silently backdated by the server()",
+    "xml_index": 28,
+    "time": 0.689,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "batch failure rolls back earlier assignments asset timestamps and events(String)",
+    "name": "[1] scenario = \"unavailable\"",
+    "xml_index": 29,
+    "time": 0.691,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "batch failure rolls back earlier assignments asset timestamps and events(String)",
+    "name": "[2] scenario = \"already-assigned\"",
+    "xml_index": 30,
+    "time": 0.727,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "batch failure rolls back earlier assignments asset timestamps and events(String)",
+    "name": "[3] scenario = \"missing\"",
+    "xml_index": 31,
+    "time": 0.691,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "inactive recipients cannot receive new assets and can return previous assets()",
+    "name": "inactive recipients cannot receive new assets and can return previous assets()",
+    "xml_index": 32,
+    "time": 0.7,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "invalid return input leaves assignment open and preserves current condition()",
+    "name": "invalid return input leaves assignment open and preserves current condition()",
+    "xml_index": 33,
+    "time": 0.707,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "unknown recipient or asset cannot create partial assignments or events()",
+    "name": "unknown recipient or asset cannot create partial assignments or events()",
+    "xml_index": 34,
+    "time": 0.697,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "concurrent reassignment attempts never close the winners new assignment()",
+    "name": "concurrent reassignment attempts never close the winners new assignment()",
+    "xml_index": 35,
+    "time": 1.594,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "nonactive assets cannot be assigned but their existing assignments can be returned(String)",
+    "name": "[1] state = \"INACTIVE\"",
+    "xml_index": 36,
+    "time": 0.706,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "nonactive assets cannot be assigned but their existing assignments can be returned(String)",
+    "name": "[2] state = \"LOST\"",
+    "xml_index": 37,
+    "time": 0.701,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "assignment history cannot be edited or physically deleted through API()",
+    "name": "assignment history cannot be edited or physically deleted through API()",
+    "xml_index": 38,
+    "time": 0.69,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "operational state changes serialize with assignment creation()",
+    "name": "operational state changes serialize with assignment creation()",
+    "xml_index": 39,
+    "time": 1.142,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "atomic reassignment closes previous record and opens new one with received condition()",
+    "name": "atomic reassignment closes previous record and opens new one with received condition()",
+    "xml_index": 40,
+    "time": 1.824,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "anonymous operations require authentication()",
+    "name": "anonymous operations require authentication()",
+    "xml_index": 41,
+    "time": 0.008,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "nonoperators cannot read assignments or mutate them even with known own identifiers(String)",
+    "name": "[1] role = \"HR\"",
+    "xml_index": 42,
+    "time": 0.925,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "nonoperators cannot read assignments or mutate them even with known own identifiers(String)",
+    "name": "[2] role = \"MANAGER\"",
+    "xml_index": 43,
+    "time": 0.931,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "AssignmentIntegrationTest",
+    "method": "nonoperators cannot read assignments or mutate them even with known own identifiers(String)",
+    "name": "[3] role = \"EMPLOYEE\"",
+    "xml_index": 44,
+    "time": 0.92,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "database prevents new assignments of nonactive assets without closing previous assignments(String)",
+    "name": "[1] status = \"INACTIVE\"",
+    "xml_index": 1,
+    "time": 0.747,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "database prevents new assignments of nonactive assets without closing previous assignments(String)",
+    "name": "[2] status = \"LOST\"",
+    "xml_index": 2,
+    "time": 0.706,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "inventory operators create edit and trace categories and assets(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 3,
+    "time": 0.515,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "inventory operators create edit and trace categories and assets(String)",
+    "name": "[2] role = \"IT_SUPPORT\"",
+    "xml_index": 4,
+    "time": 0.491,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "manager scope applies before filters counts pages and detail and follows current team()",
+    "name": "manager scope applies before filters counts pages and detail and follows current team()",
+    "xml_index": 5,
+    "time": 2.141,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "updates preserve assignment identity and avoid duplicate history or locations()",
+    "name": "updates preserve assignment identity and avoid duplicate history or locations()",
+    "xml_index": 6,
+    "time": 0.728,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "concurrent creation generates distinct server codes()",
+    "name": "concurrent creation generates distinct server codes()",
+    "xml_index": 7,
+    "time": 0.927,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "filters pagination and literal search reflect persisted asset state()",
+    "name": "filters pagination and literal search reflect persisted asset state()",
+    "xml_index": 8,
+    "time": 0.711,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[1] query = \"page=-1\"",
+    "xml_index": 9,
+    "time": 0.459,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[2] query = \"size=0\"",
+    "xml_index": 10,
+    "time": 0.459,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[3] query = \"size=101\"",
+    "xml_index": 11,
+    "time": 0.461,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[4] query = \"sort=comments\"",
+    "xml_index": 12,
+    "time": 0.459,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[5] query = \"direction=invalid\"",
+    "xml_index": 13,
+    "time": 0.457,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[6] query = \"condition=BROKEN\"",
+    "xml_index": 14,
+    "time": 0.458,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[7] query = \"status=ASSIGNED\"",
+    "xml_index": 15,
+    "time": 0.462,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[8] query = \"categoryId=invalid\"",
+    "xml_index": 16,
+    "time": 0.457,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "invalid filters return safe validation errors(String)",
+    "name": "[9] query = \"assigned=invalid\"",
+    "xml_index": 17,
+    "time": 0.458,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "category status requires a boolean and profile update cannot bypass status operation()",
+    "name": "category status requires a boolean and profile update cannot bypass status operation()",
+    "xml_index": 18,
+    "time": 0.473,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "anonymous inventory requests require authentication()",
+    "name": "anonymous inventory requests require authentication()",
+    "xml_index": 19,
+    "time": 0.006,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "concurrent serial conflict rolls back location asset and history together()",
+    "name": "concurrent serial conflict rolls back location asset and history together()",
+    "xml_index": 20,
+    "time": 0.924,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "state input rejects empty patch and missing resources return not found()",
+    "name": "state input rejects empty patch and missing resources return not found()",
+    "xml_index": 21,
+    "time": 0.476,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "personal assets are scoped to the session for every role(RoleName)",
+    "name": "[1] role = ADMIN",
+    "xml_index": 22,
+    "time": 1.169,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "personal assets are scoped to the session for every role(RoleName)",
+    "name": "[2] role = IT_SUPPORT",
+    "xml_index": 23,
+    "time": 1.155,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "personal assets are scoped to the session for every role(RoleName)",
+    "name": "[3] role = HR",
+    "xml_index": 24,
+    "time": 1.16,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "personal assets are scoped to the session for every role(RoleName)",
+    "name": "[4] role = MANAGER",
+    "xml_index": 25,
+    "time": 1.155,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "personal assets are scoped to the session for every role(RoleName)",
+    "name": "[5] role = EMPLOYEE",
+    "xml_index": 26,
+    "time": 1.156,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "asset input rejects invalid references states coordinates and client controlled identity()",
+    "name": "asset input rejects invalid references states coordinates and client controlled identity()",
+    "xml_index": 27,
+    "time": 0.48,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "category deactivation preserves assets blocks new links and reactivation restores selection(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 28,
+    "time": 0.505,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "category deactivation preserves assets blocks new links and reactivation restores selection(String)",
+    "name": "[2] role = \"IT_SUPPORT\"",
+    "xml_index": 29,
+    "time": 0.5,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "HR can read global assets including unassigned stock without write access()",
+    "name": "HR can read global assets including unassigned stock without write access()",
+    "xml_index": 30,
+    "time": 1.159,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "category rename and asset changes retain history with no physical deletion route()",
+    "name": "category rename and asset changes retain history with no physical deletion route()",
+    "xml_index": 31,
+    "time": 0.469,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "nonoperators cannot mutate inventory or inspect action history(String)",
+    "name": "[1] role = \"HR\"",
+    "xml_index": 32,
+    "time": 0.946,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "nonoperators cannot mutate inventory or inspect action history(String)",
+    "name": "[2] role = \"MANAGER\"",
+    "xml_index": 33,
+    "time": 0.947,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "nonoperators cannot mutate inventory or inspect action history(String)",
+    "name": "[3] role = \"EMPLOYEE\"",
+    "xml_index": 34,
+    "time": 0.946,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "InventoryIntegrationTest",
+    "method": "category normalization prevents duplicates while serial numbers remain optional()",
+    "name": "category normalization prevents duplicates while serial numbers remain optional()",
+    "xml_index": 35,
+    "time": 0.476,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid dates unknown employees and invalid create fields leave no partial processes()",
+    "name": "invalid dates unknown employees and invalid create fields leave no partial processes()",
+    "xml_index": 1,
+    "time": 0.783,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "new assignments after recovery confirmation still block offboarding completion()",
+    "name": "new assignments after recovery confirmation still block offboarding completion()",
+    "xml_index": 2,
+    "time": 0.789,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "operators cannot inactivate their own account by completing their offboarding(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 3,
+    "time": 0.949,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "operators cannot inactivate their own account by completing their offboarding(String)",
+    "name": "[2] role = \"HR\"",
+    "xml_index": 4,
+    "time": 0.937,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "operators cannot inactivate their own account by completing their offboarding(String)",
+    "name": "[3] role = \"IT_SUPPORT\"",
+    "xml_index": 5,
+    "time": 0.947,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "manager reads and participates only in direct teams and cannot coordinate closure()",
+    "name": "manager reads and participates only in direct teams and cannot coordinate closure()",
+    "xml_index": 6,
+    "time": 1.406,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "metadata filters and idempotent task changes keep histories and timestamps coherent()",
+    "name": "metadata filters and idempotent task changes keep histories and timestamps coherent()",
+    "xml_index": 7,
+    "time": 0.724,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "employee cannot access own process and anonymous callers cannot access lifecycle endpoints()",
+    "name": "employee cannot access own process and anonymous callers cannot access lifecycle endpoints()",
+    "xml_index": 8,
+    "time": 0.923,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "offboarding completion and new asset assignment preserve a valid serialized outcome()",
+    "name": "offboarding completion and new asset assignment preserve a valid serialized outcome()",
+    "xml_index": 9,
+    "time": 1.24,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "coordinators create persisted processes with independent checklist UUIDs(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 10,
+    "time": 0.703,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "coordinators create persisted processes with independent checklist UUIDs(String)",
+    "name": "[2] role = \"HR\"",
+    "xml_index": 11,
+    "time": 0.696,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "coordinators create persisted processes with independent checklist UUIDs(String)",
+    "name": "[3] role = \"IT_SUPPORT\"",
+    "xml_index": 12,
+    "time": 0.7,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "offboarding handles partial returns and closes only after recovery with session revocation()",
+    "name": "offboarding handles partial returns and closes only after recovery with session revocation()",
+    "xml_index": 13,
+    "time": 1.446,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "two administrators closing each others offboardings cannot remove every administrator()",
+    "name": "two administrators closing each others offboardings cannot remove every administrator()",
+    "xml_index": 14,
+    "time": 0.995,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "task completion follows approved responsibilities and records the actual actor(RoleName)",
+    "name": "[1] role = ADMIN",
+    "xml_index": 15,
+    "time": 1.256,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "task completion follows approved responsibilities and records the actual actor(RoleName)",
+    "name": "[2] role = IT_SUPPORT",
+    "xml_index": 16,
+    "time": 1.206,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "task completion follows approved responsibilities and records the actual actor(RoleName)",
+    "name": "[3] role = HR",
+    "xml_index": 17,
+    "time": 1.207,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "task completion follows approved responsibilities and records the actual actor(RoleName)",
+    "name": "[4] role = MANAGER",
+    "xml_index": 18,
+    "time": 1.195,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "task completion follows approved responsibilities and records the actual actor(RoleName)",
+    "name": "[5] role = EMPLOYEE",
+    "xml_index": 19,
+    "time": 0.936,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "HR and support can close ordinary users offboardings without gaining general user editing permissions(String)",
+    "name": "[1] roles = \"HR:HR\"",
+    "xml_index": 20,
+    "time": 1.165,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "HR and support can close ordinary users offboardings without gaining general user editing permissions(String)",
+    "name": "[2] roles = \"HR:MANAGER\"",
+    "xml_index": 21,
+    "time": 1.246,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "HR and support can close ordinary users offboardings without gaining general user editing permissions(String)",
+    "name": "[3] roles = \"HR:EMPLOYEE\"",
+    "xml_index": 22,
+    "time": 1.184,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "HR and support can close ordinary users offboardings without gaining general user editing permissions(String)",
+    "name": "[4] roles = \"IT_SUPPORT:HR\"",
+    "xml_index": 23,
+    "time": 1.165,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "HR and support can close ordinary users offboardings without gaining general user editing permissions(String)",
+    "name": "[5] roles = \"IT_SUPPORT:MANAGER\"",
+    "xml_index": 24,
+    "time": 1.169,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "HR and support can close ordinary users offboardings without gaining general user editing permissions(String)",
+    "name": "[6] roles = \"IT_SUPPORT:EMPLOYEE\"",
+    "xml_index": 25,
+    "time": 1.161,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "onboarding needs real linked active equipment and delivery confirmation before closure()",
+    "name": "onboarding needs real linked active equipment and delivery confirmation before closure()",
+    "xml_index": 26,
+    "time": 1.216,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "cancel reactivate and terminal status preserve history without implicit account activation()",
+    "name": "cancel reactivate and terminal status preserve history without implicit account activation()",
+    "xml_index": 27,
+    "time": 0.729,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "requirements validate references preserve existing category links and reject client control of tasks()",
+    "name": "requirements validate references preserve existing category links and reject client control of tasks()",
+    "xml_index": 28,
+    "time": 0.966,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid filters return safe errors(String)",
+    "name": "[1] query = \"page=-1\"",
+    "xml_index": 29,
+    "time": 0.457,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid filters return safe errors(String)",
+    "name": "[2] query = \"size=0\"",
+    "xml_index": 30,
+    "time": 0.455,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid filters return safe errors(String)",
+    "name": "[3] query = \"size=101\"",
+    "xml_index": 31,
+    "time": 0.46,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid filters return safe errors(String)",
+    "name": "[4] query = \"type=invalid\"",
+    "xml_index": 32,
+    "time": 0.458,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid filters return safe errors(String)",
+    "name": "[5] query = \"status=invalid\"",
+    "xml_index": 33,
+    "time": 0.457,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "invalid filters return safe errors(String)",
+    "name": "[6] query = \"userId=invalid\"",
+    "xml_index": 34,
+    "time": 0.462,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "reactivation cannot create another open process of the same type()",
+    "name": "reactivation cannot create another open process of the same type()",
+    "xml_index": 35,
+    "time": 0.705,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "concurrent duplicate process creation leaves one process and one checklist()",
+    "name": "concurrent duplicate process creation leaves one process and one checklist()",
+    "xml_index": 36,
+    "time": 1.148,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "assignment links enforce employee ownership and technical permissions without exposing comments()",
+    "name": "assignment links enforce employee ownership and technical permissions without exposing comments()",
+    "xml_index": 37,
+    "time": 1.403,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "offboarding cannot bypass protections of administrative accounts(String)",
+    "name": "[1] roles = \"HR:ADMIN\"",
+    "xml_index": 38,
+    "time": 1.155,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "offboarding cannot bypass protections of administrative accounts(String)",
+    "name": "[2] roles = \"HR:IT_SUPPORT\"",
+    "xml_index": 39,
+    "time": 1.167,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "offboarding cannot bypass protections of administrative accounts(String)",
+    "name": "[3] roles = \"IT_SUPPORT:ADMIN\"",
+    "xml_index": 40,
+    "time": 1.185,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "offboarding cannot bypass protections of administrative accounts(String)",
+    "name": "[4] roles = \"IT_SUPPORT:IT_SUPPORT\"",
+    "xml_index": 41,
+    "time": 1.185,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "LifecycleIntegrationTest",
+    "method": "onboarding rechecks assignments and asset status after checklist completion()",
+    "name": "onboarding rechecks assignments and asset status after checklist completion()",
+    "xml_index": 42,
+    "time": 0.744,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "canonical request types choose the correct initial flow and retain requester identity(String)",
+    "name": "[1] type = \"SUPPORT\"",
+    "xml_index": 1,
+    "time": 0.791,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "canonical request types choose the correct initial flow and retain requester identity(String)",
+    "name": "[2] type = \"ACCESS_REQUEST\"",
+    "xml_index": 2,
+    "time": 0.697,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "canonical request types choose the correct initial flow and retain requester identity(String)",
+    "name": "[3] type = \"ASSET_CHANGE\"",
+    "xml_index": 3,
+    "time": 0.695,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "canonical request types choose the correct initial flow and retain requester identity(String)",
+    "name": "[4] type = \"NEW_ASSET\"",
+    "xml_index": 4,
+    "time": 0.697,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "rejection requires an explanation records the actual manager and is terminal()",
+    "name": "rejection requires an explanation records the actual manager and is terminal()",
+    "xml_index": 5,
+    "time": 1.435,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "manager sees own requests with no parent and only current direct reports before pagination()",
+    "name": "manager sees own requests with no parent and only current direct reports before pagination()",
+    "xml_index": 6,
+    "time": 2.083,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "manager cannot approve own asset request even when it has a parent manager()",
+    "name": "manager cannot approve own asset request even when it has a parent manager()",
+    "xml_index": 7,
+    "time": 0.917,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "all active roles create own support requests and mobile queries stay personal(RoleName)",
+    "name": "[1] role = ADMIN",
+    "xml_index": 8,
+    "time": 0.934,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "all active roles create own support requests and mobile queries stay personal(RoleName)",
+    "name": "[2] role = IT_SUPPORT",
+    "xml_index": 9,
+    "time": 0.923,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "all active roles create own support requests and mobile queries stay personal(RoleName)",
+    "name": "[3] role = HR",
+    "xml_index": 10,
+    "time": 0.926,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "all active roles create own support requests and mobile queries stay personal(RoleName)",
+    "name": "[4] role = MANAGER",
+    "xml_index": 11,
+    "time": 0.921,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "all active roles create own support requests and mobile queries stay personal(RoleName)",
+    "name": "[5] role = EMPLOYEE",
+    "xml_index": 12,
+    "time": 0.923,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "request handler assignments require active operational roles and approved asset flow()",
+    "name": "request handler assignments require active operational roles and approved asset flow()",
+    "xml_index": 13,
+    "time": 1.371,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "active item category lookup exposes only ids and names and grants no management access()",
+    "name": "active item category lookup exposes only ids and names and grants no management access()",
+    "xml_index": 14,
+    "time": 0.463,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[1] query = \"page=-1\"",
+    "xml_index": 15,
+    "time": 0.461,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[2] query = \"size=0\"",
+    "xml_index": 16,
+    "time": 0.459,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[3] query = \"size=101\"",
+    "xml_index": 17,
+    "time": 0.455,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[4] query = \"type=ASSET\"",
+    "xml_index": 18,
+    "time": 0.459,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[5] query = \"status=invalid\"",
+    "xml_index": 19,
+    "time": 0.456,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[6] query = \"requesterId=invalid\"",
+    "xml_index": 20,
+    "time": 0.454,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[7] query = \"assignedToId=invalid\"",
+    "xml_index": 21,
+    "time": 0.456,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[8] query = \"sort=description\"",
+    "xml_index": 22,
+    "time": 0.454,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "invalid list filters return safe errors(String)",
+    "name": "[9] query = \"direction=invalid\"",
+    "xml_index": 23,
+    "time": 0.459,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "ordinary directory scope cannot be expanded using requester identifiers(String)",
+    "name": "[1] role = \"HR\"",
+    "xml_index": 24,
+    "time": 0.931,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "ordinary directory scope cannot be expanded using requester identifiers(String)",
+    "name": "[2] role = \"EMPLOYEE\"",
+    "xml_index": 25,
+    "time": 0.933,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "request item validation rejects unsupported flows nulls fractions and invalid categories atomically()",
+    "name": "request item validation rejects unsupported flows nulls fractions and invalid categories atomically()",
+    "xml_index": 26,
+    "time": 0.711,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "operators handle support states assign agents reopen and finally close(String)",
+    "name": "[1] role = \"ADMIN\"",
+    "xml_index": 27,
+    "time": 0.959,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "operators handle support states assign agents reopen and finally close(String)",
+    "name": "[2] role = \"IT_SUPPORT\"",
+    "xml_index": 28,
+    "time": 0.952,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "priority persists and code search and priority filtering remain scoped(String)",
+    "name": "[1] priority = \"LOW\"",
+    "xml_index": 29,
+    "time": 0.924,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "priority persists and code search and priority filtering remain scoped(String)",
+    "name": "[2] priority = \"MEDIUM\"",
+    "xml_index": 30,
+    "time": 0.92,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "priority persists and code search and priority filtering remain scoped(String)",
+    "name": "[3] priority = \"HIGH\"",
+    "xml_index": 31,
+    "time": 0.919,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "priority persists and code search and priority filtering remain scoped(String)",
+    "name": "[4] priority = \"URGENT\"",
+    "xml_index": 32,
+    "time": 0.924,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "manager changes take effect for existing requests without letting the former manager decide()",
+    "name": "manager changes take effect for existing requests without letting the former manager decide()",
+    "xml_index": 33,
+    "time": 1.362,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "cancellation and start serialize to one legal state without duplicate transitions()",
+    "name": "cancellation and start serialize to one legal state without duplicate transitions()",
+    "xml_index": 34,
+    "time": 0.919,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "asset requests need an active manager with the right role while support does not(String)",
+    "name": "[1] scenario = \"missing\"",
+    "xml_index": 35,
+    "time": 0.461,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "asset requests need an active manager with the right role while support does not(String)",
+    "name": "[2] scenario = \"inactive\"",
+    "xml_index": 36,
+    "time": 0.686,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "asset requests need an active manager with the right role while support does not(String)",
+    "name": "[3] scenario = \"wrong-role\"",
+    "xml_index": 37,
+    "time": 0.699,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "comments preserve chronology actor and multiline text and reject identity spoofing()",
+    "name": "comments preserve chronology actor and multiline text and reject identity spoofing()",
+    "xml_index": 38,
+    "time": 0.933,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "concurrent creations receive unique server codes and preserve all items()",
+    "name": "concurrent creations receive unique server codes and preserve all items()",
+    "xml_index": 39,
+    "time": 0.701,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "concurrent comments preserve both records and no public deletion route exists()",
+    "name": "concurrent comments preserve both records and no public deletion route exists()",
+    "xml_index": 40,
+    "time": 0.925,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "assets must be visible and references do not expose current ownership or addresses()",
+    "name": "assets must be visible and references do not expose current ownership or addresses()",
+    "xml_index": 41,
+    "time": 1.149,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "database rejects self approvals and operational states without asset approval()",
+    "name": "database rejects self approvals and operational states without asset approval()",
+    "xml_index": 42,
+    "time": 0.687,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "only the responsible manager approves asset requests and operators cannot bypass approval()",
+    "name": "only the responsible manager approves asset requests and operators cannot bypass approval()",
+    "xml_index": 43,
+    "time": 2.282,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "requested items preserve order quantities and identity after category deactivation()",
+    "name": "requested items preserve order quantities and identity after category deactivation()",
+    "xml_index": 44,
+    "time": 0.913,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "competing approval decisions commit exactly one decision and never both outcomes()",
+    "name": "competing approval decisions commit exactly one decision and never both outcomes()",
+    "xml_index": 45,
+    "time": 1.363,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "status filters search and own counts are applied before pagination()",
+    "name": "status filters search and own counts are applied before pagination()",
+    "xml_index": 46,
+    "time": 0.935,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "only the requester cancels before work begins and a repeated cancellation does not duplicate history()",
+    "name": "only the requester cancels before work begins and a repeated cancellation does not duplicate history()",
+    "xml_index": 47,
+    "time": 0.93,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "strict input rejects old types unknown identity fields null decisions and invalid asset lists()",
+    "name": "strict input rejects old types unknown identity fields null decisions and invalid asset lists()",
+    "xml_index": 48,
+    "time": 0.927,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "anonymous callers cannot read or create requests()",
+    "name": "anonymous callers cannot read or create requests()",
+    "xml_index": 49,
+    "time": 0.005,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "RequestIntegrationTest",
+    "method": "inactive requesters cannot receive approvals but their pending requests can be rejected()",
+    "name": "inactive requesters cannot receive approvals but their pending requests can be rejected()",
+    "xml_index": 50,
+    "time": 0.913,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "state machine refuses delivery without receipts and backwards transitions(String)",
+    "name": "[1] target = \"PENDING\"",
+    "xml_index": 1,
+    "time": 0.773,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "state machine refuses delivery without receipts and backwards transitions(String)",
+    "name": "[2] target = \"APPROVED\"",
+    "xml_index": 2,
+    "time": 0.715,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "state machine refuses delivery without receipts and backwards transitions(String)",
+    "name": "[3] target = \"PREPARING\"",
+    "xml_index": 3,
+    "time": 0.704,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "state machine refuses delivery without receipts and backwards transitions(String)",
+    "name": "[4] target = \"IN_TRANSIT\"",
+    "xml_index": 4,
+    "time": 0.692,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "state machine refuses delivery without receipts and backwards transitions(String)",
+    "name": "[5] target = \"DELIVERED\"",
+    "xml_index": 5,
+    "time": 0.691,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "partial outbound receipts assign only confirmed assets and preserve history(String)",
+    "name": "[1] method = \"SHIPMENT\"",
+    "xml_index": 6,
+    "time": 0.975,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "partial outbound receipts assign only confirmed assets and preserve history(String)",
+    "name": "[2] method = \"OFFICE_PICKUP\"",
+    "xml_index": 7,
+    "time": 0.95,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "receipt composite foreign keys reject cross shipment units()",
+    "name": "receipt composite foreign keys reject cross shipment units()",
+    "xml_index": 8,
+    "time": 0.707,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "database rejects reserved direct movements and counterfeit delivery()",
+    "name": "database rejects reserved direct movements and counterfeit delivery()",
+    "xml_index": 9,
+    "time": 0.702,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "unavailable units cannot create shipments(String)",
+    "name": "[1] scenario = \"LOST\"",
+    "xml_index": 10,
+    "time": 0.684,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "unavailable units cannot create shipments(String)",
+    "name": "[2] scenario = \"INACTIVE\"",
+    "xml_index": 11,
+    "time": 0.686,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "unavailable units cannot create shipments(String)",
+    "name": "[3] scenario = \"ASSIGNED\"",
+    "xml_index": 12,
+    "time": 0.693,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "unavailable units cannot create shipments(String)",
+    "name": "[4] scenario = \"WRONG_SITE\"",
+    "xml_index": 13,
+    "time": 0.683,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "unavailable units cannot create shipments(String)",
+    "name": "[5] scenario = \"WRONG_RETURN\"",
+    "xml_index": 14,
+    "time": 0.682,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "return receipts close only received assignments even for inactive users and lost assets()",
+    "name": "return receipts close only received assignments even for inactive users and lost assets()",
+    "xml_index": 15,
+    "time": 0.713,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "offboarding cannot finish while outbound shipment is pending even without linked process()",
+    "name": "offboarding cannot finish while outbound shipment is pending even without linked process()",
+    "xml_index": 16,
+    "time": 0.713,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "linked request cannot resolve before logistics and cannot cancel after delivered()",
+    "name": "linked request cannot resolve before logistics and cannot cancel after delivered()",
+    "xml_index": 17,
+    "time": 1.416,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "reservations prevent competing logistics assignments and manual returns until cancellation()",
+    "name": "reservations prevent competing logistics assignments and manual returns until cancellation()",
+    "xml_index": 18,
+    "time": 0.712,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "search pagination metadata and site lookup retain scoped counts()",
+    "name": "search pagination metadata and site lookup retain scoped counts()",
+    "xml_index": 19,
+    "time": 0.717,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "invalid lines metadata dates filters and pickup tracking are rejected()",
+    "name": "invalid lines metadata dates filters and pickup tracking are rejected()",
+    "xml_index": 20,
+    "time": 0.722,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "linked onboarding receives assignment links and cannot close or cancel pending logistics()",
+    "name": "linked onboarding receives assignment links and cannot close or cancel pending logistics()",
+    "xml_index": 21,
+    "time": 0.736,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "receipt failure rolls back earlier movements receipts and trace records()",
+    "name": "receipt failure rolls back earlier movements receipts and trace records()",
+    "xml_index": 22,
+    "time": 0.71,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "pickup needs office but no home and shipping retains original registered home()",
+    "name": "pickup needs office but no home and shipping retains original registered home()",
+    "xml_index": 23,
+    "time": 0.701,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "approved requests can link logistics while pending requests and cancellations are blocked()",
+    "name": "approved requests can link logistics while pending requests and cancellations are blocked()",
+    "xml_index": 24,
+    "time": 1.382,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "role and resource scopes protect detail receipts personal views and mutations()",
+    "name": "role and resource scopes protect detail receipts personal views and mutations()",
+    "xml_index": 25,
+    "time": 2.763,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "simultaneous receipts for different units both succeed and complete exactly once()",
+    "name": "simultaneous receipts for different units both succeed and complete exactly once()",
+    "xml_index": 26,
+    "time": 0.71,
+    "state": "Aprobada"
+  },
+  {
+    "cls": "ShipmentIntegrationTest",
+    "method": "competing shipments and duplicate receipts produce one winner()",
+    "name": "competing shipments and duplicate receipts produce one winner()",
+    "xml_index": 27,
+    "time": 0.699,
+    "state": "Aprobada"
+  }
+]

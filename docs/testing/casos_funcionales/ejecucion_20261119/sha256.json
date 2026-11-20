@@ -1,0 +1,16 @@
+{
+  "comandos.json": "7fa90b1df921acd7f3f20894722f556bea8b7064c5447e2fd1aae76ece92b9de",
+  "correspondencia_log_xml.json": "b828d3a7d630ebc77481a2ef19861434e2d917a849cbb9afe9c43f8fa650556e",
+  "database.log": "6db7f5e8b24a7de23645b720bac4740cd24e492a675fa8aaddc78fd70624820e",
+  "cleanup.log": "09da1fa8aeeacb8e0d584192582948b45356d6bb66b04eb9a53a4fb4eeef2e62",
+  "resumen.json": "aba5dfb6f90d4035393fa342137f36148c1fb86f5a8e6bd4f1f16aac74956b15",
+  "tests.log": "3920ccac69f3805e72d05d5157415b045b3e4ef25b9d3d52dbaba75508ec0f29",
+  "casos_y_correspondencias.json": "7ea84dc66935e989a61b8938402788c3285773a454648c610635542acc2a9b53",
+  "build.log": "aec3e77902fcd012f1176e7a08f249e84b8a97e65e27f9ce9abd416769fa6739",
+  "junit/TEST-com.trackit.api.RequestIntegrationTest.xml": "d857024ff2ff781ad806a3343f1aa914d5f5136c3604c964fae3d86272410253",
+  "junit/TEST-com.trackit.api.LifecycleIntegrationTest.xml": "01af40473504a1cb2e310b43198545fc23e817120a86e09762913d14cf7e5967",
+  "junit/TEST-com.trackit.api.AssignmentIntegrationTest.xml": "de81679c0734e1fb9f8118d65773de5348b212ce95a8ecf1200f2d367de6794b",
+  "junit/TEST-com.trackit.api.InventoryIntegrationTest.xml": "0f53967fc8b39b8a9c158ef8eecbbfdf88387c3318dde152f242e966702d8870",
+  "junit/TEST-com.trackit.api.AssetImportIntegrationTest.xml": "70c7d1c7676d3d24e85487cf97e46d26538ac5b11081afaa5d5d73dd7bdd242f",
+  "junit/TEST-com.trackit.api.ShipmentIntegrationTest.xml": "4837f2288496606ef9101d4e3a3aece40c7ae73bb299750839ca0094dd1ccd2c"
+}

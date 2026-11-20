@@ -1,0 +1,540 @@
+ Container trackit-casos-20261119-run Creating 
+ Container trackit-casos-20261119-run Created 
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin UP-TO-DATE
+> Task :compileJava NO-SOURCE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :jar
+> Task :processTestResources NO-SOURCE
+> Task :compileTestKotlin
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :test
+
+AssetImportIntegrationTest > name lookups support active records and reject ambiguous or inactive sites() PASSED
+
+AssetImportIntegrationTest > embedded macros and oversized expanded content are refused before parsing(String) > [1] scenario = "macro" PASSED
+
+AssetImportIntegrationTest > embedded macros and oversized expanded content are refused before parsing(String) > [2] scenario = "archive-size" PASSED
+
+AssetImportIntegrationTest > embedded macros and oversized expanded content are refused before parsing(String) > [3] scenario = "structure" PASSED
+
+AssetImportIntegrationTest > concurrent repeated confirmation creates each physical asset once() PASSED
+
+AssetImportIntegrationTest > invalid selections cannot import any part of a fresh preview() PASSED
+
+AssetImportIntegrationTest > operators preview Excel without creating assets then confirm chosen valid rows atomically(String) > [1] role = "ADMIN" PASSED
+
+AssetImportIntegrationTest > operators preview Excel without creating assets then confirm chosen valid rows atomically(String) > [2] role = "IT_SUPPORT" PASSED
+
+AssetImportIntegrationTest > template is a valid workbook with required headers text serial and validation lists() PASSED
+
+AssetImportIntegrationTest > optional fields overrides and blank rows retain physical row numbers and leading zeros() PASSED
+
+AssetImportIntegrationTest > nonoperators cannot import Excel or consult documentary references(String) > [1] role = "HR" PASSED
+
+AssetImportIntegrationTest > nonoperators cannot import Excel or consult documentary references(String) > [2] role = "MANAGER" PASSED
+
+AssetImportIntegrationTest > nonoperators cannot import Excel or consult documentary references(String) > [3] role = "EMPLOYEE" PASSED
+
+AssetImportIntegrationTest > database failure after an earlier insert rolls back assets events and batch completion() PASSED
+
+AssetImportIntegrationTest > oversized uploads and anonymous requests have sanitized errors() PASSED
+
+AssetImportIntegrationTest > reference metadata and comments are authorized by asset and preserve contextual history() PASSED
+
+AssetImportIntegrationTest > batch listing cannot bypass import role permissions(String) > [1] role = "HR" PASSED
+
+AssetImportIntegrationTest > batch listing cannot bypass import role permissions(String) > [2] role = "MANAGER" PASSED
+
+AssetImportIntegrationTest > batch listing cannot bypass import role permissions(String) > [3] role = "EMPLOYEE" PASSED
+
+AssetImportIntegrationTest > batch ownership expiration discard and quota protect temporary source data() PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [1] scenario = "name" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [2] scenario = "model" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [3] scenario = "condition" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [4] scenario = "status" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [5] scenario = "category" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [6] scenario = "site" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [7] scenario = "serial-numeric" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [8] scenario = "formula" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [9] scenario = "long-text" PASSED
+
+AssetImportIntegrationTest > row errors identify invalid cells and never allow their confirmation(String) > [10] scenario = "control" PASSED
+
+AssetImportIntegrationTest > confirmation revalidates changes since preview and rolls back every selected row(String) > [1] scenario = "category" PASSED
+
+AssetImportIntegrationTest > confirmation revalidates changes since preview and rolls back every selected row(String) > [2] scenario = "site" PASSED
+
+AssetImportIntegrationTest > confirmation revalidates changes since preview and rolls back every selected row(String) > [3] scenario = "serial" PASSED
+
+AssetImportIntegrationTest > duplicates inside workbook and inventory are rejected case insensitively() PASSED
+
+AssetImportIntegrationTest > fifty worksheet rows create fifty independently identified physical assets() PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [1] scenario = "missing-header" PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [2] scenario = "duplicate-header" PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [3] scenario = "unknown-header" PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [4] scenario = "empty" PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [5] scenario = "too-many" PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [6] scenario = "wrong-extension" PASSED
+
+AssetImportIntegrationTest > invalid workbooks are rejected without creating preview records(String) > [7] scenario = "bad-bytes" PASSED
+
+AssetImportIntegrationTest > operators list only their own import batches before pagination(String) > [1] role = "ADMIN" PASSED
+
+AssetImportIntegrationTest > operators list only their own import batches before pagination(String) > [2] role = "IT_SUPPORT" PASSED
+
+AssetImportIntegrationTest > invalid reference protocols and embedded credentials are rejected(String) > [1] url = "http://example.invalid/file" PASSED
+
+AssetImportIntegrationTest > invalid reference protocols and embedded credentials are rejected(String) > [2] url = "file:///etc/passwd" PASSED
+
+AssetImportIntegrationTest > invalid reference protocols and embedded credentials are rejected(String) > [3] url = "javascript:alert(1)" PASSED
+
+AssetImportIntegrationTest > invalid reference protocols and embedded credentials are rejected(String) > [4] url = "https://user:secret@example.invalid/file" PASSED
+
+AssetImportIntegrationTest > invalid reference protocols and embedded credentials are rejected(String) > [5] url = "not a url" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [1] scenario = "same-recipient" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [2] scenario = "inactive-recipient" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [3] scenario = "lost-asset" PASSED
+
+AssignmentIntegrationTest > failed reassignment leaves previous assignment asset and history unchanged(String) > [4] scenario = "invalid-location" PASSED
+
+AssignmentIntegrationTest > invalid batches and client controlled assignment metadata are rejected() PASSED
+
+AssignmentIntegrationTest > concurrent returns record only one receiver and one return event() PASSED
+
+AssignmentIntegrationTest > batch assignment preserves requested order and creates all records() PASSED
+
+AssignmentIntegrationTest > inactive classification does not invalidate an existing assets assignment eligibility() PASSED
+
+AssignmentIntegrationTest > recipient inactivation and assignment agree on a transactional order() PASSED
+
+AssignmentIntegrationTest > list filters search and asset history paginate without losing returned records() PASSED
+
+AssignmentIntegrationTest > return followed by new assignment keeps previous identity condition and dates() PASSED
+
+AssignmentIntegrationTest > operators assign return update received condition and retain assignment history(String) > [1] role = "ADMIN" PASSED
+
+AssignmentIntegrationTest > operators assign return update received condition and retain assignment history(String) > [2] role = "IT_SUPPORT" PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [1] role = ADMIN PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [2] role = IT_SUPPORT PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [3] role = HR PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [4] role = MANAGER PASSED
+
+AssignmentIntegrationTest > every active user role can receive an asset(RoleName) > [5] role = EMPLOYEE PASSED
+
+AssignmentIntegrationTest > two operators competing for one asset create exactly one active assignment and event() PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [1] query = "page=-1" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [2] query = "size=0" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [3] query = "size=101" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [4] query = "sort=passwordHash" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [5] query = "direction=invalid" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [6] query = "status=LOST" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [7] query = "assetId=invalid" PASSED
+
+AssignmentIntegrationTest > invalid filters return sanitized errors(String) > [8] query = "userId=invalid" PASSED
+
+AssignmentIntegrationTest > future movements cannot be silently backdated by the server() PASSED
+
+AssignmentIntegrationTest > batch failure rolls back earlier assignments asset timestamps and events(String) > [1] scenario = "unavailable" PASSED
+
+AssignmentIntegrationTest > batch failure rolls back earlier assignments asset timestamps and events(String) > [2] scenario = "already-assigned" PASSED
+
+AssignmentIntegrationTest > batch failure rolls back earlier assignments asset timestamps and events(String) > [3] scenario = "missing" PASSED
+
+AssignmentIntegrationTest > inactive recipients cannot receive new assets and can return previous assets() PASSED
+
+AssignmentIntegrationTest > invalid return input leaves assignment open and preserves current condition() PASSED
+
+AssignmentIntegrationTest > unknown recipient or asset cannot create partial assignments or events() PASSED
+
+AssignmentIntegrationTest > concurrent reassignment attempts never close the winners new assignment() PASSED
+
+AssignmentIntegrationTest > nonactive assets cannot be assigned but their existing assignments can be returned(String) > [1] state = "INACTIVE" PASSED
+
+AssignmentIntegrationTest > nonactive assets cannot be assigned but their existing assignments can be returned(String) > [2] state = "LOST" PASSED
+
+AssignmentIntegrationTest > assignment history cannot be edited or physically deleted through API() PASSED
+
+AssignmentIntegrationTest > operational state changes serialize with assignment creation() PASSED
+
+AssignmentIntegrationTest > atomic reassignment closes previous record and opens new one with received condition() PASSED
+
+AssignmentIntegrationTest > anonymous operations require authentication() PASSED
+
+AssignmentIntegrationTest > nonoperators cannot read assignments or mutate them even with known own identifiers(String) > [1] role = "HR" PASSED
+
+AssignmentIntegrationTest > nonoperators cannot read assignments or mutate them even with known own identifiers(String) > [2] role = "MANAGER" PASSED
+
+AssignmentIntegrationTest > nonoperators cannot read assignments or mutate them even with known own identifiers(String) > [3] role = "EMPLOYEE" PASSED
+
+InventoryIntegrationTest > database prevents new assignments of nonactive assets without closing previous assignments(String) > [1] status = "INACTIVE" PASSED
+
+InventoryIntegrationTest > database prevents new assignments of nonactive assets without closing previous assignments(String) > [2] status = "LOST" PASSED
+
+InventoryIntegrationTest > inventory operators create edit and trace categories and assets(String) > [1] role = "ADMIN" PASSED
+
+InventoryIntegrationTest > inventory operators create edit and trace categories and assets(String) > [2] role = "IT_SUPPORT" PASSED
+
+InventoryIntegrationTest > manager scope applies before filters counts pages and detail and follows current team() PASSED
+
+InventoryIntegrationTest > updates preserve assignment identity and avoid duplicate history or locations() PASSED
+
+InventoryIntegrationTest > concurrent creation generates distinct server codes() PASSED
+
+InventoryIntegrationTest > filters pagination and literal search reflect persisted asset state() PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [1] query = "page=-1" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [2] query = "size=0" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [3] query = "size=101" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [4] query = "sort=comments" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [5] query = "direction=invalid" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [6] query = "condition=BROKEN" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [7] query = "status=ASSIGNED" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [8] query = "categoryId=invalid" PASSED
+
+InventoryIntegrationTest > invalid filters return safe validation errors(String) > [9] query = "assigned=invalid" PASSED
+
+InventoryIntegrationTest > category status requires a boolean and profile update cannot bypass status operation() PASSED
+
+InventoryIntegrationTest > anonymous inventory requests require authentication() PASSED
+
+InventoryIntegrationTest > concurrent serial conflict rolls back location asset and history together() PASSED
+
+InventoryIntegrationTest > state input rejects empty patch and missing resources return not found() PASSED
+
+InventoryIntegrationTest > personal assets are scoped to the session for every role(RoleName) > [1] role = ADMIN PASSED
+
+InventoryIntegrationTest > personal assets are scoped to the session for every role(RoleName) > [2] role = IT_SUPPORT PASSED
+
+InventoryIntegrationTest > personal assets are scoped to the session for every role(RoleName) > [3] role = HR PASSED
+
+InventoryIntegrationTest > personal assets are scoped to the session for every role(RoleName) > [4] role = MANAGER PASSED
+
+InventoryIntegrationTest > personal assets are scoped to the session for every role(RoleName) > [5] role = EMPLOYEE PASSED
+
+InventoryIntegrationTest > asset input rejects invalid references states coordinates and client controlled identity() PASSED
+
+InventoryIntegrationTest > category deactivation preserves assets blocks new links and reactivation restores selection(String) > [1] role = "ADMIN" PASSED
+
+InventoryIntegrationTest > category deactivation preserves assets blocks new links and reactivation restores selection(String) > [2] role = "IT_SUPPORT" PASSED
+
+InventoryIntegrationTest > HR can read global assets including unassigned stock without write access() PASSED
+
+InventoryIntegrationTest > category rename and asset changes retain history with no physical deletion route() PASSED
+
+InventoryIntegrationTest > nonoperators cannot mutate inventory or inspect action history(String) > [1] role = "HR" PASSED
+
+InventoryIntegrationTest > nonoperators cannot mutate inventory or inspect action history(String) > [2] role = "MANAGER" PASSED
+
+InventoryIntegrationTest > nonoperators cannot mutate inventory or inspect action history(String) > [3] role = "EMPLOYEE" PASSED
+
+InventoryIntegrationTest > category normalization prevents duplicates while serial numbers remain optional() PASSED
+
+LifecycleIntegrationTest > invalid dates unknown employees and invalid create fields leave no partial processes() PASSED
+
+LifecycleIntegrationTest > new assignments after recovery confirmation still block offboarding completion() PASSED
+
+LifecycleIntegrationTest > operators cannot inactivate their own account by completing their offboarding(String) > [1] role = "ADMIN" PASSED
+
+LifecycleIntegrationTest > operators cannot inactivate their own account by completing their offboarding(String) > [2] role = "HR" PASSED
+
+LifecycleIntegrationTest > operators cannot inactivate their own account by completing their offboarding(String) > [3] role = "IT_SUPPORT" PASSED
+
+LifecycleIntegrationTest > manager reads and participates only in direct teams and cannot coordinate closure() PASSED
+
+LifecycleIntegrationTest > metadata filters and idempotent task changes keep histories and timestamps coherent() PASSED
+
+LifecycleIntegrationTest > employee cannot access own process and anonymous callers cannot access lifecycle endpoints() PASSED
+
+LifecycleIntegrationTest > offboarding completion and new asset assignment preserve a valid serialized outcome() PASSED
+
+LifecycleIntegrationTest > coordinators create persisted processes with independent checklist UUIDs(String) > [1] role = "ADMIN" PASSED
+
+LifecycleIntegrationTest > coordinators create persisted processes with independent checklist UUIDs(String) > [2] role = "HR" PASSED
+
+LifecycleIntegrationTest > coordinators create persisted processes with independent checklist UUIDs(String) > [3] role = "IT_SUPPORT" PASSED
+
+LifecycleIntegrationTest > offboarding handles partial returns and closes only after recovery with session revocation() PASSED
+
+LifecycleIntegrationTest > two administrators closing each others offboardings cannot remove every administrator() PASSED
+
+LifecycleIntegrationTest > task completion follows approved responsibilities and records the actual actor(RoleName) > [1] role = ADMIN PASSED
+
+LifecycleIntegrationTest > task completion follows approved responsibilities and records the actual actor(RoleName) > [2] role = IT_SUPPORT PASSED
+
+LifecycleIntegrationTest > task completion follows approved responsibilities and records the actual actor(RoleName) > [3] role = HR PASSED
+
+LifecycleIntegrationTest > task completion follows approved responsibilities and records the actual actor(RoleName) > [4] role = MANAGER PASSED
+
+LifecycleIntegrationTest > task completion follows approved responsibilities and records the actual actor(RoleName) > [5] role = EMPLOYEE PASSED
+
+LifecycleIntegrationTest > HR and support can close ordinary users offboardings without gaining general user editing permissions(String) > [1] roles = "HR:HR" PASSED
+
+LifecycleIntegrationTest > HR and support can close ordinary users offboardings without gaining general user editing permissions(String) > [2] roles = "HR:MANAGER" PASSED
+
+LifecycleIntegrationTest > HR and support can close ordinary users offboardings without gaining general user editing permissions(String) > [3] roles = "HR:EMPLOYEE" PASSED
+
+LifecycleIntegrationTest > HR and support can close ordinary users offboardings without gaining general user editing permissions(String) > [4] roles = "IT_SUPPORT:HR" PASSED
+
+LifecycleIntegrationTest > HR and support can close ordinary users offboardings without gaining general user editing permissions(String) > [5] roles = "IT_SUPPORT:MANAGER" PASSED
+
+LifecycleIntegrationTest > HR and support can close ordinary users offboardings without gaining general user editing permissions(String) > [6] roles = "IT_SUPPORT:EMPLOYEE" PASSED
+
+LifecycleIntegrationTest > onboarding needs real linked active equipment and delivery confirmation before closure() PASSED
+
+LifecycleIntegrationTest > cancel reactivate and terminal status preserve history without implicit account activation() PASSED
+
+LifecycleIntegrationTest > requirements validate references preserve existing category links and reject client control of tasks() PASSED
+
+LifecycleIntegrationTest > invalid filters return safe errors(String) > [1] query = "page=-1" PASSED
+
+LifecycleIntegrationTest > invalid filters return safe errors(String) > [2] query = "size=0" PASSED
+
+LifecycleIntegrationTest > invalid filters return safe errors(String) > [3] query = "size=101" PASSED
+
+LifecycleIntegrationTest > invalid filters return safe errors(String) > [4] query = "type=invalid" PASSED
+
+LifecycleIntegrationTest > invalid filters return safe errors(String) > [5] query = "status=invalid" PASSED
+
+LifecycleIntegrationTest > invalid filters return safe errors(String) > [6] query = "userId=invalid" PASSED
+
+LifecycleIntegrationTest > reactivation cannot create another open process of the same type() PASSED
+
+LifecycleIntegrationTest > concurrent duplicate process creation leaves one process and one checklist() PASSED
+
+LifecycleIntegrationTest > assignment links enforce employee ownership and technical permissions without exposing comments() PASSED
+
+LifecycleIntegrationTest > offboarding cannot bypass protections of administrative accounts(String) > [1] roles = "HR:ADMIN" PASSED
+
+LifecycleIntegrationTest > offboarding cannot bypass protections of administrative accounts(String) > [2] roles = "HR:IT_SUPPORT" PASSED
+
+LifecycleIntegrationTest > offboarding cannot bypass protections of administrative accounts(String) > [3] roles = "IT_SUPPORT:ADMIN" PASSED
+
+LifecycleIntegrationTest > offboarding cannot bypass protections of administrative accounts(String) > [4] roles = "IT_SUPPORT:IT_SUPPORT" PASSED
+
+LifecycleIntegrationTest > onboarding rechecks assignments and asset status after checklist completion() PASSED
+
+RequestIntegrationTest > canonical request types choose the correct initial flow and retain requester identity(String) > [1] type = "SUPPORT" PASSED
+
+RequestIntegrationTest > canonical request types choose the correct initial flow and retain requester identity(String) > [2] type = "ACCESS_REQUEST" PASSED
+
+RequestIntegrationTest > canonical request types choose the correct initial flow and retain requester identity(String) > [3] type = "ASSET_CHANGE" PASSED
+
+RequestIntegrationTest > canonical request types choose the correct initial flow and retain requester identity(String) > [4] type = "NEW_ASSET" PASSED
+
+RequestIntegrationTest > rejection requires an explanation records the actual manager and is terminal() PASSED
+
+RequestIntegrationTest > manager sees own requests with no parent and only current direct reports before pagination() PASSED
+
+RequestIntegrationTest > manager cannot approve own asset request even when it has a parent manager() PASSED
+
+RequestIntegrationTest > all active roles create own support requests and mobile queries stay personal(RoleName) > [1] role = ADMIN PASSED
+
+RequestIntegrationTest > all active roles create own support requests and mobile queries stay personal(RoleName) > [2] role = IT_SUPPORT PASSED
+
+RequestIntegrationTest > all active roles create own support requests and mobile queries stay personal(RoleName) > [3] role = HR PASSED
+
+RequestIntegrationTest > all active roles create own support requests and mobile queries stay personal(RoleName) > [4] role = MANAGER PASSED
+
+RequestIntegrationTest > all active roles create own support requests and mobile queries stay personal(RoleName) > [5] role = EMPLOYEE PASSED
+
+RequestIntegrationTest > request handler assignments require active operational roles and approved asset flow() PASSED
+
+RequestIntegrationTest > active item category lookup exposes only ids and names and grants no management access() PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [1] query = "page=-1" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [2] query = "size=0" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [3] query = "size=101" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [4] query = "type=ASSET" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [5] query = "status=invalid" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [6] query = "requesterId=invalid" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [7] query = "assignedToId=invalid" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [8] query = "sort=description" PASSED
+
+RequestIntegrationTest > invalid list filters return safe errors(String) > [9] query = "direction=invalid" PASSED
+
+RequestIntegrationTest > ordinary directory scope cannot be expanded using requester identifiers(String) > [1] role = "HR" PASSED
+
+RequestIntegrationTest > ordinary directory scope cannot be expanded using requester identifiers(String) > [2] role = "EMPLOYEE" PASSED
+
+RequestIntegrationTest > request item validation rejects unsupported flows nulls fractions and invalid categories atomically() PASSED
+
+RequestIntegrationTest > operators handle support states assign agents reopen and finally close(String) > [1] role = "ADMIN" PASSED
+
+RequestIntegrationTest > operators handle support states assign agents reopen and finally close(String) > [2] role = "IT_SUPPORT" PASSED
+
+RequestIntegrationTest > priority persists and code search and priority filtering remain scoped(String) > [1] priority = "LOW" PASSED
+
+RequestIntegrationTest > priority persists and code search and priority filtering remain scoped(String) > [2] priority = "MEDIUM" PASSED
+
+RequestIntegrationTest > priority persists and code search and priority filtering remain scoped(String) > [3] priority = "HIGH" PASSED
+
+RequestIntegrationTest > priority persists and code search and priority filtering remain scoped(String) > [4] priority = "URGENT" PASSED
+
+RequestIntegrationTest > manager changes take effect for existing requests without letting the former manager decide() PASSED
+
+RequestIntegrationTest > cancellation and start serialize to one legal state without duplicate transitions() PASSED
+
+RequestIntegrationTest > asset requests need an active manager with the right role while support does not(String) > [1] scenario = "missing" PASSED
+
+RequestIntegrationTest > asset requests need an active manager with the right role while support does not(String) > [2] scenario = "inactive" PASSED
+
+RequestIntegrationTest > asset requests need an active manager with the right role while support does not(String) > [3] scenario = "wrong-role" PASSED
+
+RequestIntegrationTest > comments preserve chronology actor and multiline text and reject identity spoofing() PASSED
+
+RequestIntegrationTest > concurrent creations receive unique server codes and preserve all items() PASSED
+
+RequestIntegrationTest > concurrent comments preserve both records and no public deletion route exists() PASSED
+
+RequestIntegrationTest > assets must be visible and references do not expose current ownership or addresses() PASSED
+
+RequestIntegrationTest > database rejects self approvals and operational states without asset approval() PASSED
+
+RequestIntegrationTest > only the responsible manager approves asset requests and operators cannot bypass approval() PASSED
+
+RequestIntegrationTest > requested items preserve order quantities and identity after category deactivation() PASSED
+
+RequestIntegrationTest > competing approval decisions commit exactly one decision and never both outcomes() PASSED
+
+RequestIntegrationTest > status filters search and own counts are applied before pagination() PASSED
+
+RequestIntegrationTest > only the requester cancels before work begins and a repeated cancellation does not duplicate history() PASSED
+
+RequestIntegrationTest > strict input rejects old types unknown identity fields null decisions and invalid asset lists() PASSED
+
+RequestIntegrationTest > anonymous callers cannot read or create requests() PASSED
+
+RequestIntegrationTest > inactive requesters cannot receive approvals but their pending requests can be rejected() PASSED
+
+ShipmentIntegrationTest > state machine refuses delivery without receipts and backwards transitions(String) > [1] target = "PENDING" PASSED
+
+ShipmentIntegrationTest > state machine refuses delivery without receipts and backwards transitions(String) > [2] target = "APPROVED" PASSED
+
+ShipmentIntegrationTest > state machine refuses delivery without receipts and backwards transitions(String) > [3] target = "PREPARING" PASSED
+
+ShipmentIntegrationTest > state machine refuses delivery without receipts and backwards transitions(String) > [4] target = "IN_TRANSIT" PASSED
+
+ShipmentIntegrationTest > state machine refuses delivery without receipts and backwards transitions(String) > [5] target = "DELIVERED" PASSED
+
+ShipmentIntegrationTest > partial outbound receipts assign only confirmed assets and preserve history(String) > [1] method = "SHIPMENT" PASSED
+
+ShipmentIntegrationTest > partial outbound receipts assign only confirmed assets and preserve history(String) > [2] method = "OFFICE_PICKUP" PASSED
+
+ShipmentIntegrationTest > receipt composite foreign keys reject cross shipment units() PASSED
+
+ShipmentIntegrationTest > database rejects reserved direct movements and counterfeit delivery() PASSED
+
+ShipmentIntegrationTest > unavailable units cannot create shipments(String) > [1] scenario = "LOST" PASSED
+
+ShipmentIntegrationTest > unavailable units cannot create shipments(String) > [2] scenario = "INACTIVE" PASSED
+
+ShipmentIntegrationTest > unavailable units cannot create shipments(String) > [3] scenario = "ASSIGNED" PASSED
+
+ShipmentIntegrationTest > unavailable units cannot create shipments(String) > [4] scenario = "WRONG_SITE" PASSED
+
+ShipmentIntegrationTest > unavailable units cannot create shipments(String) > [5] scenario = "WRONG_RETURN" PASSED
+
+ShipmentIntegrationTest > return receipts close only received assignments even for inactive users and lost assets() PASSED
+
+ShipmentIntegrationTest > offboarding cannot finish while outbound shipment is pending even without linked process() PASSED
+
+ShipmentIntegrationTest > linked request cannot resolve before logistics and cannot cancel after delivered() PASSED
+
+ShipmentIntegrationTest > reservations prevent competing logistics assignments and manual returns until cancellation() PASSED
+
+ShipmentIntegrationTest > search pagination metadata and site lookup retain scoped counts() PASSED
+
+ShipmentIntegrationTest > invalid lines metadata dates filters and pickup tracking are rejected() PASSED
+
+ShipmentIntegrationTest > linked onboarding receives assignment links and cannot close or cancel pending logistics() PASSED
+
+ShipmentIntegrationTest > receipt failure rolls back earlier movements receipts and trace records() PASSED
+
+ShipmentIntegrationTest > pickup needs office but no home and shipping retains original registered home() PASSED
+
+ShipmentIntegrationTest > approved requests can link logistics while pending requests and cancellations are blocked() PASSED
+
+ShipmentIntegrationTest > role and resource scopes protect detail receipts personal views and mutations() PASSED
+
+ShipmentIntegrationTest > simultaneous receipts for different units both succeed and complete exactly once() PASSED
+
+ShipmentIntegrationTest > competing shipments and duplicate receipts produce one winner() PASSED
+
+2026-11-20T01:21:09.295Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-20T01:21:09.296Z  INFO 279 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-20T01:21:09.299Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:21:09.299Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown initiated...
+2026-11-20T01:21:09.301Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Shutdown completed.
+2026-11-20T01:21:09.304Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-20T01:21:09.304Z  INFO 279 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-20T01:21:09.306Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:21:09.306Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown initiated...
+2026-11-20T01:21:09.309Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Shutdown completed.
+2026-11-20T01:21:09.311Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-20T01:21:09.311Z  INFO 279 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-20T01:21:09.313Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:21:09.314Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown initiated...
+2026-11-20T01:21:09.316Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Shutdown completed.
+2026-11-20T01:21:09.318Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-20T01:21:09.319Z  INFO 279 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-20T01:21:09.321Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:21:09.321Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown initiated...
+2026-11-20T01:21:09.323Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Shutdown completed.
+2026-11-20T01:21:09.325Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-20T01:21:09.325Z  INFO 279 --- [trackit-assignment-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-20T01:21:09.327Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:21:09.327Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown initiated...
+2026-11-20T01:21:09.329Z  INFO 279 --- [trackit-assignment-tests] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Shutdown completed.
+
+BUILD SUCCESSFUL in 3m 39s
+5 actionable tasks: 3 executed, 2 up-to-date

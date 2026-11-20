@@ -1,0 +1,387 @@
+{
+  "commit": "f933ead2551b1d2db312244ce43142e6b0310ec3",
+  "date": "2026-11-19T22:22:26-03:00",
+  "command": "docker compose -p trackit-casos-20261119 -f compose.test.yaml run --name trackit-casos-20261119-run --no-deps api-test test --no-daemon --tests '*InventoryIntegrationTest' --tests '*AssignmentIntegrationTest' --tests '*RequestIntegrationTest' --tests '*LifecycleIntegrationTest' --tests '*ShipmentIntegrationTest' --tests '*AssetImportIntegrationTest'",
+  "tests": 247,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "classes": [
+    {
+      "clase": "com.trackit.api.AssetImportIntegrationTest",
+      "pruebas": 49,
+      "fallos": 0,
+      "errores": 0,
+      "omitidas": 0,
+      "segundos": 27.007,
+      "reporte": "TEST-com.trackit.api.AssetImportIntegrationTest.xml"
+    },
+    {
+      "clase": "com.trackit.api.AssignmentIntegrationTest",
+      "pruebas": 44,
+      "fallos": 0,
+      "errores": 0,
+      "omitidas": 0,
+      "segundos": 36.214,
+      "reporte": "TEST-com.trackit.api.AssignmentIntegrationTest.xml"
+    },
+    {
+      "clase": "com.trackit.api.InventoryIntegrationTest",
+      "pruebas": 35,
+      "fallos": 0,
+      "errores": 0,
+      "omitidas": 0,
+      "segundos": 25.227,
+      "reporte": "TEST-com.trackit.api.InventoryIntegrationTest.xml"
+    },
+    {
+      "clase": "com.trackit.api.LifecycleIntegrationTest",
+      "pruebas": 42,
+      "fallos": 0,
+      "errores": 0,
+      "omitidas": 0,
+      "segundos": 40.511,
+      "reporte": "TEST-com.trackit.api.LifecycleIntegrationTest.xml"
+    },
+    {
+      "clase": "com.trackit.api.RequestIntegrationTest",
+      "pruebas": 50,
+      "fallos": 0,
+      "errores": 0,
+      "omitidas": 0,
+      "segundos": 42.883,
+      "reporte": "TEST-com.trackit.api.RequestIntegrationTest.xml"
+    },
+    {
+      "clase": "com.trackit.api.ShipmentIntegrationTest",
+      "pruebas": 27,
+      "fallos": 0,
+      "errores": 0,
+      "omitidas": 0,
+      "segundos": 23.049,
+      "reporte": "TEST-com.trackit.api.ShipmentIntegrationTest.xml"
+    }
+  ],
+  "cases": [
+    {
+      "id": 1,
+      "cls": "InventoryIntegrationTest",
+      "method": "inventory operators create edit and trace categories and assets",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.006,
+      "names": [
+        "testcase 3: [1] role = \"ADMIN\"",
+        "testcase 4: [2] role = \"IT_SUPPORT\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 2,
+      "cls": "InventoryIntegrationTest",
+      "method": "category normalization prevents duplicates while serial numbers remain optional",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.476,
+      "names": [
+        "testcase 35: category normalization prevents duplicates while serial numbers remain optional()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 3,
+      "cls": "InventoryIntegrationTest",
+      "method": "inventory operators create edit and trace categories and assets",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.006,
+      "names": [
+        "testcase 3: [1] role = \"ADMIN\"",
+        "testcase 4: [2] role = \"IT_SUPPORT\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 4,
+      "cls": "AssignmentIntegrationTest",
+      "method": "nonactive assets cannot be assigned but their existing assignments can be returned",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.407,
+      "names": [
+        "testcase 36: [1] state = \"INACTIVE\"",
+        "testcase 37: [2] state = \"LOST\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 5,
+      "cls": "InventoryIntegrationTest",
+      "method": "filters pagination and literal search reflect persisted asset state",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.711,
+      "names": [
+        "testcase 8: filters pagination and literal search reflect persisted asset state()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 6,
+      "cls": "AssignmentIntegrationTest",
+      "method": "operators assign return update received condition and retain assignment history",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.902,
+      "names": [
+        "testcase 12: [1] role = \"ADMIN\"",
+        "testcase 13: [2] role = \"IT_SUPPORT\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 7,
+      "cls": "AssignmentIntegrationTest",
+      "method": "return followed by new assignment keeps previous identity condition and dates",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.968,
+      "names": [
+        "testcase 11: return followed by new assignment keeps previous identity condition and dates()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 8,
+      "cls": "AssignmentIntegrationTest",
+      "method": "inactive recipients cannot receive new assets and can return previous assets",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.7,
+      "names": [
+        "testcase 32: inactive recipients cannot receive new assets and can return previous assets()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 9,
+      "cls": "AssignmentIntegrationTest",
+      "method": "operators assign return update received condition and retain assignment history",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.902,
+      "names": [
+        "testcase 12: [1] role = \"ADMIN\"",
+        "testcase 13: [2] role = \"IT_SUPPORT\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 10,
+      "cls": "AssignmentIntegrationTest",
+      "method": "atomic reassignment closes previous record and opens new one with received condition",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 1.824,
+      "names": [
+        "testcase 40: atomic reassignment closes previous record and opens new one with received condition()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 11,
+      "cls": "AssignmentIntegrationTest",
+      "method": "return followed by new assignment keeps previous identity condition and dates",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.968,
+      "names": [
+        "testcase 11: return followed by new assignment keeps previous identity condition and dates()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 12,
+      "cls": "RequestIntegrationTest",
+      "method": "canonical request types choose the correct initial flow and retain requester identity",
+      "state": "Aprobada",
+      "count": 4,
+      "time": 2.88,
+      "names": [
+        "testcase 1: [1] type = \"SUPPORT\"",
+        "testcase 2: [2] type = \"ACCESS_REQUEST\"",
+        "testcase 3: [3] type = \"ASSET_CHANGE\"",
+        "testcase 4: [4] type = \"NEW_ASSET\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 13,
+      "cls": "RequestIntegrationTest",
+      "method": "canonical request types choose the correct initial flow and retain requester identity",
+      "state": "Aprobada",
+      "count": 4,
+      "time": 2.88,
+      "names": [
+        "testcase 1: [1] type = \"SUPPORT\"",
+        "testcase 2: [2] type = \"ACCESS_REQUEST\"",
+        "testcase 3: [3] type = \"ASSET_CHANGE\"",
+        "testcase 4: [4] type = \"NEW_ASSET\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 14,
+      "cls": "RequestIntegrationTest",
+      "method": "only the responsible manager approves asset requests and operators cannot bypass approval",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 2.282,
+      "names": [
+        "testcase 43: only the responsible manager approves asset requests and operators cannot bypass approval()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 15,
+      "cls": "RequestIntegrationTest",
+      "method": "manager cannot approve own asset request even when it has a parent manager",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.917,
+      "names": [
+        "testcase 7: manager cannot approve own asset request even when it has a parent manager()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 16,
+      "cls": "RequestIntegrationTest",
+      "method": "rejection requires an explanation records the actual manager and is terminal",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 1.435,
+      "names": [
+        "testcase 5: rejection requires an explanation records the actual manager and is terminal()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 17,
+      "cls": "RequestIntegrationTest",
+      "method": "operators handle support states assign agents reopen and finally close",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.911,
+      "names": [
+        "testcase 27: [1] role = \"ADMIN\"",
+        "testcase 28: [2] role = \"IT_SUPPORT\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 18,
+      "cls": "RequestIntegrationTest",
+      "method": "comments preserve chronology actor and multiline text and reject identity spoofing",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.933,
+      "names": [
+        "testcase 38: comments preserve chronology actor and multiline text and reject identity spoofing()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 19,
+      "cls": "LifecycleIntegrationTest",
+      "method": "onboarding needs real linked active equipment and delivery confirmation before closure",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 1.216,
+      "names": [
+        "testcase 26: onboarding needs real linked active equipment and delivery confirmation before closure()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 20,
+      "cls": "LifecycleIntegrationTest",
+      "method": "offboarding handles partial returns and closes only after recovery with session revocation",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 1.446,
+      "names": [
+        "testcase 13: offboarding handles partial returns and closes only after recovery with session revocation()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 21,
+      "cls": "ShipmentIntegrationTest",
+      "method": "partial outbound receipts assign only confirmed assets and preserve history",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.925,
+      "names": [
+        "testcase 6: [1] method = \"SHIPMENT\"",
+        "testcase 7: [2] method = \"OFFICE_PICKUP\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 22,
+      "cls": "ShipmentIntegrationTest",
+      "method": "partial outbound receipts assign only confirmed assets and preserve history",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.925,
+      "names": [
+        "testcase 6: [1] method = \"SHIPMENT\"",
+        "testcase 7: [2] method = \"OFFICE_PICKUP\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 23,
+      "cls": "ShipmentIntegrationTest",
+      "method": "state machine refuses delivery without receipts and backwards transitions",
+      "state": "Aprobada",
+      "count": 5,
+      "time": 3.575,
+      "names": [
+        "testcase 1: [1] target = \"PENDING\"",
+        "testcase 2: [2] target = \"APPROVED\"",
+        "testcase 3: [3] target = \"PREPARING\"",
+        "testcase 4: [4] target = \"IN_TRANSIT\"",
+        "testcase 5: [5] target = \"DELIVERED\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 24,
+      "cls": "AssetImportIntegrationTest",
+      "method": "operators preview Excel without creating assets then confirm chosen valid rows atomically",
+      "state": "Aprobada",
+      "count": 2,
+      "time": 1.059,
+      "names": [
+        "testcase 7: [1] role = \"ADMIN\"",
+        "testcase 8: [2] role = \"IT_SUPPORT\""
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    },
+    {
+      "id": 25,
+      "cls": "AssetImportIntegrationTest",
+      "method": "duplicates inside workbook and inventory are rejected case insensitively",
+      "state": "Aprobada",
+      "count": 1,
+      "time": 0.518,
+      "names": [
+        "testcase 34: duplicates inside workbook and inventory are rejected case insensitively()"
+      ],
+      "detail": "Ver el XML y el registro de ejecución para la causa."
+    }
+  ],
+  "state": "Finalizada sin fallos"
+}

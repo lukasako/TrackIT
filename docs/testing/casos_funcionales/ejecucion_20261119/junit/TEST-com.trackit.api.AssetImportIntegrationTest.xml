@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.AssetImportIntegrationTest" tests="49" skipped="0" failures="0" errors="0" timestamp="2026-11-20T01:17:50.942Z" hostname="4d8ece43f97f" time="27.007">
+  <properties/>
+  <testcase name="name lookups support active records and reject ambiguous or inactive sites()" classname="com.trackit.api.AssetImportIntegrationTest" time="1.311"/>
+  <testcase name="[1] scenario = &quot;macro&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.53"/>
+  <testcase name="[2] scenario = &quot;archive-size&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.558"/>
+  <testcase name="[3] scenario = &quot;structure&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.523"/>
+  <testcase name="concurrent repeated confirmation creates each physical asset once()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.63"/>
+  <testcase name="invalid selections cannot import any part of a fresh preview()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.547"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.533"/>
+  <testcase name="[2] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.526"/>
+  <testcase name="template is a valid workbook with required headers text serial and validation lists()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.51"/>
+  <testcase name="optional fields overrides and blank rows retain physical row numbers and leading zeros()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.514"/>
+  <testcase name="[1] role = &quot;HR&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.51"/>
+  <testcase name="[2] role = &quot;MANAGER&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.492"/>
+  <testcase name="[3] role = &quot;EMPLOYEE&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.493"/>
+  <testcase name="database failure after an earlier insert rolls back assets events and batch completion()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.516"/>
+  <testcase name="oversized uploads and anonymous requests have sanitized errors()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.518"/>
+  <testcase name="reference metadata and comments are authorized by asset and preserve contextual history()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.568"/>
+  <testcase name="[1] role = &quot;HR&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.486"/>
+  <testcase name="[2] role = &quot;MANAGER&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.483"/>
+  <testcase name="[3] role = &quot;EMPLOYEE&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.479"/>
+  <testcase name="batch ownership expiration discard and quota protect temporary source data()" classname="com.trackit.api.AssetImportIntegrationTest" time="1.093"/>
+  <testcase name="[1] scenario = &quot;name&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.492"/>
+  <testcase name="[2] scenario = &quot;model&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.488"/>
+  <testcase name="[3] scenario = &quot;condition&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.493"/>
+  <testcase name="[4] scenario = &quot;status&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.484"/>
+  <testcase name="[5] scenario = &quot;category&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.49"/>
+  <testcase name="[6] scenario = &quot;site&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.482"/>
+  <testcase name="[7] scenario = &quot;serial-numeric&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.485"/>
+  <testcase name="[8] scenario = &quot;formula&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.489"/>
+  <testcase name="[9] scenario = &quot;long-text&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.485"/>
+  <testcase name="[10] scenario = &quot;control&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.488"/>
+  <testcase name="[1] scenario = &quot;category&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.484"/>
+  <testcase name="[2] scenario = &quot;site&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.485"/>
+  <testcase name="[3] scenario = &quot;serial&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.489"/>
+  <testcase name="duplicates inside workbook and inventory are rejected case insensitively()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.518"/>
+  <testcase name="fifty worksheet rows create fifty independently identified physical assets()" classname="com.trackit.api.AssetImportIntegrationTest" time="0.623"/>
+  <testcase name="[1] scenario = &quot;missing-header&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.48"/>
+  <testcase name="[2] scenario = &quot;duplicate-header&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.481"/>
+  <testcase name="[3] scenario = &quot;unknown-header&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.471"/>
+  <testcase name="[4] scenario = &quot;empty&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.477"/>
+  <testcase name="[5] scenario = &quot;too-many&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.51"/>
+  <testcase name="[6] scenario = &quot;wrong-extension&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.478"/>
+  <testcase name="[7] scenario = &quot;bad-bytes&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.474"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.968"/>
+  <testcase name="[2] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.961"/>
+  <testcase name="[1] url = &quot;http://example.invalid/file&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.469"/>
+  <testcase name="[2] url = &quot;file:///etc/passwd&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.47"/>
+  <testcase name="[3] url = &quot;javascript:alert(1)&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.474"/>
+  <testcase name="[4] url = &quot;https://user:secret@example.invalid/file&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.473"/>
+  <testcase name="[5] url = &quot;not a url&quot;" classname="com.trackit.api.AssetImportIntegrationTest" time="0.47"/>
+  <system-out><![CDATA[01:17:46.983 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.trackit.api.AssetImportIntegrationTest]: AssetImportIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:17:47.036 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.AssetImportIntegrationTest
+01:17:47.062 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.trackit.api.AssetImportIntegrationTest]: AssetImportIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+01:17:47.063 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.AssetImportIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-20T01:17:47.251Z  INFO 279 --- [trackit-import-tests] [    Test worker] c.t.api.AssetImportIntegrationTest       : Starting AssetImportIntegrationTest using Java 21.0.13 with PID 279 (started by root in /workspace)
+2026-11-20T01:17:47.252Z  INFO 279 --- [trackit-import-tests] [    Test worker] c.t.api.AssetImportIntegrationTest       : No active profile set, falling back to 1 default profile: "default"
+2026-11-20T01:17:47.634Z  INFO 279 --- [trackit-import-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-20T01:17:47.673Z  INFO 279 --- [trackit-import-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 36 ms. Found 24 JPA repository interfaces.
+2026-11-20T01:17:47.946Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-20T01:17:47.952Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-20T01:17:47.953Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-20T01:17:47.975Z  INFO 279 --- [trackit-import-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 714 ms
+2026-11-20T01:17:48.173Z  INFO 279 --- [trackit-import-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-20T01:17:48.196Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "trackit"."flyway_schema_history" does not exist yet
+2026-11-20T01:17:48.197Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.009s)
+2026-11-20T01:17:48.202Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "trackit"."flyway_schema_history" ...
+2026-11-20T01:17:48.224Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": << Empty Schema >>
+2026-11-20T01:17:48.227Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "1 - create role catalog"
+2026-11-20T01:17:48.241Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "2 - create identity inventory and traceability"
+2026-11-20T01:17:48.255Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "3 - create revocable auth sessions"
+2026-11-20T01:17:48.260Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "4 - add user employment fields"
+2026-11-20T01:17:48.263Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "5 - add inventory integrity"
+2026-11-20T01:17:48.265Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : +--------+
+| setval |
++--------+
+| 1      |
++--------+
+
+2026-11-20T01:17:48.268Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "6 - add category lifecycle"
+2026-11-20T01:17:48.272Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "7 - create employee lifecycles"
+2026-11-20T01:17:48.281Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "8 - create requests and approvals"
+2026-11-20T01:17:48.287Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "9 - extend request contract"
+2026-11-20T01:17:48.289Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.c.i.s.DefaultSqlScriptExecutor       : +--------+
+| setval |
++--------+
+| 1      |
++--------+
+
+2026-11-20T01:17:48.297Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "10 - create shipments and partial receipts"
+2026-11-20T01:17:48.309Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "11 - create notifications alerts and push"
+2026-11-20T01:17:48.317Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "12 - create asset import batches and document notes"
+2026-11-20T01:17:48.322Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "13 - unify asset renewal dates"
+2026-11-20T01:17:48.327Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "14 - create email delivery outbox"
+2026-11-20T01:17:48.330Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Migrating schema "trackit" to version "15 - index assignment listing and open user counts"
+2026-11-20T01:17:48.333Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Successfully applied 15 migrations to schema "trackit", now at version v15 (execution time 00:00.054s)
+2026-11-20T01:17:48.377Z  INFO 279 --- [trackit-import-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-20T01:17:48.397Z  INFO 279 --- [trackit-import-tests] [    Test worker] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.13.Final
+2026-11-20T01:17:48.531Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-20T01:17:48.543Z  INFO 279 --- [trackit-import-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-20T01:17:48.551Z  INFO 279 --- [trackit-import-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@25bd8eab
+2026-11-20T01:17:48.552Z  INFO 279 --- [trackit-import-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-20T01:17:48.576Z  INFO 279 --- [trackit-import-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-20T01:17:49.068Z  INFO 279 --- [trackit-import-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-20T01:17:49.089Z  INFO 279 --- [trackit-import-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:17:49.227Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-11-20T01:17:50.879Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-20T01:17:50.907Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 37303 (http) with context path '/'
+2026-11-20T01:17:50.912Z  INFO 279 --- [trackit-import-tests] [    Test worker] c.t.api.AssetImportIntegrationTest       : Started AssetImportIntegrationTest in 3.768 seconds (process running for 4.513)
+2026-11-20T01:17:50.941Z  WARN 279 --- [trackit-import-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-20T01:17:51.635Z  INFO 279 --- [trackit-import-tests] [o-auto-1-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-20T01:17:51.635Z  INFO 279 --- [trackit-import-tests] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-20T01:17:51.636Z  INFO 279 --- [trackit-import-tests] [o-auto-1-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-20T01:17:59.148Z  WARN 279 --- [trackit-import-tests] [o-auto-1-exec-5] org.hibernate.orm.jdbc.error             : HHH000247: ErrorCode: 0, SQLState: 23514
+2026-11-20T01:17:59.148Z  WARN 279 --- [trackit-import-tests] [o-auto-1-exec-5] org.hibernate.orm.jdbc.error             : ERROR: Test failure
+  Where: PL/pgSQL function test_import_failure() line 1 at RAISE
+2026-11-20T01:18:17.951Z  INFO 279 --- [trackit-import-tests] [    Test worker] o.s.boot.tomcat.GracefulShutdown         : Commencing graceful shutdown. Waiting for active requests to complete
+2026-11-20T01:18:17.953Z  INFO 279 --- [trackit-import-tests] [tomcat-shutdown] o.s.boot.tomcat.GracefulShutdown         : Graceful shutdown complete
+2026-11-20T01:18:17.958Z  INFO 279 --- [trackit-import-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Closing JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:18:17.959Z  INFO 279 --- [trackit-import-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+2026-11-20T01:18:17.961Z  INFO 279 --- [trackit-import-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/root/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.18.15/de6980bb799c25bb1fe9e6c434201299cb5e694e/byte-buddy-agent-1.18.15.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

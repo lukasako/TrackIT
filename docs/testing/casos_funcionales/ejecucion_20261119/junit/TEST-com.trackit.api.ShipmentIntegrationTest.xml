@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.ShipmentIntegrationTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-11-20T01:20:46.230Z" hostname="4d8ece43f97f" time="23.049">
+  <properties/>
+  <testcase name="[1] target = &quot;PENDING&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.773"/>
+  <testcase name="[2] target = &quot;APPROVED&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.715"/>
+  <testcase name="[3] target = &quot;PREPARING&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.704"/>
+  <testcase name="[4] target = &quot;IN_TRANSIT&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.692"/>
+  <testcase name="[5] target = &quot;DELIVERED&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.691"/>
+  <testcase name="[1] method = &quot;SHIPMENT&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.975"/>
+  <testcase name="[2] method = &quot;OFFICE_PICKUP&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.95"/>
+  <testcase name="receipt composite foreign keys reject cross shipment units()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.707"/>
+  <testcase name="database rejects reserved direct movements and counterfeit delivery()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.702"/>
+  <testcase name="[1] scenario = &quot;LOST&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.684"/>
+  <testcase name="[2] scenario = &quot;INACTIVE&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.686"/>
+  <testcase name="[3] scenario = &quot;ASSIGNED&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.693"/>
+  <testcase name="[4] scenario = &quot;WRONG_SITE&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.683"/>
+  <testcase name="[5] scenario = &quot;WRONG_RETURN&quot;" classname="com.trackit.api.ShipmentIntegrationTest" time="0.682"/>
+  <testcase name="return receipts close only received assignments even for inactive users and lost assets()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.713"/>
+  <testcase name="offboarding cannot finish while outbound shipment is pending even without linked process()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.713"/>
+  <testcase name="linked request cannot resolve before logistics and cannot cancel after delivered()" classname="com.trackit.api.ShipmentIntegrationTest" time="1.416"/>
+  <testcase name="reservations prevent competing logistics assignments and manual returns until cancellation()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.712"/>
+  <testcase name="search pagination metadata and site lookup retain scoped counts()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.717"/>
+  <testcase name="invalid lines metadata dates filters and pickup tracking are rejected()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.722"/>
+  <testcase name="linked onboarding receives assignment links and cannot close or cancel pending logistics()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.736"/>
+  <testcase name="receipt failure rolls back earlier movements receipts and trace records()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.71"/>
+  <testcase name="pickup needs office but no home and shipping retains original registered home()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.701"/>
+  <testcase name="approved requests can link logistics while pending requests and cancellations are blocked()" classname="com.trackit.api.ShipmentIntegrationTest" time="1.382"/>
+  <testcase name="role and resource scopes protect detail receipts personal views and mutations()" classname="com.trackit.api.ShipmentIntegrationTest" time="2.763"/>
+  <testcase name="simultaneous receipts for different units both succeed and complete exactly once()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.71"/>
+  <testcase name="competing shipments and duplicate receipts produce one winner()" classname="com.trackit.api.ShipmentIntegrationTest" time="0.699"/>
+  <system-out><![CDATA[2026-11-20T01:20:45.615Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.ShipmentIntegrationTest]: ShipmentIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:20:45.616Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.ShipmentIntegrationTest
+2026-11-20T01:20:45.616Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.ShipmentIntegrationTest]: ShipmentIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:20:45.616Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.ShipmentIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-20T01:20:45.623Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.ShipmentIntegrationTest    : Starting ShipmentIntegrationTest using Java 21.0.13 with PID 279 (started by root in /workspace)
+2026-11-20T01:20:45.623Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.ShipmentIntegrationTest    : No active profile set, falling back to 1 default profile: "default"
+2026-11-20T01:20:45.672Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-20T01:20:45.679Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 6 ms. Found 24 JPA repository interfaces.
+2026-11-20T01:20:45.713Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-20T01:20:45.713Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-20T01:20:45.713Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-20T01:20:45.723Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 99 ms
+2026-11-20T01:20:45.756Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-20T01:20:45.761Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.002s)
+2026-11-20T01:20:45.765Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": 15
+2026-11-20T01:20:45.765Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "trackit" is up to date. No migration necessary.
+2026-11-20T01:20:45.772Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-20T01:20:45.780Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-20T01:20:45.781Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Starting...
+2026-11-20T01:20:45.785Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-6 - Added connection org.postgresql.jdbc.PgConnection@2f34caee
+2026-11-20T01:20:45.785Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-6 - Start completed.
+2026-11-20T01:20:45.787Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-20T01:20:45.831Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-20T01:20:45.837Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:20:46.223Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-20T01:20:46.228Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 38901 (http) with context path '/'
+2026-11-20T01:20:46.229Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.ShipmentIntegrationTest    : Started ShipmentIntegrationTest in 0.611 seconds (process running for 179.83)
+2026-11-20T01:20:46.230Z  WARN 279 --- [trackit-assignment-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-20T01:20:46.686Z  INFO 279 --- [trackit-assignment-tests] [o-auto-6-exec-1] o.a.c.c.C.[Tomcat-4].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-20T01:20:46.686Z  INFO 279 --- [trackit-assignment-tests] [o-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-20T01:20:46.687Z  INFO 279 --- [trackit-assignment-tests] [o-auto-6-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-20T01:20:46.978Z  WARN 279 --- [trackit-assignment-tests] [o-auto-6-exec-7] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
+2026-11-20T01:20:57.972Z  WARN 279 --- [trackit-assignment-tests] [o-auto-6-exec-2] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: requirements
+2026-11-20T01:20:58.902Z  WARN 279 --- [trackit-assignment-tests] [o-auto-6-exec-7] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: requestedItems
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

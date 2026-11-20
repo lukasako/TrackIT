@@ -1,0 +1,36 @@
+{
+  "fecha_registro": "2026-11-19T22:22:26-03:00",
+  "rama": "testing",
+  "commit_probado": "f933ead2551b1d2db312244ce43142e6b0310ec3",
+  "frameworks": [
+    "JUnit 5",
+    "Spring Boot Test",
+    "AssertJ"
+  ],
+  "directorio": "raíz del checkout de testing",
+  "comandos": [
+    {
+      "comando": "docker compose -p trackit-casos-20261119 -f compose.test.yaml build api-test",
+      "salida": "build.log",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "docker compose -p trackit-casos-20261119 -f compose.test.yaml up -d --wait db-test",
+      "salida": "database.log",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "docker compose -p trackit-casos-20261119 -f compose.test.yaml run --name trackit-casos-20261119-run --no-deps api-test test --no-daemon --tests '*InventoryIntegrationTest' --tests '*AssignmentIntegrationTest' --tests '*RequestIntegrationTest' --tests '*LifecycleIntegrationTest' --tests '*ShipmentIntegrationTest' --tests '*AssetImportIntegrationTest'",
+      "salida": "tests.log",
+      "codigo_salida": 0
+    },
+    {
+      "comando": "docker compose -p trackit-casos-20261119 -f compose.test.yaml down",
+      "salida": "cleanup.log",
+      "codigo_salida": 0
+    }
+  ],
+  "alcance": "Métodos existentes de API/persistencia. Sin ejecutar interfaz ni sitio desplegado. Sin pruebas nuevas ni cambios productivos.",
+  "datos": "Fixtures sintéticos generados por cada método, con identificadores UUID y limpieza posterior. Los datos manuales QA de la planilla son propuestas independientes.",
+  "evidencias_manuales": "Pendientes de ejecución y capturas del responsable."
+}

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.LifecycleIntegrationTest" tests="42" skipped="0" failures="0" errors="0" timestamp="2026-11-20T01:19:21.517Z" hostname="4d8ece43f97f" time="40.511">
+  <properties/>
+  <testcase name="invalid dates unknown employees and invalid create fields leave no partial processes()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.783"/>
+  <testcase name="new assignments after recovery confirmation still block offboarding completion()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.789"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.949"/>
+  <testcase name="[2] role = &quot;HR&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.937"/>
+  <testcase name="[3] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.947"/>
+  <testcase name="manager reads and participates only in direct teams and cannot coordinate closure()" classname="com.trackit.api.LifecycleIntegrationTest" time="1.406"/>
+  <testcase name="metadata filters and idempotent task changes keep histories and timestamps coherent()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.724"/>
+  <testcase name="employee cannot access own process and anonymous callers cannot access lifecycle endpoints()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.923"/>
+  <testcase name="offboarding completion and new asset assignment preserve a valid serialized outcome()" classname="com.trackit.api.LifecycleIntegrationTest" time="1.24"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.703"/>
+  <testcase name="[2] role = &quot;HR&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.696"/>
+  <testcase name="[3] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.7"/>
+  <testcase name="offboarding handles partial returns and closes only after recovery with session revocation()" classname="com.trackit.api.LifecycleIntegrationTest" time="1.446"/>
+  <testcase name="two administrators closing each others offboardings cannot remove every administrator()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.995"/>
+  <testcase name="[1] role = ADMIN" classname="com.trackit.api.LifecycleIntegrationTest" time="1.256"/>
+  <testcase name="[2] role = IT_SUPPORT" classname="com.trackit.api.LifecycleIntegrationTest" time="1.206"/>
+  <testcase name="[3] role = HR" classname="com.trackit.api.LifecycleIntegrationTest" time="1.207"/>
+  <testcase name="[4] role = MANAGER" classname="com.trackit.api.LifecycleIntegrationTest" time="1.195"/>
+  <testcase name="[5] role = EMPLOYEE" classname="com.trackit.api.LifecycleIntegrationTest" time="0.936"/>
+  <testcase name="[1] roles = &quot;HR:HR&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.165"/>
+  <testcase name="[2] roles = &quot;HR:MANAGER&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.246"/>
+  <testcase name="[3] roles = &quot;HR:EMPLOYEE&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.184"/>
+  <testcase name="[4] roles = &quot;IT_SUPPORT:HR&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.165"/>
+  <testcase name="[5] roles = &quot;IT_SUPPORT:MANAGER&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.169"/>
+  <testcase name="[6] roles = &quot;IT_SUPPORT:EMPLOYEE&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.161"/>
+  <testcase name="onboarding needs real linked active equipment and delivery confirmation before closure()" classname="com.trackit.api.LifecycleIntegrationTest" time="1.216"/>
+  <testcase name="cancel reactivate and terminal status preserve history without implicit account activation()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.729"/>
+  <testcase name="requirements validate references preserve existing category links and reject client control of tasks()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.966"/>
+  <testcase name="[1] query = &quot;page=-1&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.457"/>
+  <testcase name="[2] query = &quot;size=0&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.455"/>
+  <testcase name="[3] query = &quot;size=101&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.46"/>
+  <testcase name="[4] query = &quot;type=invalid&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.458"/>
+  <testcase name="[5] query = &quot;status=invalid&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.457"/>
+  <testcase name="[6] query = &quot;userId=invalid&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="0.462"/>
+  <testcase name="reactivation cannot create another open process of the same type()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.705"/>
+  <testcase name="concurrent duplicate process creation leaves one process and one checklist()" classname="com.trackit.api.LifecycleIntegrationTest" time="1.148"/>
+  <testcase name="assignment links enforce employee ownership and technical permissions without exposing comments()" classname="com.trackit.api.LifecycleIntegrationTest" time="1.403"/>
+  <testcase name="[1] roles = &quot;HR:ADMIN&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.155"/>
+  <testcase name="[2] roles = &quot;HR:IT_SUPPORT&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.167"/>
+  <testcase name="[3] roles = &quot;IT_SUPPORT:ADMIN&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.185"/>
+  <testcase name="[4] roles = &quot;IT_SUPPORT:IT_SUPPORT&quot;" classname="com.trackit.api.LifecycleIntegrationTest" time="1.185"/>
+  <testcase name="onboarding rechecks assignments and asset status after checklist completion()" classname="com.trackit.api.LifecycleIntegrationTest" time="0.744"/>
+  <system-out><![CDATA[2026-11-20T01:19:20.859Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.LifecycleIntegrationTest]: LifecycleIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:19:20.860Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.LifecycleIntegrationTest
+2026-11-20T01:19:20.860Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.LifecycleIntegrationTest]: LifecycleIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:19:20.860Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.LifecycleIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-20T01:19:20.869Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.LifecycleIntegrationTest   : Starting LifecycleIntegrationTest using Java 21.0.13 with PID 279 (started by root in /workspace)
+2026-11-20T01:19:20.869Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.LifecycleIntegrationTest   : No active profile set, falling back to 1 default profile: "default"
+2026-11-20T01:19:20.929Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-20T01:19:20.940Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 10 ms. Found 24 JPA repository interfaces.
+2026-11-20T01:19:20.970Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-20T01:19:20.971Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-20T01:19:20.971Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-20T01:19:20.979Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 110 ms
+2026-11-20T01:19:21.005Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-20T01:19:21.010Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.002s)
+2026-11-20T01:19:21.014Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": 15
+2026-11-20T01:19:21.014Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "trackit" is up to date. No migration necessary.
+2026-11-20T01:19:21.020Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-20T01:19:21.028Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-20T01:19:21.028Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-11-20T01:19:21.031Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@25e54512
+2026-11-20T01:19:21.031Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-11-20T01:19:21.032Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-20T01:19:21.079Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-20T01:19:21.085Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:19:21.509Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-20T01:19:21.515Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 43505 (http) with context path '/'
+2026-11-20T01:19:21.517Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] c.trackit.api.LifecycleIntegrationTest   : Started LifecycleIntegrationTest in 0.655 seconds (process running for 95.117)
+2026-11-20T01:19:21.517Z  WARN 279 --- [trackit-assignment-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-20T01:19:21.979Z  INFO 279 --- [trackit-assignment-tests] [o-auto-4-exec-1] o.a.c.c.C.[Tomcat-2].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-20T01:19:21.979Z  INFO 279 --- [trackit-assignment-tests] [o-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-20T01:19:21.980Z  INFO 279 --- [trackit-assignment-tests] [o-auto-4-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-20T01:19:22.228Z  WARN 279 --- [trackit-assignment-tests] [o-auto-4-exec-2] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: requirements
+2026-11-20T01:19:27.316Z  WARN 279 --- [trackit-assignment-tests] [o-auto-4-exec-7] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: items
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

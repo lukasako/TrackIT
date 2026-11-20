@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.trackit.api.RequestIntegrationTest" tests="50" skipped="0" failures="0" errors="0" timestamp="2026-11-20T01:20:02.730Z" hostname="4d8ece43f97f" time="42.883">
+  <properties/>
+  <testcase name="[1] type = &quot;SUPPORT&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.791"/>
+  <testcase name="[2] type = &quot;ACCESS_REQUEST&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.697"/>
+  <testcase name="[3] type = &quot;ASSET_CHANGE&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.695"/>
+  <testcase name="[4] type = &quot;NEW_ASSET&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.697"/>
+  <testcase name="rejection requires an explanation records the actual manager and is terminal()" classname="com.trackit.api.RequestIntegrationTest" time="1.435"/>
+  <testcase name="manager sees own requests with no parent and only current direct reports before pagination()" classname="com.trackit.api.RequestIntegrationTest" time="2.083"/>
+  <testcase name="manager cannot approve own asset request even when it has a parent manager()" classname="com.trackit.api.RequestIntegrationTest" time="0.917"/>
+  <testcase name="[1] role = ADMIN" classname="com.trackit.api.RequestIntegrationTest" time="0.934"/>
+  <testcase name="[2] role = IT_SUPPORT" classname="com.trackit.api.RequestIntegrationTest" time="0.923"/>
+  <testcase name="[3] role = HR" classname="com.trackit.api.RequestIntegrationTest" time="0.926"/>
+  <testcase name="[4] role = MANAGER" classname="com.trackit.api.RequestIntegrationTest" time="0.921"/>
+  <testcase name="[5] role = EMPLOYEE" classname="com.trackit.api.RequestIntegrationTest" time="0.923"/>
+  <testcase name="request handler assignments require active operational roles and approved asset flow()" classname="com.trackit.api.RequestIntegrationTest" time="1.371"/>
+  <testcase name="active item category lookup exposes only ids and names and grants no management access()" classname="com.trackit.api.RequestIntegrationTest" time="0.463"/>
+  <testcase name="[1] query = &quot;page=-1&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.461"/>
+  <testcase name="[2] query = &quot;size=0&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.459"/>
+  <testcase name="[3] query = &quot;size=101&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.455"/>
+  <testcase name="[4] query = &quot;type=ASSET&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.459"/>
+  <testcase name="[5] query = &quot;status=invalid&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.456"/>
+  <testcase name="[6] query = &quot;requesterId=invalid&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.454"/>
+  <testcase name="[7] query = &quot;assignedToId=invalid&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.456"/>
+  <testcase name="[8] query = &quot;sort=description&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.454"/>
+  <testcase name="[9] query = &quot;direction=invalid&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.459"/>
+  <testcase name="[1] role = &quot;HR&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.931"/>
+  <testcase name="[2] role = &quot;EMPLOYEE&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.933"/>
+  <testcase name="request item validation rejects unsupported flows nulls fractions and invalid categories atomically()" classname="com.trackit.api.RequestIntegrationTest" time="0.711"/>
+  <testcase name="[1] role = &quot;ADMIN&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.959"/>
+  <testcase name="[2] role = &quot;IT_SUPPORT&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.952"/>
+  <testcase name="[1] priority = &quot;LOW&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.924"/>
+  <testcase name="[2] priority = &quot;MEDIUM&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.92"/>
+  <testcase name="[3] priority = &quot;HIGH&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.919"/>
+  <testcase name="[4] priority = &quot;URGENT&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.924"/>
+  <testcase name="manager changes take effect for existing requests without letting the former manager decide()" classname="com.trackit.api.RequestIntegrationTest" time="1.362"/>
+  <testcase name="cancellation and start serialize to one legal state without duplicate transitions()" classname="com.trackit.api.RequestIntegrationTest" time="0.919"/>
+  <testcase name="[1] scenario = &quot;missing&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.461"/>
+  <testcase name="[2] scenario = &quot;inactive&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.686"/>
+  <testcase name="[3] scenario = &quot;wrong-role&quot;" classname="com.trackit.api.RequestIntegrationTest" time="0.699"/>
+  <testcase name="comments preserve chronology actor and multiline text and reject identity spoofing()" classname="com.trackit.api.RequestIntegrationTest" time="0.933"/>
+  <testcase name="concurrent creations receive unique server codes and preserve all items()" classname="com.trackit.api.RequestIntegrationTest" time="0.701"/>
+  <testcase name="concurrent comments preserve both records and no public deletion route exists()" classname="com.trackit.api.RequestIntegrationTest" time="0.925"/>
+  <testcase name="assets must be visible and references do not expose current ownership or addresses()" classname="com.trackit.api.RequestIntegrationTest" time="1.149"/>
+  <testcase name="database rejects self approvals and operational states without asset approval()" classname="com.trackit.api.RequestIntegrationTest" time="0.687"/>
+  <testcase name="only the responsible manager approves asset requests and operators cannot bypass approval()" classname="com.trackit.api.RequestIntegrationTest" time="2.282"/>
+  <testcase name="requested items preserve order quantities and identity after category deactivation()" classname="com.trackit.api.RequestIntegrationTest" time="0.913"/>
+  <testcase name="competing approval decisions commit exactly one decision and never both outcomes()" classname="com.trackit.api.RequestIntegrationTest" time="1.363"/>
+  <testcase name="status filters search and own counts are applied before pagination()" classname="com.trackit.api.RequestIntegrationTest" time="0.935"/>
+  <testcase name="only the requester cancels before work begins and a repeated cancellation does not duplicate history()" classname="com.trackit.api.RequestIntegrationTest" time="0.93"/>
+  <testcase name="strict input rejects old types unknown identity fields null decisions and invalid asset lists()" classname="com.trackit.api.RequestIntegrationTest" time="0.927"/>
+  <testcase name="anonymous callers cannot read or create requests()" classname="com.trackit.api.RequestIntegrationTest" time="0.005"/>
+  <testcase name="inactive requesters cannot receive approvals but their pending requests can be rejected()" classname="com.trackit.api.RequestIntegrationTest" time="0.913"/>
+  <system-out><![CDATA[2026-11-20T01:20:02.030Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.RequestIntegrationTest]: RequestIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:20:02.031Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.RequestIntegrationTest
+2026-11-20T01:20:02.032Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.trackit.api.RequestIntegrationTest]: RequestIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-11-20T01:20:02.032Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.trackit.api.TrackItApplication for test class com.trackit.api.RequestIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.2)
+
+2026-11-20T01:20:02.046Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.trackit.api.RequestIntegrationTest   : Starting RequestIntegrationTest using Java 21.0.13 with PID 279 (started by root in /workspace)
+2026-11-20T01:20:02.046Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.trackit.api.RequestIntegrationTest   : No active profile set, falling back to 1 default profile: "default"
+2026-11-20T01:20:02.115Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-11-20T01:20:02.127Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 11 ms. Found 24 JPA repository interfaces.
+2026-11-20T01:20:02.159Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-11-20T01:20:02.159Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-20T01:20:02.160Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-11-20T01:20:02.170Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 124 ms
+2026-11-20T01:20:02.197Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit (PostgreSQL 17.11)
+2026-11-20T01:20:02.202Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbValidate     : Successfully validated 15 migrations (execution time 00:00.002s)
+2026-11-20T01:20:02.206Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Current version of schema "trackit": 15
+2026-11-20T01:20:02.206Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.f.core.internal.command.DbMigrate      : Schema "trackit" is up to date. No migration necessary.
+2026-11-20T01:20:02.213Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-11-20T01:20:02.222Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-11-20T01:20:02.223Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Starting...
+2026-11-20T01:20:02.226Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.pool.HikariPool        : HikariPool-5 - Added connection org.postgresql.jdbc.PgConnection@3a35c867
+2026-11-20T01:20:02.226Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.zaxxer.hikari.HikariDataSource       : HikariPool-5 - Start completed.
+2026-11-20T01:20:02.228Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://db-test:5432/trackit?currentSchema=trackit]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.11
+	Default catalog/schema: trackit/trackit
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-11-20T01:20:02.275Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-11-20T01:20:02.281Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-11-20T01:20:02.714Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 1 endpoint beneath base path '/actuator'
+2026-11-20T01:20:02.728Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 44967 (http) with context path '/'
+2026-11-20T01:20:02.730Z  INFO 279 --- [trackit-assignment-tests] [    Test worker] com.trackit.api.RequestIntegrationTest   : Started RequestIntegrationTest in 0.692 seconds (process running for 136.33)
+2026-11-20T01:20:02.730Z  WARN 279 --- [trackit-assignment-tests] [    Test worker] o.s.core.events.SpringDocAppInitializer  : SpringDoc /api/v1/openapi endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-11-20T01:20:03.194Z  INFO 279 --- [trackit-assignment-tests] [o-auto-5-exec-1] o.a.c.c.C.[Tomcat-3].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-20T01:20:03.194Z  INFO 279 --- [trackit-assignment-tests] [o-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-20T01:20:03.195Z  INFO 279 --- [trackit-assignment-tests] [o-auto-5-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-20T01:20:03.439Z  WARN 279 --- [trackit-assignment-tests] [o-auto-5-exec-2] o.h.v.i.m.a.CascadingMetaDataBuilder     : HV000271: Using `@Valid` on a container (java.util.List) is deprecated. You should apply the annotation on the type argument(s). Affected element: requestedItems
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

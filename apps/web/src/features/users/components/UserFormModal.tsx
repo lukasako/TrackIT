@@ -67,7 +67,7 @@ export function UserFormModal({
           city: user.location?.city ?? "",
           province: user.location?.province ?? "",
           managerId: user.managerId ?? "",
-          roles: user.roles.filter((role) => assignableRoles.includes(role)),
+          roles: [...user.roles],
         }
       : { ...emptyValues, roles: [...emptyValues.roles] },
   );

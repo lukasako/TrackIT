@@ -323,3 +323,13 @@ test("password reset follows the full actor target matrix and only allows admin 
   assert.equal(canResetPassword("ADMIN", "self", "ADMIN", "self"), true);
   assert.equal(canResetPassword("IT_SUPPORT", "self", "IT_SUPPORT", "self"), false);
 });
+
+test("HR edits non privileged accounts without role or password administration", () => {
+  for (const role of ["HR", "MANAGER", "EMPLOYEE"] as const) {
+    assert.equal(canEditUser("HR", role), true);
+    assert.equal(canResetPassword("HR", "actor", role, "target"), false);
+  }
+  assert.equal(canEditUser("HR", "ADMIN"), false);
+  assert.equal(canEditUser("HR", "IT_SUPPORT"), false);
+  assert.deepEqual(assignableRoles("HR"), []);
+});

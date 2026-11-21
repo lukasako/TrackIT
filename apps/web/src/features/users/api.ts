@@ -61,6 +61,16 @@ export function canEditUser(actor: Role, target: Role): boolean {
     (actor === "IT_SUPPORT" && !["ADMIN", "IT_SUPPORT"].includes(target))
   );
 }
+export function canResetPassword(
+  actor: Role,
+  actorId: string,
+  target: Role,
+  targetId: string,
+): boolean {
+  return actor === "ADMIN"
+    ? target !== "ADMIN" || actorId === targetId
+    : actor === "IT_SUPPORT" && ["HR", "MANAGER", "EMPLOYEE"].includes(target);
+}
 export const passwordValid = (value: string) =>
   value.length >= 8 &&
   new TextEncoder().encode(value).length <= 72 &&

@@ -51,6 +51,8 @@ class UpdateUserInput(
     @field:Valid val location: UserLocationInput? = null
 )
 
+class ResetUserPasswordInput(@field:NotBlank @field:Size(min = 8, max = 72) val newPassword: String)
+
 class UserStatusInput(val status: UserStatus)
 class UserRoleInput(val role: RoleName)
 

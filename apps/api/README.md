@@ -157,9 +157,12 @@ Todas las rutas requieren Bearer JWT. Los permisos se comprueban nuevamente en e
 | PUT /api/v1/users/{id} | Reemplazo de datos personales/laborales por ADMIN o IT_SUPPORT |
 | PUT /api/v1/users/{id}/status | Estado ACTIVE o INACTIVE por ADMIN o IT_SUPPORT |
 | PUT /api/v1/users/{id}/role | Reemplazo del único rol por ADMIN o IT_SUPPORT |
+| PUT /api/v1/users/{id}/password | Restablecimiento de contraseña autorizado; responde 204 y revoca todas las sesiones |
 | GET /api/v1/users/{id}/history | Trazabilidad del usuario seleccionado, solo ADMIN e IT_SUPPORT |
 
 ADMIN puede gestionar todos los roles. IT_SUPPORT solo puede crear o modificar cuentas HR, MANAGER y EMPLOYEE y asignar esos roles. No puede editar, inactivar ni cambiar roles de cuentas ADMIN/IT_SUPPORT. HR y MANAGER tienen consulta; EMPLOYEE utiliza `/api/v1/me`. El catálogo `/api/v1/roles` incluye `assignable` según el operador; la API verifica el permiso aunque el cliente ignore ese indicador.
+
+El restablecimiento recibe únicamente `newPassword`, aplica la misma política que el alta y guarda BCrypt. ADMIN puede restablecer cuentas de cualquier rol excepto otros ADMIN; puede restablecer su propia cuenta y deberá iniciar sesión nuevamente. IT_SUPPORT sólo puede restablecer HR, MANAGER y EMPLOYEE, nunca ADMIN ni cuentas IT_SUPPORT, incluida la propia. El cambio no reactiva cuentas inactivas. Se revocan todas las sesiones web/mobile en la misma transacción y se registra `USER_PASSWORD_RESET` sin contraseñas ni hashes. La web ofrece confirmación de contraseña desde Usuarios, tanto en escritorio como en pantallas pequeñas; no se envían contraseñas por correo. El cambio personal con contraseña actual continúa disponible en Configuración.
 
 El alta recibe firstName, lastName, email, password y role; admite phone, employeeId, department, position, managerId y ubicación opcionales. El correo se normaliza y debe ser único. La contraseña aplica la política de autenticación, se guarda con BCrypt y nunca se devuelve. La cuenta nace ACTIVE con exactamente un vínculo de rol. No existe registro público.
 

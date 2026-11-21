@@ -5,6 +5,7 @@ import {
   assignableRoles,
   canEditUser,
   passwordValid,
+  canResetPassword,
   userInput,
   type ApiUser,
 } from "../src/features/users/api.ts";
@@ -311,4 +312,14 @@ test('multipart uploads let fetch set its boundary and workbook downloads retain
   const form = new FormData(); form.append('file', new Blob(['xlsx']), 'assets.xlsx');
   await api.request('/asset-imports/preview', { method: 'POST', body: form, headers: { 'Content-Type': 'application/json' } });
   assert.equal((await api.downloadWorkbook('/asset-imports/template')).size, 4);
+});
+
+test("password reset follows the full actor target matrix and only allows admin self reset", () => {
+  const roles = ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"] as const;
+  for (const actor of roles) for (const target of roles) {
+    const allowed = (actor === "ADMIN" && target !== "ADMIN") || (actor === "IT_SUPPORT" && ["HR", "MANAGER", "EMPLOYEE"].includes(target));
+    assert.equal(canResetPassword(actor, "actor", target, "target"), allowed);
+  }
+  assert.equal(canResetPassword("ADMIN", "self", "ADMIN", "self"), true);
+  assert.equal(canResetPassword("IT_SUPPORT", "self", "IT_SUPPORT", "self"), false);
 });

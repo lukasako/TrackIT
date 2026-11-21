@@ -302,3 +302,63 @@ test('sidebar collapses with accessible links persists on reload and keeps the m
   await page.getByRole('button', { name: 'Expandir barra lateral', exact: true }).click();
   await expect(navigation).toHaveCSS('width', '264px');
 });
+
+test('administrative password reset validates confirmation revokes sessions and respects protected accounts', async ({ page, browser }, info) => {
+  let target!: ApiUser;
+  await withFixtureAdmin(async (admin) => {
+    target = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Reset', lastName: 'Browser', email: `reset-${crypto.randomUUID()}@example.invalid`, password, role: 'EMPLOYEE' }) });
+  });
+  const employeeContext = await browser.newContext();
+  try {
+    const employeePage = await employeeContext.newPage();
+    await login(employeePage, target);
+    await login(page, accounts.Console);
+    await page.getByLabel('Buscar usuarios').fill(accounts.Tabs.email);
+    await expect(page.getByRole('row').filter({ hasText: accounts.Tabs.email }).getByRole('button', { name: 'Restablecer contraseña', exact: true })).toHaveCount(0);
+    await page.getByLabel('Buscar usuarios').fill(target.email);
+    await expect(page.getByRole('row')).toHaveCount(2);
+    const row = page.getByRole('row').filter({ hasText: target.email });
+    await row.getByRole('button', { name: 'Restablecer contraseña', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Restablecer contraseña', exact: true });
+    await dialog.getByLabel('Nueva contraseña', { exact: true }).fill('Reset-Browser42!');
+    await dialog.getByLabel('Repetir nueva contraseña', { exact: true }).fill('Mismatch-Browser42!');
+    await dialog.getByRole('button', { name: 'Restablecer contraseña', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toHaveText('Las contraseñas no coinciden.');
+    await dialog.getByLabel('Repetir nueva contraseña', { exact: true }).fill('Reset-Browser42!');
+    await page.screenshot({ path: info.outputPath('restablecer-contrasena.png'), fullPage: true });
+    await dialog.getByRole('button', { name: 'Restablecer contraseña', exact: true }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Contraseña restablecida' })).toBeVisible();
+    await employeePage.reload();
+    await expect(employeePage).toHaveURL(/iniciar-sesion$/);
+    await employeePage.getByLabel('Correo electrónico', { exact: true }).fill(target.email);
+    await employeePage.getByLabel('Contraseña', { exact: true }).fill(password);
+    await employeePage.getByRole('button', { name: 'Ingresar a Track IT', exact: true }).click();
+    await expect(employeePage.getByRole('alert')).toBeVisible();
+    await login(employeePage, target, 'Reset-Browser42!');
+    const storage = await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }));
+    expect(storage).not.toContain('Reset-Browser42!');
+    await page.getByRole('banner').getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+    await expect(page).toHaveURL(/iniciar-sesion$/);
+    await login(page, accounts.Support);
+    for (const protectedAccount of [accounts.Console, accounts.Support]) {
+      await page.getByLabel('Buscar usuarios').fill(protectedAccount.email);
+      await expect(page.getByRole('row').filter({ hasText: protectedAccount.email })).toBeVisible();
+      await expect(page.getByRole('row').filter({ hasText: protectedAccount.email }).getByRole('button', { name: 'Restablecer contraseña', exact: true })).toHaveCount(0);
+    }
+    await page.getByLabel('Buscar usuarios').fill(target.email);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('article').filter({ hasText: target.email }).getByRole('button', { name: 'Restablecer contraseña', exact: true }).click();
+    const supportDialog = page.getByRole('dialog', { name: 'Restablecer contraseña', exact: true });
+    await supportDialog.getByLabel('Nueva contraseña', { exact: true }).fill('Support-Browser42!');
+    await supportDialog.getByLabel('Repetir nueva contraseña', { exact: true }).fill('Support-Browser42!');
+    await page.screenshot({ path: info.outputPath('restablecer-contrasena-mobile.png'), fullPage: true });
+    await supportDialog.getByRole('button', { name: 'Restablecer contraseña', exact: true }).click();
+    await expect(supportDialog).not.toBeVisible();
+    await employeePage.reload();
+    await expect(employeePage).toHaveURL(/iniciar-sesion$/);
+    await login(employeePage, target, 'Support-Browser42!');
+  } finally {
+    await employeeContext.close();
+  }
+});

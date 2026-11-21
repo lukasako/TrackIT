@@ -19,6 +19,7 @@ import {
 import { useAuth } from "../auth/useAuth";
 import { ROLE_LABELS, type Role } from "../auth/roles";
 import { UserDetailsModal } from "../features/users/components/UserDetailsModal";
+import { ResetPasswordModal } from "../features/users/components/ResetPasswordModal";
 import { UserFormModal } from "../features/users/components/UserFormModal";
 import { api } from "../api";
 import { errorMessage } from "../api/client";
@@ -26,6 +27,7 @@ import { useApi } from "../hooks/useApi";
 import {
   assignableRoles as rolesForActor,
   canEditUser,
+  canResetPassword,
   userInput,
   userRecord,
   type ApiUser,
@@ -128,6 +130,7 @@ export default function UsersPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<ApiUser | null>(null);
   const [viewingUser, setViewingUser] = useState<UserRecord | null>(null);
+  const [passwordTarget, setPasswordTarget] = useState<UserRecord | null>(null);
   const [roleTarget, setRoleTarget] = useState<ApiUser | null>(null);
   const [nextRole, setNextRole] = useState<Role>("EMPLOYEE");
   const [busy, setBusy] = useState(false);
@@ -327,6 +330,50 @@ export default function UsersPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function resetPassword(password: string): Promise<string | null> {
+    if (!passwordTarget) return "Seleccioná un usuario.";
+    try {
+      await api.request(`/users/${passwordTarget.id}/password`, {
+        method: "PUT",
+        body: JSON.stringify({ newPassword: password }),
+      });
+      setPasswordTarget(null);
+      if (passwordTarget.id === authenticatedUser!.id) {
+        await api.logout();
+        return null;
+      }
+      setNotice({
+        type: "success",
+        text: "Contraseña restablecida. Se cerraron todas las sesiones del usuario.",
+      });
+      reload();
+      return null;
+    } catch (error) {
+      return errorMessage(error);
+    }
+  }
+  function passwordButton(item: UserRecord) {
+    if (
+      !canResetPassword(
+        actorRole,
+        authenticatedUser!.id,
+        item.roles[0],
+        item.id,
+      )
+    )
+      return null;
+    return (
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => setPasswordTarget(item)}
+        className="min-h-9 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"
+      >
+        Restablecer contraseña
+      </button>
+    );
   }
 
   const hasFilters =
@@ -602,7 +649,8 @@ export default function UsersPage() {
                       {formatDate(item.updatedAt)}
                     </td>
                     <td className="px-5 py-4">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {passwordButton(item)}
                         {canManageUsers &&
                         canEditUser(actorRole, item.roles[0]) ? (
                           <>
@@ -760,7 +808,8 @@ export default function UsersPage() {
                     </span>
                   ))}
                 </div>
-                <div className="mt-4 flex gap-2 border-t border-slate-100 pt-3 dark:border-white/[0.06]">
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-white/[0.06]">
+                  {passwordButton(item)}
                   {canManageUsers && canEditUser(actorRole, item.roles[0]) ? (
                     <>
                       <button
@@ -856,6 +905,13 @@ export default function UsersPage() {
             </button>
           </div>
         </div>
+      )}
+      {passwordTarget && (
+        <ResetPasswordModal
+          user={passwordTarget}
+          onClose={() => setPasswordTarget(null)}
+          onSave={resetPassword}
+        />
       )}
       {roleTarget && (
         <section

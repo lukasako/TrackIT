@@ -1,5 +1,6 @@
 package com.trackit.api.identity
 
+import com.trackit.api.auth.AuthSessionRepository
 import com.trackit.api.auth.AuthService
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.exception.unauthorized
@@ -31,6 +32,7 @@ class UserManagementService(
     private val events: AuditLogRepository,
     private val passwords: PasswordEncoder,
     private val auth: AuthService,
+    private val sessions: AuthSessionRepository,
     private val identityLock: IdentityWriteLock,
     private val accountPolicy: UserAccountPolicy,
     private val mapper: ObjectMapper,
@@ -131,6 +133,21 @@ class UserManagementService(
         user.updatedAt = maxOf(clock.instant(), user.createdAt)
         event(actor, user, "USER_STATUS_CHANGED", mapOf("status" to previous), mapOf("status" to user.status), "Estado de usuario actualizado.")
         return UserResponse(user, currentRole)
+    }
+
+    @Transactional
+    fun resetPassword(actorId: UUID, id: UUID, input: ResetUserPasswordInput) {
+        val actor = writeActor(actorId)
+        val user = target(id)
+        val role = binding(user).role.name
+        if (actor.role == RoleName.ADMIN) {
+            if (role == RoleName.ADMIN && actorId != id) forbidden()
+        } else if (role !in setOf(RoleName.HR, RoleName.MANAGER, RoleName.EMPLOYEE)) forbidden()
+        auth.validatePassword(input.newPassword)
+        val now = clock.instant()
+        users.updatePasswordHash(user.id, requireNotNull(passwords.encode(input.newPassword)), now)
+        sessions.revokeAll(user.id, now)
+        event(actor, user, "USER_PASSWORD_RESET", null, null, "Contraseña restablecida y sesiones revocadas.")
     }
 
     @Transactional

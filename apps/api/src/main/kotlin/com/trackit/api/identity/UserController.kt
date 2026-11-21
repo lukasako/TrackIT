@@ -63,6 +63,14 @@ class UserController(private val service: UserManagementService) {
     fun status(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UserStatusInput): UserResponse =
         service.changeStatus(UUID.fromString(jwt.subject), id, input)
 
+    @PutMapping("/{id}/password", consumes = ["application/json"])
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    fun resetPassword(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,
+        @Valid @RequestBody input: ResetUserPasswordInput): ResponseEntity<Void> {
+        service.resetPassword(UUID.fromString(jwt.subject), id, input)
+        return ResponseEntity.noContent().build()
+    }
+
     @PutMapping("/{id}/role", consumes = ["application/json"])
     @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
     fun role(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UserRoleInput): UserResponse =

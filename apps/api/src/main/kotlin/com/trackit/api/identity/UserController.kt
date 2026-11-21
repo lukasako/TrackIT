@@ -54,12 +54,12 @@ class UserController(private val service: UserManagementService) {
     }
 
     @PutMapping("/{id}", consumes = ["application/json"])
-    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
     fun update(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UpdateUserInput): UserResponse =
         service.update(UUID.fromString(jwt.subject), id, input)
 
     @PutMapping("/{id}/status", consumes = ["application/json"])
-    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
     fun status(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UserStatusInput): UserResponse =
         service.changeStatus(UUID.fromString(jwt.subject), id, input)
 

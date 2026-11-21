@@ -58,7 +58,7 @@ export function assignableRoles(actor: Role): Role[] {
 export function canEditUser(actor: Role, target: Role): boolean {
   return (
     actor === "ADMIN" ||
-    (actor === "IT_SUPPORT" && !["ADMIN", "IT_SUPPORT"].includes(target))
+    (["IT_SUPPORT", "HR"].includes(actor) && !["ADMIN", "IT_SUPPORT"].includes(target))
   );
 }
 export function canResetPassword(

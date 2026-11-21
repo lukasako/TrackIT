@@ -92,7 +92,7 @@ class UserManagementService(
 
     @Transactional
     fun update(actorId: UUID, id: UUID, input: UpdateUserInput): UserResponse {
-        val actor = writeActor(actorId)
+        val actor = writeActor(actorId, allowHr = true)
         val user = target(id)
         allowTarget(actor, binding(user).role.name)
         val email = email(input.email)
@@ -121,10 +121,11 @@ class UserManagementService(
 
     @Transactional
     fun changeStatus(actorId: UUID, id: UUID, input: UserStatusInput): UserResponse {
-        val actor = writeActor(actorId)
+        val actor = writeActor(actorId, allowHr = true)
         val user = target(id)
         val currentRole = binding(user).role.name
         allowTarget(actor, currentRole)
+        if (actor.role == RoleName.HR && input.status != UserStatus.INACTIVE) forbidden()
         accountPolicy.preventSelfDeactivation(actorId, id, input.status)
         if (user.status == input.status) return UserResponse(user, currentRole)
         accountPolicy.preserveAdministrator(user, currentRole, input.status, currentRole)
@@ -169,12 +170,12 @@ class UserManagementService(
         return UserResponse(user, input.role)
     }
 
-    private fun writeActor(id: UUID): Actor {
+    private fun writeActor(id: UUID, allowHr: Boolean = false): Actor {
         identityLock.acquire()
         val user = users.findLockedById(id) ?: throw unauthorized()
         if (user.status != UserStatus.ACTIVE) throw unauthorized()
         val actor = Actor(user, binding(user).role.name)
-        if (actor.role !in writers) forbidden()
+        if (actor.role !in writers && !(allowHr && actor.role == RoleName.HR)) forbidden()
         return actor
     }
 

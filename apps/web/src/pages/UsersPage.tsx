@@ -139,7 +139,8 @@ export default function UsersPage() {
   const [loadedDirectory, setLoadedDirectory] = useState(-1);
   const [managerError, setManagerError] = useState("");
   const [directoryRevision, setDirectoryRevision] = useState(0);
-  const canManageUsers = ["ADMIN", "IT_SUPPORT"].includes(actorRole);
+  const canManageUsers = ["ADMIN", "IT_SUPPORT", "HR"].includes(actorRole);
+  const canAdministerUsers = ["ADMIN", "IT_SUPPORT"].includes(actorRole);
   const assignableRoles = rolesForActor(actorRole);
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -216,7 +217,7 @@ export default function UsersPage() {
     setDirectoryRevision((value) => value + 1);
   }
   function openCreateForm() {
-    if (canManageUsers && directoryReady) {
+    if (canAdministerUsers && directoryReady) {
       setEditingUser(null);
       setFormOpen(true);
     }
@@ -238,7 +239,7 @@ export default function UsersPage() {
     setEditingUser(null);
   }
   async function handleSave(values: UserFormValues): Promise<string | null> {
-    if (!canManageUsers) return "Tu perfil tiene permisos de solo lectura.";
+    if (!canManageUsers || (!editingUser && !canAdministerUsers)) return "No tenés permisos para esta acción.";
     const input = userInput(values, editingUser);
     try {
       await api.request<ApiUser>(
@@ -275,7 +276,8 @@ export default function UsersPage() {
     if (
       busy ||
       item.id === authenticatedUser!.id ||
-      !canEditUser(actorRole, item.roles[0])
+      !canEditUser(actorRole, item.roles[0]) ||
+      (actorRole === "HR" && item.status !== "ACTIVE")
     )
       return;
     setBusy(true);
@@ -295,7 +297,7 @@ export default function UsersPage() {
     }
   }
   async function openRole(item: UserRecord) {
-    if (busy || !canEditUser(actorRole, item.roles[0])) return;
+    if (!canAdministerUsers || busy || !canEditUser(actorRole, item.roles[0])) return;
     setBusy(true);
     try {
       const target = await api.request<ApiUser>(`/users/${item.id}`);
@@ -402,7 +404,7 @@ export default function UsersPage() {
             directos y los permisos de acceso de cada integrante.
           </p>
         </div>
-        {canManageUsers && (
+        {canAdministerUsers && (
           <button
             type="button"
             onClick={openCreateForm}
@@ -415,6 +417,13 @@ export default function UsersPage() {
         )}
       </section>
 
+      {actorRole === "HR" && (
+        <p role="note" className="text-sm text-slate-600 dark:text-slate-400">
+          Podés editar e inactivar cuentas de Recursos Humanos, Manager y Empleado.
+          Las altas, reactivaciones, roles y contraseñas corresponden a ADMIN o Soporte IT.
+          La inactivación no devuelve automáticamente los equipos asignados.
+        </p>
+      )}
       {!canManageUsers && (
         <div
           role="note"
@@ -665,7 +674,7 @@ export default function UsersPage() {
                               <Pencil size={14} aria-hidden="true" />
                               Editar
                             </button>
-                            <button
+                            {canAdministerUsers && (<button
                               type="button"
                               disabled={busy}
                               onClick={() => {
@@ -674,13 +683,13 @@ export default function UsersPage() {
                               className="rounded-lg border border-slate-200 px-3 text-xs font-semibold dark:border-white/10"
                             >
                               Cambiar rol
-                            </button>
+                            </button>)}
                             <button
                               type="button"
                               onClick={() => {
                                 void toggleStatus(item);
                               }}
-                              disabled={isSelf || busy}
+                              disabled={isSelf || busy || (actorRole === "HR" && item.status !== "ACTIVE")}
                               className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"
                               title={
                                 isSelf
@@ -823,7 +832,7 @@ export default function UsersPage() {
                         <Pencil size={14} aria-hidden="true" />
                         Editar
                       </button>
-                      <button
+                      {canAdministerUsers && (<button
                         type="button"
                         disabled={busy}
                         onClick={() => {
@@ -832,13 +841,13 @@ export default function UsersPage() {
                         className="rounded-lg border border-slate-200 px-3 text-xs font-semibold dark:border-white/10"
                       >
                         Cambiar rol
-                      </button>
+                      </button>)}
                       <button
                         type="button"
                         onClick={() => {
                           void toggleStatus(item);
                         }}
-                        disabled={isSelf || busy}
+                        disabled={isSelf || busy || (actorRole === "HR" && item.status !== "ACTIVE")}
                         className="min-h-9 flex-1 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.06]"
                       >
                         {item.status === "ACTIVE" ? "Inactivar" : "Reactivar"}

@@ -28,6 +28,7 @@ test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     await create("HR", "HR");
     await create("Support", "IT_SUPPORT");
     await create("Password", "EMPLOYEE");
+    await create("HrTarget", "EMPLOYEE");
 }));
 async function login(page: BrowserPage, account: ApiUser, secret = password) {
   await page.goto("/iniciar-sesion");
@@ -132,7 +133,30 @@ test("admin creates edits changes role and inactivates a persisted user", async 
   await expect(page).toHaveURL(/iniciar-sesion/);
 });
 
-test("HR is read only support cannot edit administrators and manager sees only direct team", async ({
+test("HR edits and inactivates an employee without role or password controls", async ({ page }) => {
+  await login(page, accounts.HR);
+  await expect(page.getByRole("button", { name: "Nuevo usuario" })).toHaveCount(0);
+  await page.getByLabel("Buscar usuarios").fill(accounts.HrTarget.email);
+  const row = page.getByRole("row").filter({ hasText: accounts.HrTarget.email });
+  await expect(row.getByRole("button", { name: "Cambiar rol", exact: true })).toHaveCount(0);
+  await expect(row.getByRole("button", { name: "Restablecer contraseña" })).toHaveCount(0);
+  await row.getByRole("button", { name: "Editar", exact: true }).click();
+  const form = page.getByRole("dialog", { name: "Editar usuario" });
+  await form.getByLabel("Nombre", { exact: true }).fill("EditadoPorRH");
+  await form.getByRole("button", { name: "Guardar cambios" }).click();
+  await expect(row).toContainText("EditadoPorRH");
+  await row.getByRole("button", { name: "Inactivar", exact: true }).click();
+  await expect(row).toContainText("Inactivo");
+  await expect(row.getByRole("button", { name: "Reactivar", exact: true })).toBeDisabled();
+  for (const target of [accounts.Console, accounts.Support]) {
+    await page.getByLabel("Buscar usuarios").fill(target.email);
+    const protectedRow = page.getByRole("row").filter({ hasText: target.email });
+    await expect(protectedRow.getByRole("button", { name: "Editar", exact: true })).toHaveCount(0);
+    await expect(protectedRow.getByRole("button", { name: "Inactivar", exact: true })).toHaveCount(0);
+  }
+});
+
+test("HR has limited editing support cannot edit administrators and manager sees only direct team", async ({
   page,
 }) => {
   for (const key of ["HR", "Support", "Manager", "Team"]) {

@@ -1,5 +1,6 @@
 package com.trackit.api
 
+import com.trackit.api.auth.LoginThrottle
 import com.trackit.api.identity.RoleName
 import org.assertj.core.api.Assertions.assertThat
 import org.flywaydb.core.Flyway
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.test.context.bean.override.mockito.MockitoBean
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
 import java.net.URLEncoder
@@ -29,6 +31,7 @@ import java.util.concurrent.TimeUnit
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = ["spring.application.name=trackit-user-management-tests"])
 class UserManagementIntegrationTest {
+    @MockitoBean lateinit var loginThrottle: LoginThrottle
     @Autowired lateinit var jdbc: JdbcTemplate
     @Autowired lateinit var mapper: ObjectMapper
     @Autowired lateinit var passwords: PasswordEncoder
@@ -136,7 +139,7 @@ class UserManagementIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["HR", "MANAGER", "EMPLOYEE"])
+    @ValueSource(strings = ["MANAGER", "EMPLOYEE"])
     fun `read only roles cannot perform mutations`(role: String) {
         val actor = fixture(RoleName.valueOf(role))
         val target = fixture(RoleName.EMPLOYEE, managerId = if (role == "MANAGER") actor.id else null)
@@ -144,6 +147,41 @@ class UserManagementIntegrationTest {
         assertThat(request("PUT", "/api/v1/users/${target.id}", updateInput(target), actor).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/role", mapOf("role" to "HR"), actor).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "INACTIVE"), actor).statusCode()).isEqualTo(403)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["HR", "MANAGER", "EMPLOYEE"])
+    fun `HR edits and inactivates non privileged accounts without granting other administration`(role: String) {
+        val hr = fixture(RoleName.HR)
+        val target = fixture(RoleName.valueOf(role))
+        val edit = request("PUT", "/api/v1/users/${target.id}", updateInput(target) + mapOf("department" to "Personas"), hr)
+        assertThat(edit.statusCode()).isEqualTo(200)
+        assertThat(json(edit)["department"]).isEqualTo("Personas")
+        assertThat(create(hr, createInput("denied-${UUID.randomUUID()}@example.invalid", password(), RoleName.EMPLOYEE)).statusCode()).isEqualTo(403)
+        assertThat(request("PUT", "/api/v1/users/${target.id}/role", mapOf("role" to "ADMIN"), hr).statusCode()).isEqualTo(403)
+        assertThat(request("PUT", "/api/v1/users/${target.id}/password", mapOf("newPassword" to password()), hr).statusCode()).isEqualTo(403)
+        assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "INACTIVE"), hr).statusCode()).isEqualTo(200)
+        assertThat(login(target).statusCode()).isEqualTo(401)
+        assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "ACTIVE"), hr).statusCode()).isEqualTo(403)
+        assertThat(jdbc.queryForObject("select status from trackit.users where id = ?", String::class.java, target.id)).isEqualTo("INACTIVE")
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["ADMIN", "IT_SUPPORT"])
+    fun `HR cannot edit or inactivate privileged accounts`(role: String) {
+        val hr = fixture(RoleName.HR)
+        val target = fixture(RoleName.valueOf(role))
+        assertThat(request("PUT", "/api/v1/users/${target.id}", updateInput(target), hr).statusCode()).isEqualTo(403)
+        assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "INACTIVE"), hr).statusCode()).isEqualTo(403)
+        assertThat(jdbc.queryForObject("select status from trackit.users where id = ?", String::class.java, target.id)).isEqualTo("ACTIVE")
+    }
+
+    @Test
+    fun `HR cannot inactivate own account`() {
+        val hr = fixture(RoleName.HR)
+        val response = request("PUT", "/api/v1/users/${hr.id}/status", mapOf("status" to "INACTIVE"), hr)
+        assertThat(response.statusCode()).isEqualTo(409)
+        assertThat(json(response)["code"]).isEqualTo("SELF_DEACTIVATION")
     }
 
     @Test

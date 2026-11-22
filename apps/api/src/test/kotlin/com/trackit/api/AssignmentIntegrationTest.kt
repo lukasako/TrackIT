@@ -141,7 +141,7 @@ class AssignmentIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["INACTIVE", "LOST"])
-    fun `nonactive assets cannot be assigned but their existing assignments can be returned`(state: String) {
+    fun `nonactive assets cannot be assigned and state changes close existing assignments`(state: String) {
         val admin = fixture(RoleName.ADMIN)
         val user = fixture(RoleName.EMPLOYEE)
         val asset = asset(state)
@@ -149,7 +149,8 @@ class AssignmentIntegrationTest {
         jdbc.update("update trackit.assets set status='ACTIVE' where id=?", asset)
         val id = json(assign(admin, asset, user))["id"]
         assertThat(request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to state), admin).statusCode()).isEqualTo(200)
-        assertThat(request("POST", "/api/v1/assignments/$id/return", returned(), admin).statusCode()).isEqualTo(200)
+        assertThat(request("POST", "/api/v1/assignments/$id/return", returned(), admin).statusCode()).isEqualTo(409)
+        assertThat(json(request("GET", "/api/v1/assignments/$id", actor = admin))["status"]).isEqualTo("CLOSED")
         assertThat(json(request("GET", "/api/v1/assets/$asset", actor = admin))["status"]).isEqualTo(state)
         assertThat(assign(admin, asset, user).statusCode()).isEqualTo(409)
     }
@@ -436,7 +437,8 @@ class AssignmentIntegrationTest {
             { request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "LOST"), second) }))
         assertThat(responses[1].statusCode()).isEqualTo(200)
         assertThat(responses[0].statusCode()).isIn(201, 409)
-        assertThat(activeCount(asset)).isEqualTo(if (responses[0].statusCode() == 201) 1L else 0L)
+        assertThat(activeCount(asset)).isZero()
+        assertThat(jdbc.queryForObject("select count(*) from trackit.asset_assignments where asset_id=? and closure_reason='ASSET_LOST'", Long::class.java, asset)).isEqualTo(if (responses[0].statusCode() == 201) 1L else 0L)
         assertThat(jdbc.queryForObject("select status from trackit.assets where id=?", String::class.java, asset)).isEqualTo("LOST")
     }
 

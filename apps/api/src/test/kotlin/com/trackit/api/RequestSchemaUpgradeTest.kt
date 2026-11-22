@@ -172,6 +172,14 @@ class RequestSchemaUpgradeTest {
             org.junit.jupiter.api.assertThrows<java.sql.SQLException> { execute("update trackit.requests set status='IN_PROGRESS' where id=?",support) }
             assertThat(flyway("15").migrate().migrationsExecuted).isZero()
             assertThat(flyway("15").validateWithResult().validationSuccessful).isTrue()
+            val assignmentColumns = rows(connection,"select column_name from information_schema.columns where table_schema='trackit' and table_name='asset_assignments' order by ordinal_position").map { requireNotNull(it.single()) }.joinToString(",")
+            val beforeClosures = rows(connection,"select $assignmentColumns from trackit.asset_assignments order by id")
+            assertThat(flyway("16").migrate().migrationsExecuted).isEqualTo(1)
+            assertThat(rows(connection,"select $assignmentColumns from trackit.asset_assignments order by id")).isEqualTo(beforeClosures)
+            assertThat(rows(connection,"select count(*) from trackit.asset_assignments where closure_reason is not null")).isEqualTo(listOf(listOf("0")))
+            assertThat(flyway("16").migrate().migrationsExecuted).isZero()
+            assertThat(flyway("16").validateWithResult().validationSuccessful).isTrue()
+
 
         }
     }

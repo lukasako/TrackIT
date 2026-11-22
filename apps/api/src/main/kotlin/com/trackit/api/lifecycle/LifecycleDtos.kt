@@ -73,7 +73,7 @@ class LifecycleAssignmentResponse(assignment: AssetAssignment, val linkId: UUID?
     val code: String = assignment.asset.assetTag
     val name: String = assignment.asset.name
     val model: String = assignment.asset.model
-    val status: AssignmentStatus = if (assignment.returnedAt == null) AssignmentStatus.ACTIVE else AssignmentStatus.RETURNED
+    val status: AssignmentStatus = assignment.status
     val assetStatus: AssetStatus = assignment.asset.status
     val condition: AssetCondition = assignment.asset.condition
     val assignedAt: Instant = assignment.assignedAt

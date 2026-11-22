@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size
 import java.time.Instant
 import java.util.UUID
 
-enum class AssignmentStatus { ACTIVE, RETURNED }
+enum class AssignmentStatus { ACTIVE, RETURNED, CLOSED }
 
 class CreateAssignmentInput(val assetId: UUID, val userId: UUID, @field:Size(max = 1000) val notes: String? = null)
 
@@ -56,13 +56,14 @@ class AssignmentResponse(assignment: AssetAssignment) {
     val assignedByName: String = "${assignment.assignedBy.firstName} ${assignment.assignedBy.lastName}"
     val assignedAt: Instant = assignment.assignedAt
     val assignedCondition: AssetCondition = assignment.assignedCondition
+    val closureReason: AssignmentClosureReason? = assignment.closureReason
     val returnedAt: Instant? = assignment.returnedAt
     val returnedCondition: AssetCondition? = assignment.returnedCondition
     val returnedByUserId: UUID? = assignment.returnedBy?.id
     val returnedByName: String? = assignment.returnedBy?.let { "${it.firstName} ${it.lastName}" }
     val notes: String? = assignment.comments
     val returnNotes: String? = assignment.returnComments
-    val status: AssignmentStatus = if (assignment.returnedAt == null) AssignmentStatus.ACTIVE else AssignmentStatus.RETURNED
+    val status: AssignmentStatus = assignment.status
     val createdAt: Instant = assignment.createdAt
 }
 

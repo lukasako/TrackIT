@@ -35,6 +35,10 @@ class NotificationEvents(private val jdbc: JdbcTemplate,private val email:EmailQ
     fun asset(actor: UUID, user: UUID, assetId: UUID, code: String, returned: Boolean) {
         if (actor != user) emit(user,"ASSET",if(returned) "Devolución registrada" else "Asignación registrada","Se registró un movimiento del activo $code.","ASSET",assetId,code,true)
     }
+    fun assetUnavailable(user: UUID, assetId: UUID, code: String, lost: Boolean) {
+        val state = if (lost) "perdido" else "inactivo"
+        emit(user, "ASSET", "Asignación finalizada", "El activo $code se marcó como $state y ya no está asignado a tu cuenta.", "ASSET", assetId, code, true)
+    }
     fun lifecycle(actor:UUID,userId:UUID,id:UUID) {
         val targets=operators().toMutableSet()
         targets.addAll(jdbc.query("select u.id from trackit.users u join trackit.user_roles ur on ur.user_id=u.id join trackit.roles r on r.id=ur.role_id where u.status='ACTIVE' and (r.name='HR' or (r.name='MANAGER' and u.id=(select manager_id from trackit.users where id=?)))",{r,_ -> r.uuid("id")},userId))

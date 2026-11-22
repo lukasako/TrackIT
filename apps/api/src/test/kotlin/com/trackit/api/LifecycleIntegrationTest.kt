@@ -161,7 +161,11 @@ class LifecycleIntegrationTest {
         request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "LOST"), admin)
         assertThat(complete(admin, id).statusCode()).isEqualTo(409)
         request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "ACTIVE"), admin)
-        receive(admin, assignment)
+        assertThat(json(request("GET", "/api/v1/assignments/$assignment", actor = admin))["status"]).isEqualTo("CLOSED")
+        assertThat(complete(admin, id).statusCode()).isEqualTo(409)
+        val replacement = assign(admin, asset, user)
+        link(admin, id, replacement)
+        receive(admin, replacement)
         assertThat(complete(admin, id).statusCode()).isEqualTo(409)
         assertThat(json(request("GET", "/api/v1/employee-lifecycles/$id", actor = admin))["status"]).isEqualTo("IN_PROGRESS")
     }

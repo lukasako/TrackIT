@@ -116,7 +116,7 @@ class AssignmentService(private val assignments: AssetAssignmentRepository, priv
         val asset = asset(assetId)
         reservations.requireFree(asset.id)
         val assignment = assignments.findLockedById(id) ?: throw notFound()
-        if (assignment.returnedAt != null) throw ApiFailure(409, "ASSIGNMENT_CLOSED", "La asignación ya fue devuelta; consultá el registro actualizado.")
+        if (assignment.returnedAt != null) throw ApiFailure(409, "ASSIGNMENT_CLOSED", "La asignación ya finalizó; consultá el registro actualizado.")
         return asset to assignment
     }
 
@@ -168,7 +168,11 @@ class AssignmentService(private val assignments: AssetAssignmentRepository, priv
         return Specification { root, _, cb ->
             val predicates = mutableListOf<Predicate>()
             if (status == AssignmentStatus.ACTIVE) predicates.add(cb.isNull(root.get<Instant>("returnedAt")))
-            if (status == AssignmentStatus.RETURNED) predicates.add(cb.isNotNull(root.get<Instant>("returnedAt")))
+            if (status == AssignmentStatus.RETURNED) {
+                predicates.add(cb.isNotNull(root.get<Instant>("returnedAt")))
+                predicates.add(cb.isNull(root.get<AssignmentClosureReason>("closureReason")))
+            }
+            if (status == AssignmentStatus.CLOSED) predicates.add(cb.isNotNull(root.get<AssignmentClosureReason>("closureReason")))
             if (assetId != null) predicates.add(cb.equal(root.get<Asset>("asset").get<UUID>("id"), assetId))
             if (userId != null) predicates.add(cb.equal(root.get<User>("user").get<UUID>("id"), userId))
             if (term != null) {

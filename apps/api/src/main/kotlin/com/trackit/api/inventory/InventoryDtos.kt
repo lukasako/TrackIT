@@ -57,7 +57,9 @@ class AssetCategoryResponse(category: AssetCategory) {
     val createdAt: Instant = category.createdAt
 }
 
-class AssetResponse(asset: Asset, val assignedUserId: UUID?) {
+class ClosedAssetAssignment(val userId: UUID, val userName: String)
+
+class AssetResponse(asset: Asset, val assignedUserId: UUID?, val closedAssignment: ClosedAssetAssignment? = null) {
     val id: UUID = asset.id
     val code: String = asset.assetTag
     val name: String = asset.name

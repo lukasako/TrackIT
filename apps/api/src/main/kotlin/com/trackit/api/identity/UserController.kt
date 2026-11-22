@@ -58,9 +58,14 @@ class UserController(private val service: UserManagementService) {
     fun update(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UpdateUserInput): UserResponse =
         service.update(UUID.fromString(jwt.subject), id, input)
 
+    @GetMapping("/{id}/inactivation-preview")
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
+    fun inactivationPreview(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): UserInactivationPreview =
+        service.inactivationPreview(UUID.fromString(jwt.subject), id)
+
     @PutMapping("/{id}/status", consumes = ["application/json"])
     @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
-    fun status(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UserStatusInput): UserResponse =
+    fun status(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @Valid @RequestBody input: UserStatusInput): UserStatusResponse =
         service.changeStatus(UUID.fromString(jwt.subject), id, input)
 
     @PutMapping("/{id}/password", consumes = ["application/json"])

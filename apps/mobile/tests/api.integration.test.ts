@@ -147,28 +147,52 @@ test(
         (failure: unknown) =>
           failure instanceof ApiError && failure.status === 404,
       );
-      const loginA = await call<Tokens>("/auth/login", {
-        email: users[0].email,
-        password,
-        clientType: "MOBILE",
+      const ownRequest = await clients[0].request<
+        PersonalRequest & { requesterId: string }
+      >("/me/requests", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "SUPPORT",
+          title: "Mi computadora se rompió",
+          description: "Solicitud creada desde mobile",
+          assetIds: [page.items[0].id],
+        }),
       });
-      let ownRequest: PersonalRequest;
-      try {
-        ownRequest = await call<PersonalRequest>(
-          "/requests",
-          {
+      assert.equal(ownRequest.requesterId, users[0].id);
+      assert.equal(ownRequest.status, "SUBMITTED");
+      await assert.rejects(
+        clients[1].request("/me/requests", {
+          method: "POST",
+          body: JSON.stringify({
             type: "SUPPORT",
-            title: "Integration request",
-            description: "Isolated integration verification",
-          },
-          loginA.accessToken,
-        );
-      } finally {
-        await call("/auth/logout", { refreshToken: loginA.refreshToken });
-      }
-      const message = await clients[0].request<RequestComment>(`/me/requests/${ownRequest!.id}/comments`, { method: "POST", body: JSON.stringify({ body: "Mensaje desde mobile" }) });
+            title: "Ajeno",
+            description: "No permitido",
+            assetIds: [page.items[0].id],
+          }),
+        }),
+        (failure: unknown) =>
+          failure instanceof ApiError && failure.status === 404,
+      );
+      const catalog = await clients[0].request<
+        Page<{ id: string; name: string }>
+      >("/me/requests/item-categories");
+      assert.ok(catalog.items.some((item) => item.id === category.id));
+      const message = await clients[0].request<RequestComment>(
+        `/me/requests/${ownRequest!.id}/comments`,
+        {
+          method: "POST",
+          body: JSON.stringify({ body: "Mensaje desde mobile" }),
+        },
+      );
       assert.equal(message.authorId, users[0].id);
-      await assert.rejects(clients[1].request(`/me/requests/${ownRequest!.id}/comments`, { method: "POST", body: JSON.stringify({ body: "Ajeno" }) }), (failure: unknown) => failure instanceof ApiError && failure.status === 404);
+      await assert.rejects(
+        clients[1].request(`/me/requests/${ownRequest!.id}/comments`, {
+          method: "POST",
+          body: JSON.stringify({ body: "Ajeno" }),
+        }),
+        (failure: unknown) =>
+          failure instanceof ApiError && failure.status === 404,
+      );
       const requests =
         await clients[0].request<Page<PersonalRequest>>("/me/requests");
       assert.equal(requests.totalElements, 1);

@@ -318,13 +318,43 @@ class UserManagementIntegrationTest {
         val employee = fixture(RoleName.EMPLOYEE)
         val token = access(employee)
         val assetId = assignedAsset(employee, admin)
-        assertThat(request("PUT", "/api/v1/users/${employee.id}/status", mapOf("status" to "INACTIVE"), admin).statusCode()).isEqualTo(200)
+        val preview = request("GET", "/api/v1/users/${employee.id}/inactivation-preview", actor = admin)
+        assertThat(preview.statusCode()).isEqualTo(200)
+        val listed = (json(preview)["assignedAssets"] as List<*>).single() as Map<*, *>
+        assertThat(listed["id"]).isEqualTo(assetId.toString())
+        assertThat(listed["code"]).isEqualTo("Test-$assetId")
+        assertThat(listed["name"]).isEqualTo("Test")
+        assertThat(listed["model"]).isEqualTo("Test")
+        assertThat(listed["condition"]).isEqualTo("GOOD")
+        assertThat(preview.body()).doesNotContain("password")
+        val inactive = request("PUT", "/api/v1/users/${employee.id}/status", mapOf("status" to "INACTIVE"), admin)
+        assertThat(inactive.statusCode()).isEqualTo(200)
+        assertThat(json(inactive)["assignedAssets"]).isEqualTo(json(preview)["assignedAssets"])
         assertThat(request("GET", "/api/v1/me", token = token).statusCode()).isEqualTo(401)
         assertThat(jdbc.queryForObject("select count(*) from trackit.asset_assignments where asset_id = ? and returned_at is null", Long::class.java, assetId)).isEqualTo(1)
+        val assignmentId = jdbc.queryForObject("select id from trackit.asset_assignments where asset_id=? and returned_at is null", UUID::class.java, assetId)
+        assertThat(request("POST", "/api/v1/assignments/$assignmentId/return", mapOf("returnedCondition" to "GOOD"), admin).statusCode()).isEqualTo(200)
+        assertThat(json(request("GET", "/api/v1/users/${employee.id}/inactivation-preview", actor = admin))["assignedAssets"] as List<*>).isEmpty()
         assertThat(request("PUT", "/api/v1/users/${employee.id}/status", mapOf("status" to "ACTIVE"), admin).statusCode()).isEqualTo(200)
         assertThat(request("GET", "/api/v1/me", token = token).statusCode()).isEqualTo(401)
         assertThat(login(employee).statusCode()).isEqualTo(200)
         assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where entity_id = ? and action = 'USER_STATUS_CHANGED'", Long::class.java, employee.id)).isEqualTo(2)
+    }
+
+    @ParameterizedTest
+    @EnumSource(RoleName::class)
+    fun `inactivation preview follows user management privileges without changing assignments`(role: RoleName) {
+        val actor = fixture(role)
+        val employee = fixture(RoleName.EMPLOYEE)
+        val admin = fixture(RoleName.ADMIN)
+        val asset = assignedAsset(employee, admin)
+        val allowed = role in setOf(RoleName.ADMIN, RoleName.IT_SUPPORT, RoleName.HR)
+        assertThat(request("GET", "/api/v1/users/${employee.id}/inactivation-preview", actor = actor).statusCode())
+            .isEqualTo(if (allowed) 200 else 403)
+        assertThat(request("GET", "/api/v1/users/${admin.id}/inactivation-preview", actor = actor).statusCode())
+            .isEqualTo(if (role == RoleName.ADMIN) 200 else 403)
+        assertThat(jdbc.queryForObject("select status from trackit.users where id=?", String::class.java, employee.id)).isEqualTo("ACTIVE")
+        assertThat(jdbc.queryForObject("select count(*) from trackit.asset_assignments where asset_id=? and returned_at is null", Long::class.java, asset)).isEqualTo(1)
     }
 
     @Test

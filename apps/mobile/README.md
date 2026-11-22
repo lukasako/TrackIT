@@ -1,6 +1,6 @@
 # Track IT Mobile
 
-Companion para consultar los activos, solicitudes, comentarios, notificaciones y perfil del usuario autenticado. Usa la API compartida `/api/v1/me`; no contiene credenciales de acceso, inventario ficticio ni acceso directo a PostgreSQL. La creación y gestión operativa continúan en web.
+Companion para consultar los activos, solicitudes, comentarios, notificaciones y perfil del usuario autenticado. Usa la API compartida `/api/v1/me`; no contiene credenciales de acceso, inventario ficticio ni acceso directo a PostgreSQL. Desde Mis solicitudes → Nueva solicitud, cualquier rol puede crear una solicitud propia de soporte, acceso, cambio o nuevo equipamiento. La gestión operativa continúa en web.
 
 ## Ejecutar
 
@@ -57,6 +57,12 @@ Se puede desplegar API y PostgreSQL antes de integrar el frontend web. Mobile ne
 4. Generar una APK preview contra ese entorno y validar login/renovación/logout, activos, solicitudes/comentarios, lectura de avisos y push real desde un evento de negocio.
 5. Corregir los hallazgos, repetir las pruebas, generar APK final firmada y conservar firma y configuración de entrega fuera de Git. La integración web, SMTP y el despliegue web continúan en sus bloques correspondientes.
 
+## Creación de solicitudes
+
+`POST /me/requests` toma el solicitante de la sesión. Mobile solo permite vincular equipos propios; también ofrece categorías activas mediante `GET /me/requests/item-categories`, sin acceso a su administración. Soporte/acceso ingresan como SUBMITTED; cambio/nuevo equipamiento requieren Manager activo y comienzan como PENDING_APPROVAL. El formulario valida título, descripción, prioridad, equipos y artículos (cantidad de 1 a 20). Ante un resultado de envío incierto, se solicita revisar Mis solicitudes sin reenviar automáticamente.
+
+Para validar la entrega, desplegar primero la API actualizada, instalar la nueva APK, iniciar sesión con cada rol y crear una solicitud; comprobar su detalle, conversación, recepción en web y aprobación de equipamiento. Validar también el teclado y las dos apariencias en Android físico.
+
 ## APK y validación
 
 ```sh
@@ -109,3 +115,9 @@ La app ofrece Claro, Oscuro y Sistema desde Perfil y un cambio rápido desde log
 La APK 1.0.2 (versionCode 3), desde `5b80677`, está disponible en [Expo](https://expo.dev/accounts/lukmorales/projects/trackit/builds/9a440e71-c68d-42fd-935f-424981eb7650). El build utiliza las credenciales Android existentes. Se comprobó integridad ZIP, DEX y ARM64, API pública en el bundle y manifest binario: paquete `com.trackit.trackit`, versión 1.0.2/3, `allowBackup=false`, `usesCleartextTraffic=false`, permiso de notificaciones y teclado resize. Se identificó el bloque de firma APK v2.
 
 Lint y TypeScript pasaron sin advertencias; 15 pruebas unitarias, incluidas preferencias y contraste, aprobadas. La integración mobile contra API/PostgreSQL descartables comprobó envío propio, autor de sesión y rechazo de mensajes sobre solicitudes ajenas. Las pruebas backend de solicitudes también pasaron con el endpoint personal. La instalación física, teclado con distintos tamaños de fuente, cambio de tema y respuesta push del chat se validan con esta nueva APK después de desplegar la API; no se atribuyen esas pruebas de dispositivo a la versión nueva antes de realizarlas. No se hizo push a GitHub ni se modificó producción.
+
+## APK con creación de solicitudes — 22/11/2026
+
+La versión 1.0.3 (versionCode 4) está disponible en [Expo](https://expo.dev/accounts/lukmorales/projects/trackit/builds/c5d121b5-9158-4728-b29a-0de8225e631c). Incluye el código mobile incorporado en `fecf727`: Mis solicitudes → Nueva solicitud, disponible para los cinco roles. Se descargó a `artifacts/trackit-1.0.3.apk` (ignorado por Git) y se comprobó integridad ZIP, manifest, DEX y bibliotecas ARM64, formulario en el bundle y mismo certificado APK v2 que 1.0.2. Mantiene paquete `com.trackit.trackit`, HTTPS obligatorio y `allowBackup=false`.
+
+Lint, TypeScript y 19 pruebas mobile pasaron; la integración adicional con API/PostgreSQL desechables comprobó creación personal, equipo propio, rechazo de equipo ajeno y conversación posterior. También pasaron 128 pruebas backend de usuarios/solicitudes y nueve pruebas de navegador, incluida inactivación con activos conservados y devolución posterior. Desplegar primero API y web desde main, después del PR; luego instalar esta actualización y verificar el formulario, teclado, temas y notificaciones en Android físico. La compilación y las pruebas automatizadas no sustituyen esa validación de dispositivo. No se hizo push ni despliegue de producción.

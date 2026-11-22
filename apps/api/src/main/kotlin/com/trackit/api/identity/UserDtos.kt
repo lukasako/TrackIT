@@ -69,7 +69,7 @@ class UserLocationResponse(location: Location) {
     val longitude: Double? = location.longitude
 }
 
-class UserResponse(user: User, val role: RoleName) {
+open class UserResponse(user: User, val role: RoleName) {
     val id: UUID = user.id
     val firstName: String = user.firstName
     val lastName: String = user.lastName
@@ -99,3 +99,17 @@ class UserHistoryResponse(
     val newValue: String?,
     val createdAt: Instant
 )
+
+class UserAssignedAssetResponse(assignment: com.trackit.api.assignments.AssetAssignment) {
+    val id = assignment.asset.id
+    val code = assignment.asset.assetTag
+    val name = assignment.asset.name
+    val model = assignment.asset.model
+    val serialNumber = assignment.asset.serialNumber
+    val category = assignment.asset.category.name
+    val status = assignment.asset.status
+    val condition = assignment.asset.condition
+    val assignedAt = assignment.assignedAt
+}
+class UserInactivationPreview(val userId: UUID, val assignedAssets: List<UserAssignedAssetResponse>)
+class UserStatusResponse(user: User, role: RoleName, val assignedAssets: List<UserAssignedAssetResponse>) : UserResponse(user, role)

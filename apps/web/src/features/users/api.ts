@@ -115,3 +115,17 @@ export function userInput(
       : null,
   };
 }
+
+export type UserAssignedAsset = {
+  id: string;
+  code: string;
+  name: string;
+  model: string;
+  serialNumber: string | null;
+  category: string;
+  status: 'ACTIVE' | 'INACTIVE' | 'LOST';
+  condition: 'NEW' | 'GOOD' | 'FAIR' | 'POOR';
+  assignedAt: string;
+};
+export type UserInactivationPreview = { userId: string; assignedAssets: UserAssignedAsset[] };
+export type UserStatusResponse = ApiUser & { assignedAssets: UserAssignedAsset[] };

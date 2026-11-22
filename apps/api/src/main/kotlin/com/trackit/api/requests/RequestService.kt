@@ -58,12 +58,12 @@ class RequestService(private val requests: ItRequestRepository, private val refe
     }
 
     @Transactional
-    fun create(actorId: UUID, input: CreateRequestInput): RequestDetailResponse {
+    fun create(actorId: UUID, input: CreateRequestInput, ownAssets: Boolean = false): RequestDetailResponse {
         val actor = writer(actorId)
         val manager = if (input.type in RequestFlow.assetTypes) manager(actor.user) else null
         val ids = assetIds(input.assetIds)
         if (input.type == RequestType.ASSET_CHANGE && ids.isEmpty()) throw ApiFailure(400, "MISSING_ASSETS", "Indicá el activo o los activos que querés cambiar.")
-        val visible = ids.map { visibleAsset(actor, it) }
+        val visible = ids.map { visibleAsset(actor, it, ownAssets) }
         val requested = validateItems(input)
         val number = requireNotNull(jdbc.queryForObject("select nextval('trackit.request_code_sequence')", Long::class.java))
         val request = requests.saveAndFlush(ItRequest(code = "SOL-${number.toString().padStart(4, '0')}", priority = input.priority, title = inventoryRequired(input.title), description = requiredBody(input.description),
@@ -245,15 +245,15 @@ class RequestService(private val requests: ItRequestRepository, private val refe
         if (input.size > 50 || input.any { it == null } || input.distinct().size != input.size) throw ApiFailure(400, "INVALID_ASSETS", "Indicá hasta 50 activos diferentes con identificadores válidos.")
         return input.filterNotNull()
     }
-    private fun visibleAsset(actor: InventoryAccess.Actor, id: UUID): Asset {
+    private fun visibleAsset(actor: InventoryAccess.Actor, id: UUID, own: Boolean = false): Asset {
         val spec = Specification<Asset> { root, query, cb ->
             val predicates = mutableListOf<Predicate>(cb.equal(root.get<UUID>("id"), id))
-            if (!access.operator(actor) && actor.role != RoleName.HR) {
+            if (own || (!access.operator(actor) && actor.role != RoleName.HR)) {
                 val sq = requireNotNull(query).subquery(UUID::class.java)
                 val assignment = sq.from(AssetAssignment::class.java)
                 val recipient = assignment.join<AssetAssignment, User>("user", JoinType.INNER)
                 var scope: Predicate = cb.equal(recipient.get<UUID>("id"), actor.user.id)
-                if (actor.role == RoleName.MANAGER) scope = cb.or(scope, cb.equal(recipient.join<User, User>("manager", JoinType.LEFT).get<UUID>("id"), actor.user.id))
+                if (!own && actor.role == RoleName.MANAGER) scope = cb.or(scope, cb.equal(recipient.join<User, User>("manager", JoinType.LEFT).get<UUID>("id"), actor.user.id))
                 sq.select(assignment.get("id")).where(cb.equal(assignment.get<Asset>("asset").get<UUID>("id"), id), cb.isNull(assignment.get<Instant>("returnedAt")), scope)
                 predicates.add(cb.exists(sq))
             }

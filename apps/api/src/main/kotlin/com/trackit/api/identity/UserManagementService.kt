@@ -26,6 +26,7 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class UserManagementService(
     private val users: UserRepository,
+    private val assignments: com.trackit.api.assignments.AssetAssignmentRepository,
     private val userRoles: UserRoleRepository,
     private val roles: RoleRepository,
     private val locations: LocationRepository,
@@ -119,21 +120,34 @@ class UserManagementService(
         return response(user)
     }
 
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    fun inactivationPreview(actorId: UUID, id: UUID): UserInactivationPreview {
+        val actor = readActor(actorId)
+        if (actor.role !in writers && actor.role != RoleName.HR) forbidden()
+        val user = users.findById(id).orElseThrow { notFound() }
+        allowTarget(actor, binding(user).role.name)
+        accountPolicy.preventSelfDeactivation(actorId, id, UserStatus.INACTIVE)
+        return UserInactivationPreview(id, assignedAssets(id))
+    }
+
+    private fun assignedAssets(id: UUID): List<UserAssignedAssetResponse> = assignments.findByUser_IdAndReturnedAtIsNull(id)
+        .sortedBy { it.asset.assetTag }.map(::UserAssignedAssetResponse)
+
     @Transactional
-    fun changeStatus(actorId: UUID, id: UUID, input: UserStatusInput): UserResponse {
+    fun changeStatus(actorId: UUID, id: UUID, input: UserStatusInput): UserStatusResponse {
         val actor = writeActor(actorId, allowHr = true)
         val user = target(id)
         val currentRole = binding(user).role.name
         allowTarget(actor, currentRole)
         if (actor.role == RoleName.HR && input.status != UserStatus.INACTIVE) forbidden()
         accountPolicy.preventSelfDeactivation(actorId, id, input.status)
-        if (user.status == input.status) return UserResponse(user, currentRole)
+        if (user.status == input.status) return UserStatusResponse(user, currentRole, assignedAssets(id))
         accountPolicy.preserveAdministrator(user, currentRole, input.status, currentRole)
         val previous = user.status
         user.status = input.status
         user.updatedAt = maxOf(clock.instant(), user.createdAt)
         event(actor, user, "USER_STATUS_CHANGED", mapOf("status" to previous), mapOf("status" to user.status), "Estado de usuario actualizado.")
-        return UserResponse(user, currentRole)
+        return UserStatusResponse(user, currentRole, assignedAssets(id))
     }
 
     @Transactional

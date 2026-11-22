@@ -72,7 +72,7 @@ class UserManagementService(
 
     @Transactional
     fun create(actorId: UUID, input: CreateUserInput): UserResponse {
-        val actor = writeActor(actorId)
+        val actor = writeActor(actorId, allowHr = true)
         allowRole(actor, input.role)
         val id = UUID.randomUUID()
         val email = email(input.email)

@@ -15,7 +15,7 @@ class RoleResponse(val id: UUID, val name: RoleName, val description: String?, v
 @RequestMapping("/api/v1/roles")
 class RoleController(private val repository: RoleRepository) {
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
     fun roles(authentication: Authentication): List<RoleResponse> {
         val admin = authentication.authorities.any { it.authority == "ROLE_ADMIN" }
         return repository.findAll().sortedBy { it.name.name }

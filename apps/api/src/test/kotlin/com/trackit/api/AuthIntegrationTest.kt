@@ -103,7 +103,7 @@ class AuthIntegrationTest {
         val access = tokens(login(user)).access
         assertThat(request("GET", "/api/v1/me", access = access).statusCode()).isEqualTo(200)
         val response = request("GET", "/api/v1/roles", access = access)
-        assertThat(response.statusCode()).isEqualTo(if (role in listOf(RoleName.ADMIN, RoleName.IT_SUPPORT)) 200 else 403)
+        assertThat(response.statusCode()).isEqualTo(if (role in listOf(RoleName.ADMIN, RoleName.IT_SUPPORT, RoleName.HR)) 200 else 403)
     }
 
     @Test

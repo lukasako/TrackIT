@@ -217,7 +217,7 @@ export default function UsersPage() {
     setDirectoryRevision((value) => value + 1);
   }
   function openCreateForm() {
-    if (canAdministerUsers && directoryReady) {
+    if (canManageUsers && directoryReady) {
       setEditingUser(null);
       setFormOpen(true);
     }
@@ -239,7 +239,7 @@ export default function UsersPage() {
     setEditingUser(null);
   }
   async function handleSave(values: UserFormValues): Promise<string | null> {
-    if (!canManageUsers || (!editingUser && !canAdministerUsers)) return "No tenés permisos para esta acción.";
+    if (!canManageUsers) return "No tenés permisos para esta acción.";
     const input = userInput(values, editingUser);
     try {
       await api.request<ApiUser>(
@@ -404,7 +404,7 @@ export default function UsersPage() {
             directos y los permisos de acceso de cada integrante.
           </p>
         </div>
-        {canAdministerUsers && (
+        {canManageUsers && (
           <button
             type="button"
             onClick={openCreateForm}
@@ -419,8 +419,8 @@ export default function UsersPage() {
 
       {actorRole === "HR" && (
         <p role="note" className="text-sm text-slate-600 dark:text-slate-400">
-          Podés editar e inactivar cuentas de Recursos Humanos, Manager y Empleado.
-          Las altas, reactivaciones, roles y contraseñas corresponden a ADMIN o Soporte IT.
+          Podés crear, editar e inactivar cuentas de Recursos Humanos, Manager y Empleado.
+          Las reactivaciones, cambios de rol y contraseñas corresponden a ADMIN o Soporte IT.
           La inactivación no devuelve automáticamente los equipos asignados.
         </p>
       )}

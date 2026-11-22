@@ -27,6 +27,11 @@ export function errorMessage(error: unknown): string {
     return "No se pudo acceder al almacenamiento seguro del dispositivo.";
   if (error.code === "NETWORK")
     return "No se pudo conectar al servidor. Revisá la conexión y volvé a intentar.";
+  if (error.code === "MANAGER_REQUIRED" || error.code === "INVALID_MANAGER")
+    return "Tu cuenta necesita un Manager activo para solicitar equipamiento. Pedí a RH o Soporte que revise tu responsable.";
+  if (error.code === "ASSET_NOT_FOUND") return "Uno de los equipos ya no está asignado a tu cuenta. Revisá Mis activos.";
+  if (["INVALID_CATEGORY", "INACTIVE_CATEGORY"].includes(error.code)) return "La categoría elegida ya no está disponible. Actualizá las categorías del pedido.";
+  if (["VALIDATION_ERROR", "INVALID_ITEMS", "MISSING_ITEMS", "MISSING_ASSETS", "INVALID_QUANTITY", "INVALID_ASSETS"].includes(error.code)) return "Revisá los campos, los equipos y las cantidades de tu solicitud.";
   if (error.code === "PUSH_NOT_CONFIGURED")
     return "El servidor todavía no tiene configurado el registro push.";
   return "No se pudo completar la operación. Volvé a intentar.";

@@ -67,6 +67,37 @@ class RequestIntegrationTest {
         }
     }
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    lateinit var loginThrottle: com.trackit.api.auth.LoginThrottle
+
+    @ParameterizedTest
+    @EnumSource(RoleName::class)
+    fun `personal request creation supports every role and forbids foreign assets`(role: RoleName) {
+        val manager = fixture(RoleName.MANAGER)
+        val actor = fixture(role, manager.id)
+        val other = fixture(RoleName.EMPLOYEE, if (role == RoleName.MANAGER) actor.id else manager.id)
+        val own = asset(actor)
+        val foreign = asset(other)
+        for (type in listOf("SUPPORT", "ACCESS_REQUEST", "ASSET_CHANGE", "NEW_ASSET")) {
+            val extra = if (type in listOf("SUPPORT", "ASSET_CHANGE")) mapOf("assetIds" to listOf(own)) else emptyMap()
+            val response = request("POST", "/api/v1/me/requests", input(type) + extra, actor)
+            assertThat(response.statusCode()).isEqualTo(201)
+            record(response)
+            val body = json(response)
+            assertThat(body["requesterId"]).isEqualTo(actor.id.toString())
+            assertThat(body["status"]).isEqualTo(if (type in listOf("ASSET_CHANGE", "NEW_ASSET")) "PENDING_APPROVAL" else "SUBMITTED")
+            assertThat(response.headers().firstValue("location").orElse("")).isEqualTo("/api/v1/me/requests/${body["id"]}")
+        }
+        val denied = request("POST", "/api/v1/me/requests", input() + mapOf("assetIds" to listOf(foreign)), actor)
+        assertThat(denied.statusCode()).isEqualTo(404)
+        assertThat(items(request("GET", "/api/v1/me/requests", actor = actor))).hasSize(4)
+        assertThat(request("POST", "/api/v1/me/requests", input() + mapOf("requesterId" to other.id), actor).statusCode()).isEqualTo(400)
+        assertThat(request("POST", "/api/v1/me/requests", input() + mapOf("title" to " "), actor).statusCode()).isEqualTo(400)
+        assertThat(request("POST", "/api/v1/me/requests", input("ASSET_CHANGE"), actor).statusCode()).isEqualTo(400)
+        assertThat(items(request("GET", "/api/v1/me/requests/item-categories", actor = actor))).isNotEmpty()
+        assertThat(request("POST", "/api/v1/me/requests", input()).statusCode()).isEqualTo(401)
+    }
+
     @ParameterizedTest
     @ValueSource(strings = ["SUPPORT", "ACCESS_REQUEST", "ASSET_CHANGE", "NEW_ASSET"])
     fun `canonical request types choose the correct initial flow and retain requester identity`(type: String) {

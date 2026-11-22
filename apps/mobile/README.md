@@ -1,6 +1,6 @@
 # Track IT Mobile
 
-Companion para consultar los activos, solicitudes, comentarios, notificaciones y perfil del usuario autenticado. Usa la API compartida `/api/v1/me`; no contiene credenciales de acceso, inventario ficticio ni acceso directo a PostgreSQL. La creación y gestión operativa continúan en web.
+Companion para consultar los activos, solicitudes, comentarios, notificaciones y perfil del usuario autenticado. Usa la API compartida `/api/v1/me`; no contiene credenciales de acceso, inventario ficticio ni acceso directo a PostgreSQL. Desde Mis solicitudes → Nueva solicitud, cualquier rol puede crear una solicitud propia de soporte, acceso, cambio o nuevo equipamiento. La gestión operativa continúa en web.
 
 ## Ejecutar
 
@@ -56,6 +56,12 @@ Se puede desplegar API y PostgreSQL antes de integrar el frontend web. Mobile ne
 3. Configurar FCM en el servidor y vincular EAS; completar las variables anteriores.
 4. Generar una APK preview contra ese entorno y validar login/renovación/logout, activos, solicitudes/comentarios, lectura de avisos y push real desde un evento de negocio.
 5. Corregir los hallazgos, repetir las pruebas, generar APK final firmada y conservar firma y configuración de entrega fuera de Git. La integración web, SMTP y el despliegue web continúan en sus bloques correspondientes.
+
+## Creación de solicitudes
+
+`POST /me/requests` toma el solicitante de la sesión. Mobile solo permite vincular equipos propios; también ofrece categorías activas mediante `GET /me/requests/item-categories`, sin acceso a su administración. Soporte/acceso ingresan como SUBMITTED; cambio/nuevo equipamiento requieren Manager activo y comienzan como PENDING_APPROVAL. El formulario valida título, descripción, prioridad, equipos y artículos (cantidad de 1 a 20). Ante un resultado de envío incierto, se solicita revisar Mis solicitudes sin reenviar automáticamente.
+
+Para validar la entrega, desplegar primero la API actualizada, instalar la nueva APK, iniciar sesión con cada rol y crear una solicitud; comprobar su detalle, conversación, recepción en web y aprobación de equipamiento. Validar también el teclado y las dos apariencias en Android físico.
 
 ## APK y validación
 

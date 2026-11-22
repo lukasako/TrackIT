@@ -113,7 +113,7 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
         role="dialog"
         aria-modal="true"
         aria-labelledby="asset-form-title"
-        className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl"
+        className="workspace-dialog flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl"
       >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6 dark:border-white/10">
           <div className="flex items-start gap-3">
@@ -135,8 +135,8 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
         </header>
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="overflow-y-auto px-5 py-5 sm:px-6">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Identificación del activo</p>
+          <div className="dialog-form-grid overflow-y-auto px-5 py-5 sm:px-6">
+            <section><h3 className="font-semibold">Identificación del activo</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={labelClassName}>
                 Nombre <span className="text-rose-600">*</span>
@@ -163,7 +163,7 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
               </label>
             </div>
 
-            <p className="mb-4 mt-7 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Características y ubicación</p>
+            </section><section><h3 className="font-semibold">Características y estado</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className={labelClassName}>
                 Memoria RAM <span className="font-normal text-slate-400">(opcional)</span>
@@ -192,6 +192,7 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
               <label className={labelClassName}>Fecha de renovación (opcional)
                 <input type="date" className={fieldClassName} value={form.renewalDate} onChange={event => updateField("renewalDate", event.target.value)} />
               </label>
+            </div></section><section className="dialog-wide"><h3 className="font-semibold">Ubicación y observaciones</h3><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <label className={labelClassName}>Ubicación base
                 <select className={fieldClassName} value={form.locationMode} onChange={event => updateField("locationMode", event.target.value as "existing" | "new")}><option value="new">Registrar nueva ubicación</option><option value="existing">Usar ubicación registrada</option></select>
               </label>
@@ -215,6 +216,8 @@ export function AssetFormModal({ asset, nextCode, onClose, onSave, existingSeria
               </label>
             </div>
 
+            </section>
+            {asset?.assignedUserId && form.status !== "ACTIVE" && <p role="note" className="dialog-wide rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">Al guardar, se cerrará la asignación actual y se avisará al usuario. Esto no registra una devolución física.</p>}
             {(categories.loading || locations.loading) && <p role="status">Cargando categorías y ubicaciones…</p>}
             {(categories.error || locations.error) && <p role="alert">{categories.error || locations.error}</p>}
             {error && (

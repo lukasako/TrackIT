@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ExternalLink, MapPinned, RefreshCw } from 'lucide-react';
-import { useAuth } from '../auth/useAuth';
 import { useApi } from '../hooks/useApi';
 import type { Page } from '../features/users/api';
 import { mapUrls, type MapLocationRecord, type MapSummary } from '../features/locations/mapData';
@@ -35,7 +34,6 @@ function RecordDetail({ record }: { record: MapLocationRecord }) {
   </section>;
 }
 export default function MapLocationsPage() {
-  const { user } = useAuth();
   const [query, setQuery] = useState(''); const [search, setSearch] = useState('');
   const [kind, setKind] = useState('ALL'); const [located, setLocated] = useState('ALL');
   const [page, setPage] = useState(0); const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -48,7 +46,7 @@ export default function MapLocationsPage() {
   function refresh() { summary.reload(); result.reload(); }
   function filter(set: (value: string) => void, value: string) { set(value); setPage(0); setSelectedId(null); }
   return <div className="space-y-6">
-    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h1 className="flex items-center gap-2 text-2xl font-bold"><MapPinned size={25} aria-hidden="true" />Mapa de ubicaciones</h1><p className="mt-2 max-w-3xl text-sm text-slate-500">Ubicaciones registradas de usuarios y activos. Sin seguimiento GPS en tiempo real.</p><p className="mt-2 text-xs text-indigo-600 dark:text-indigo-300">{user?.roles.includes('MANAGER') ? 'Solo usuarios y activos de tu equipo directo.' : 'Consulta global de ubicaciones autorizada para tu rol.'} Los activos asignados usan la ubicación de su usuario; los demás, su ubicación base.</p></div><button disabled={summary.loading || result.loading} onClick={refresh} className={`${button} inline-flex items-center justify-center gap-2`}><RefreshCw size={16} aria-hidden="true" />Actualizar ubicaciones</button></header>
+    <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><h1 className="flex items-center gap-2 text-2xl font-bold"><MapPinned size={25} aria-hidden="true" />Mapa de ubicaciones</h1><p className="mt-2 max-w-3xl text-sm text-slate-500">Ubicaciones registradas de usuarios y activos. Sin seguimiento GPS en tiempo real.</p><p className="mt-2 text-xs text-indigo-600 dark:text-indigo-300">Los activos asignados usan la ubicación de su usuario; los demás, su ubicación base.</p></div><button disabled={summary.loading || result.loading} onClick={refresh} className={`${button} inline-flex items-center justify-center gap-2`}><RefreshCw size={16} aria-hidden="true" />Actualizar ubicaciones</button></header>
     <section aria-label="Filtrar ubicaciones" className={`${panel} grid gap-4 sm:grid-cols-3`}>
       <label className="text-sm">Buscar ubicaciones<input type="search" maxLength={160} value={query} onChange={event => setQuery(event.target.value)} className={field} placeholder="Nombre, código o dirección" /></label>
       <label className="text-sm">Tipo de registro<select value={kind} onChange={event => filter(setKind, event.target.value)} className={field}><option value="ALL">Usuarios y activos</option><option value="USER">Usuarios</option><option value="ASSET">Activos</option></select></label>

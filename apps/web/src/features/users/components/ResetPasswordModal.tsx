@@ -52,26 +52,26 @@ export function ResetPasswordModal({
         event.preventDefault();
         if (!busy) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-[#11141b] dark:text-slate-100"
+      className="workspace-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/60 dark:bg-[#11141b] dark:text-slate-100"
     >
       <form
         onSubmit={(event) => {
           void submit(event);
         }}
-        className="space-y-4"
+        className="grid gap-4 sm:grid-cols-2"
       >
-        <h2 id="reset-password-title" className="text-lg font-semibold">
+        <h2 id="reset-password-title" className="text-lg font-semibold sm:col-span-2">
           Restablecer contraseña
         </h2>
         <p
           id="reset-password-description"
-          className="text-sm text-slate-600 dark:text-slate-400"
+          className="text-sm text-slate-600 dark:text-slate-400 sm:col-span-2"
         >
           Vas a cambiar la contraseña de <strong>{user.fullName}</strong> (
           {user.email}). Se cerrarán todas sus sesiones, incluidas las de la app
           mobile.
         </p>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm text-slate-600 dark:text-slate-400 sm:col-span-2">
           Comunicá la nueva contraseña por un canal seguro. No se enviará por
           correo ni se guardará en el navegador.
         </p>
@@ -90,10 +90,6 @@ export function ResetPasswordModal({
             className={inputClass}
           />
         </label>
-        <p className="text-xs text-slate-500">
-          Mínimo 8 caracteres, mayúscula, minúscula, número y símbolo. Máximo 72
-          bytes.
-        </p>
         <label className="block text-sm font-medium">
           Repetir nueva contraseña
           <input
@@ -108,12 +104,16 @@ export function ResetPasswordModal({
             className={inputClass}
           />
         </label>
+        <p className="text-xs text-slate-500 sm:col-span-2">
+          Mínimo 8 caracteres, mayúscula, minúscula, número y símbolo. Máximo 72
+          bytes.
+        </p>
         {error && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-300">
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-3">
+        <div className="flex justify-end gap-3 sm:col-span-2">
           <button
             type="button"
             disabled={busy}

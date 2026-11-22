@@ -222,19 +222,7 @@ export function Sidebar({ onNavigate, collapsed = false }: SidebarProps) {
         ))}
       </nav>
 
-      <div className={`border-t border-slate-200 p-4 dark:border-white/10 ${collapsed ? "lg:hidden" : ""}`}>
-        <div className="rounded-xl bg-slate-50 p-3 dark:bg-white/[0.04]">
-          <div className="mb-1 flex items-center gap-2">
-            <span className="size-2 rounded-full bg-emerald-500" />
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-              Track IT
-            </span>
-          </div>
-          <p className="text-xs text-slate-500 dark:text-slate-500">
-            Acceso según tu rol
-          </p>
-        </div>
-      </div>
+
     </div>
   );
 }

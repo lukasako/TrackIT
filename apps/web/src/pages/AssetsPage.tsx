@@ -92,8 +92,6 @@ export default function AssetsPage() {
   const [notice, setNotice] = useState<{ type: "success" | "warning"; text: string } | null>(null);
   const userRoles = authenticatedUser?.roles ?? [];
   const canManageAssets = hasAnyRole(userRoles, ["ADMIN", "IT_SUPPORT"]);
-  const isHrReadOnly = !canManageAssets && userRoles.includes("HR");
-  const isManagerScoped = !canManageAssets && !isHrReadOnly && userRoles.includes("MANAGER");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -128,9 +126,9 @@ export default function AssetsPage() {
   function reload() { result.reload(); total.reload(); active.reload(); available.reload(); }
   async function handleSave(values: EditorValues): Promise<string | void> {
     try {
-      await api.request<ApiAsset>(editingAsset ? `/assets/${editingAsset.id}` : "/assets", { method: editingAsset ? "PUT" : "POST", body: JSON.stringify(assetInput(values)) });
+      const saved = await api.request<ApiAsset>(editingAsset ? `/assets/${editingAsset.id}` : "/assets", { method: editingAsset ? "PUT" : "POST", body: JSON.stringify(assetInput(values)) });
       setFormOpen(false); setEditingAsset(null); reload();
-      setNotice({ type: "success", text: editingAsset ? "Activo actualizado." : "Activo registrado." });
+      setNotice({ type: "success", text: saved.closedAssignment ? `Activo actualizado. Se cerró la asignación de ${saved.closedAssignment.userName} y el activo quedó sin asignar.` : editingAsset ? "Activo actualizado." : "Activo registrado." });
     } catch (error) { return errorMessage(error); }
   }
   async function showDetails(asset: Asset) {
@@ -182,15 +180,6 @@ export default function AssetsPage() {
 
 
 
-      {!canManageAssets && (
-        <div role="note" className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">
-          <Eye size={17} className="mt-0.5 shrink-0 text-slate-500" aria-hidden="true" />
-          <div>
-            <p className="font-semibold text-slate-800 dark:text-slate-100">Vista de solo lectura</p>
-            <p className="mt-0.5">{isManagerScoped ? "Se muestran únicamente los activos asignados a tus subordinados directos." : "Podés consultar todos los activos de la organización, sin modificarlos."}</p>
-          </div>
-        </div>
-      )}
 
       {notice && (
         <div role={notice.type === "warning" ? "alert" : "status"} className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${notice.type === "success" ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-400/10 dark:text-emerald-200" : "border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/10 dark:text-amber-200"}`}>
@@ -202,7 +191,7 @@ export default function AssetsPage() {
       <section aria-label="Resumen del inventario" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <MetricCard label="Activos registrados" value={counts.total} caption="Equipos y periféricos en el inventario" icon={Package} />
         <MetricCard label="En estado activo" value={counts.active} caption="Registros con estado operativo activo" icon={CheckCircle2} accent="emerald" />
-        <MetricCard label="Disponibles" value={counts.available} caption="Activos sin asignación en el alcance autorizado" icon={AlertTriangle} accent="amber" />
+        <MetricCard label="Disponibles" value={counts.available} caption="Activos sin asignar" icon={AlertTriangle} accent="amber" />
       </section>
 
       <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm shadow-slate-950/[0.02] dark:border-white/10 dark:bg-[#11141b]">
@@ -295,7 +284,7 @@ export default function AssetsPage() {
                       <td className="px-5 py-4"><AssetConditionBadge condition={asset.condition} /></td>
                       <td className="px-5 py-4"><AssetStatusBadge status={asset.status} /></td>
                       <td className="px-5 py-4">
-                        <div className="flex items-center gap-1">
+                        <div className="record-actions">
                           <button type="button" onClick={() => void showDetails(asset)} aria-label={`Ver detalle de ${asset.code}`} title="Ver detalle" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"><Eye size={17} aria-hidden="true" /></button>
                           {canManageAssets && <button type="button" onClick={() => openEditForm(asset)} aria-label={`Editar ${asset.code}`} title="Editar activo" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-indigo-300"><Pencil size={16} aria-hidden="true" /></button>}
                         </div>
@@ -319,7 +308,7 @@ export default function AssetsPage() {
                       <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">Asignado a: {asset.assignedUserId ? userNamesById.get(asset.assignedUserId) ?? "Usuario asignado" : "Sin asignar"}</p>
                     </div>
                   </div>
-                  <div className="mt-3 flex justify-end gap-2">
+                  <div className="record-actions mt-3">
                     <button type="button" onClick={() => void showDetails(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Eye size={14} aria-hidden="true" /> Ver detalle</button>
                     {canManageAssets && <button type="button" onClick={() => openEditForm(asset)} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/[0.05]"><Pencil size={14} aria-hidden="true" /> Editar</button>}
                   </div>
@@ -340,10 +329,7 @@ export default function AssetsPage() {
         </footer>
       </section>
 
-      {canManageAssets && <div className="flex items-start gap-2 text-xs leading-5 text-slate-500 dark:text-slate-500">
-        <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-        No se ofrece eliminación física de activos: los registros deberán conservarse para mantener la trazabilidad.
-      </div>}
+
 
       {canManageAssets && formOpen && <AssetFormModal key={editingAsset?.id ?? "new-asset"} asset={editingAsset} nextCode={newCode} existingSerialNumbers={assets.filter((item) => item.id !== editingAsset?.id).map((item) => item.serialNumber).filter(Boolean)} onClose={() => { setFormOpen(false); setEditingAsset(null); }} onSave={handleSave} />}
       {details && <AssetDetailsModal asset={details} assignedUserName={details.assignedUserId ? userNamesById.get(details.assignedUserId) ?? "Usuario asignado" : "Sin asignar"} readOnly={!canManageAssets} onClose={() => { setDetailsAsset(null); setLinkParams({}); }} onChanged={() => { if (linkedId) linkedAsset.reload(); else if (details) void api.request<ApiAsset>(`/assets/${details.id}`).then(next => setDetailsAsset(current => current?.id === next.id ? assetRecord(next) : current)).catch(() => setNotice({ type: "warning", text: "Actualizá el inventario para consultar los datos más recientes." })); reload(); }} onEdit={openEditForm} />}

@@ -87,6 +87,12 @@ test("admin creates edits changes role and inactivates a persisted user", async 
   await expect(role).not.toBeVisible();
   await expect(row).toContainText("Recursos Humanos");
   await row.getByRole("button", { name: "Inactivar", exact: true }).click();
+  const inactivation = page.getByRole("dialog", { name: "Inactivar usuario", exact: true });
+  await expect(inactivation).toContainText("Los equipos siguen asignados");
+  await expect(inactivation).toContainText("No tiene activos asignados.");
+  await inactivation.getByRole("button", { name: "Confirmar inactivación", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Usuario inactivado", exact: true })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(row).toContainText("Inactivo");
   await page.reload();
   await expect(
@@ -158,6 +164,12 @@ test("HR creates edits and inactivates an employee without role or password cont
   await form.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(row).toContainText("EditadoPorRH");
   await row.getByRole("button", { name: "Inactivar", exact: true }).click();
+  const inactivation = page.getByRole("dialog", { name: "Inactivar usuario", exact: true });
+  await expect(inactivation).toContainText("Los equipos siguen asignados");
+  await expect(inactivation).toContainText("No tiene activos asignados.");
+  await inactivation.getByRole("button", { name: "Confirmar inactivación", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Usuario inactivado", exact: true })).toBeVisible();
+  await page.getByRole("dialog").getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(row).toContainText("Inactivo");
   await expect(row.getByRole("button", { name: "Reactivar", exact: true })).toBeDisabled();
   for (const target of [accounts.Console, accounts.Support]) {
@@ -397,4 +409,43 @@ test('administrative password reset validates confirmation revokes sessions and 
   } finally {
     await employeeContext.close();
   }
+});
+
+test('inactivation lists assigned assets and retains them until a later physical return', async ({ page }, info) => {
+  let target!: ApiUser;
+  let asset!: { id: string; code: string };
+  let assignment!: { id: string };
+  await withFixtureAdmin(async admin => {
+    target = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Pendiente', lastName: 'Devolución', email: `pending-${crypto.randomUUID()}@example.invalid`, password, role: 'EMPLOYEE', location: { name: 'Oficina', country: 'Argentina', province: 'Buenos Aires', city: 'Test', address: 'Test' } }) });
+    const category = await admin.request<{ id: string }>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Devolución ${crypto.randomUUID().slice(0, 8)}` }) });
+    asset = await admin.request('/assets', { method: 'POST', body: JSON.stringify({ name: 'Notebook pendiente', model: 'Modelo visible', serialNumber: `SER-${crypto.randomUUID()}`, categoryId: category.id, locationId: target.location!.id, status: 'ACTIVE', condition: 'GOOD' }) });
+    assignment = await admin.request('/assignments', { method: 'POST', body: JSON.stringify({ assetId: asset.id, userId: target.id }) });
+  });
+  await login(page, accounts.HR);
+  await page.getByLabel('Buscar usuarios').fill(target.email);
+  const row = page.getByRole('row').filter({ hasText: target.email });
+  await row.getByRole('button', { name: 'Inactivar', exact: true }).click();
+  let dialog = page.getByRole('dialog', { name: 'Inactivar usuario', exact: true });
+  await expect(dialog).toContainText(asset.code);
+  await expect(dialog).toContainText('Modelo visible');
+  await expect(dialog).toContainText('SER-');
+  await dialog.getByRole('button', { name: 'Cancelar', exact: true }).click();
+  await expect(row).toContainText('Activo');
+  await row.getByRole('button', { name: 'Inactivar', exact: true }).click();
+  dialog = page.getByRole('dialog', { name: 'Inactivar usuario', exact: true });
+  await expect(dialog).toContainText(asset.code);
+  await dialog.getByRole('button', { name: 'Confirmar inactivación', exact: true }).click();
+  const completed = page.getByRole('dialog', { name: 'Usuario inactivado', exact: true });
+  await expect(completed).toContainText(asset.code);
+  await page.screenshot({ path: info.outputPath('inactivacion-con-activos.png'), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(completed.getByRole('button', { name: 'Cerrar', exact: true })).toBeInViewport();
+  await page.screenshot({ path: info.outputPath('inactivacion-con-activos-mobile.png'), fullPage: true });
+  await completed.getByRole('button', { name: 'Cerrar', exact: true }).click();
+  await withFixtureAdmin(async admin => {
+    const current = await admin.request<{ status: string; userId: string }>(`/assignments/${assignment.id}`);
+    expect(current.status).toBe('ACTIVE'); expect(current.userId).toBe(target.id);
+    const returned = await admin.request<{ status: string }>(`/assignments/${assignment.id}/return`, { method: 'POST', body: JSON.stringify({ returnedCondition: 'GOOD' }) });
+    expect(returned.status).toBe('RETURNED');
+  });
 });

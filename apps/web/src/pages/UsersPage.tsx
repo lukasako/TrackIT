@@ -19,6 +19,7 @@ import {
 import { useAuth } from "../auth/useAuth";
 import { ROLE_LABELS, type Role } from "../auth/roles";
 import { UserDetailsModal } from "../features/users/components/UserDetailsModal";
+import { UserInactivationDialog } from "../features/users/components/UserInactivationDialog";
 import { ResetPasswordModal } from "../features/users/components/ResetPasswordModal";
 import { UserFormModal } from "../features/users/components/UserFormModal";
 import { api } from "../api";
@@ -31,6 +32,7 @@ import {
   userInput,
   userRecord,
   type ApiUser,
+  type UserStatusResponse,
   type Page,
 } from "../features/users/api";
 import type {
@@ -130,6 +132,7 @@ export default function UsersPage() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<ApiUser | null>(null);
   const [viewingUser, setViewingUser] = useState<UserRecord | null>(null);
+  const [inactivationTarget, setInactivationTarget] = useState<UserRecord | null>(null);
   const [passwordTarget, setPasswordTarget] = useState<UserRecord | null>(null);
   const [roleTarget, setRoleTarget] = useState<ApiUser | null>(null);
   const [nextRole, setNextRole] = useState<Role>("EMPLOYEE");
@@ -280,12 +283,13 @@ export default function UsersPage() {
       (actorRole === "HR" && item.status !== "ACTIVE")
     )
       return;
+    if (item.status === "ACTIVE") { setInactivationTarget(item); return; }
     setBusy(true);
     try {
       await api.request(`/users/${item.id}/status`, {
         method: "PUT",
         body: JSON.stringify({
-          status: item.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+          status: "ACTIVE",
         }),
       });
       setNotice({ type: "success", text: "Estado del usuario actualizado." });
@@ -896,6 +900,12 @@ export default function UsersPage() {
           </div>
         </div>
       )}
+      {inactivationTarget && <UserInactivationDialog user={inactivationTarget} onClose={() => { setInactivationTarget(null); reload(); }} onSave={async () => {
+        const result = await api.request<UserStatusResponse>(`/users/${inactivationTarget.id}/status`, { method: "PUT", body: JSON.stringify({ status: "INACTIVE" }) });
+        setNotice({ type: "success", text: "Usuario inactivado. Sus equipos conservan las asignaciones vigentes." });
+        reload();
+        return result;
+      }} />}
       {passwordTarget && (
         <ResetPasswordModal
           user={passwordTarget}

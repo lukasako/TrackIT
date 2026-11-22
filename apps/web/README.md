@@ -223,3 +223,9 @@ Validación de estos dos bloques: lint, build y 29 pruebas unitarias aprobados; 
 Los diálogos de usuarios, activos, asignaciones, solicitudes, envíos e ingresos/egresos usan columnas en escritorio y una sola columna en pantallas pequeñas. Las secciones y aprobaciones tienen paneles diferenciados. Las acciones de registros se ordenan en una grilla uniforme, y los textos redundantes de permisos se retiran sin cambiar la autorización. El historial de envíos muestra los estados anterior y siguiente de cada evento y diferencia las recepciones parciales de las completas.
 
 Al cambiar un equipo asignado a Perdido o Inactivo, el formulario advierte el cierre y la confirmación identifica al usuario cuya asignación finalizó. Se conserva el historial como Finalizada sin devolución, separado de Devuelta, y se actualizan las consultas personales. El cambio requiere desplegar la API con V16 junto con la web.
+
+### Egresos sin equipos y pérdidas documentadas
+
+El detalle de offboarding muestra un aviso cuando no hay activos para devolver y otro cuando ya no quedan pendientes. Las asignaciones cerradas por pérdida o inactivación no cuentan como devoluciones físicas: ADMIN/Soporte deben registrar su recepción posterior o, si el activo está LOST, documentar la pérdida con motivo y confirmación explícita. Se muestran responsable, fecha y motivo dentro de las asignaciones vinculadas. Soporte no confirma equipos propios ni de cuentas ADMIN/IT_SUPPORT; RH puede consultar y coordinar el cierre dentro de su alcance, sin otorgarse esas confirmaciones técnicas.
+
+El cierre no habilita equipos perdidos/inactivos ni elimina su historial. Las recepciones normales siguen liberando los activos operativos para futuras asignaciones. Los registros ya completados se muestran como históricos y no se presentan automáticamente como equipos recibidos. Se requieren API y migración V17; no cambian variables de entorno ni el cliente Android.

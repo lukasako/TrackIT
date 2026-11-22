@@ -95,3 +95,82 @@ test('task responsibilities, manager scope, cancellation and protected account c
     }
   } finally { await admin.logout(); }
 });
+
+async function recoveryFixture(state?: 'LOST' | 'INACTIVE') {
+  let result!: { process: ProcessDetail; equipment?: ApiAsset; assignment?: ApiAssignment };
+  await withFixtureAdmin(async admin => {
+    const user = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Recuperación', lastName: suffix, email: `recovery-${crypto.randomUUID()}@example.invalid`, password, role: 'EMPLOYEE' }) });
+    let equipment: ApiAsset | undefined; let assignment: ApiAssignment | undefined;
+    if (state) {
+      equipment = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: 'Notebook recuperación', model: 'Equipo de prueba', categoryId: category.id, condition: 'GOOD', status: 'ACTIVE', location: { name: 'Oficina devolución', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección de prueba' } }) });
+      assignment = await admin.request<ApiAssignment>('/assignments', { method: 'POST', body: JSON.stringify({ assetId: equipment.id, userId: user.id }) });
+      await admin.request(`/assets/${equipment.id}/state`, { method: 'PUT', body: JSON.stringify({ status: state }) });
+    }
+    const process = await admin.request<ProcessDetail>('/employee-lifecycles', { method: 'POST', body: JSON.stringify({ userId: user.id, type: 'OFFBOARDING', ...dates }) });
+    result = { process, equipment, assignment };
+  });
+  return result;
+}
+
+test('offboarding without equipment explains that no assets need to be returned', async ({ page }, info) => {
+  const { process } = await recoveryFixture();
+  await login(page, 'HR'); await page.goto(`/ciclo-empleado?processId=${process.id}`);
+  const dialog = page.getByRole('dialog', { name: 'Detalle del proceso' });
+  await expect(dialog.getByRole('status').filter({ hasText: 'Este usuario no tiene activos asignados para devolver.' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('egreso-sin-activos.png'), fullPage: true });
+});
+
+test('support documents loss with reason and explicit confirmation and HR closes without making it available', async ({ page }, info) => {
+  const { process, equipment } = await recoveryFixture('LOST');
+  await login(page, 'IT_SUPPORT'); await page.goto(`/ciclo-empleado?processId=${process.id}`);
+  const dialog = page.getByRole('dialog', { name: 'Detalle del proceso' });
+  await expect(dialog.getByRole('heading', { name: 'Activos pendientes de devolución · 1', exact: true })).toBeVisible();
+  await dialog.getByRole('checkbox', { name: 'Recuperar activos asignados', exact: true }).click();
+  await expect(dialog.getByRole('alert')).toContainText('documentá las pérdidas');
+  await dialog.getByRole('button', { name: `Documentar pérdida de ${equipment!.code}`, exact: true }).click();
+  const form = dialog.getByRole('form', { name: 'Documentar pérdida' });
+  await form.getByLabel('Motivo de la pérdida', { exact: true }).fill('Equipo extraviado durante traslado. Se autoriza continuar sin recuperación.');
+  await form.getByRole('checkbox').check();
+  await form.scrollIntoViewIfNeeded();
+  await form.screenshot({ path: info.outputPath('documentar-perdida.png') });
+  await form.getByRole('button', { name: 'Confirmar pérdida documentada', exact: true }).click();
+  await expect(dialog.getByRole('region', { name: 'Asignaciones vinculadas' })).toContainText('Pérdida documentada · No recuperado');
+  await expect(dialog.getByRole('region', { name: 'Asignaciones vinculadas' })).toContainText('Equipo extraviado durante traslado.');
+  for (const title of ['Recuperar activos asignados', 'Coordinar revocación de accesos']) { await dialog.getByRole('checkbox', { name: title, exact: true }).click(); await expect(dialog.getByRole('checkbox', { name: title, exact: true })).toBeChecked(); }
+  await dialog.getByRole('button', { name: 'Cerrar detalle', exact: true }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+  await expect(page).toHaveURL(/iniciar-sesion$/);
+  await login(page, 'HR'); await page.goto(`/ciclo-empleado?processId=${process.id}`);
+  await expect(dialog.getByRole('button', { name: /Documentar pérdida de/ })).toHaveCount(0);
+  for (const title of ['Confirmar fecha de egreso', 'Validar cierre con RR. HH.']) { await dialog.getByRole('checkbox', { name: title, exact: true }).click(); await expect(dialog.getByRole('checkbox', { name: title, exact: true })).toBeChecked(); }
+  await dialog.getByRole('button', { name: 'Completar proceso', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Confirmar cierre e inactivar', exact: true }).click();
+  await expect(dialog.getByText('Completado', { exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(dialog.getByRole('region', { name: 'Asignaciones vinculadas' })).toContainText('Pérdida documentada');
+  await dialog.getByRole('region', { name: 'Asignaciones vinculadas' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('egreso-perdida-documentada-mobile.png'), fullPage: false });
+  await withFixtureAdmin(async admin => { const value = await admin.request<ApiAsset>(`/assets/${equipment!.id}`); expect(value.status).toBe('LOST'); expect(value.assignedUserId).toBeNull(); });
+});
+
+test('closed inactive equipment requires physical reception and keeps its operating status', async ({ page }, info) => {
+  const { process, equipment } = await recoveryFixture('INACTIVE');
+  await login(page, 'HR'); await page.goto(`/ciclo-empleado?processId=${process.id}`);
+  const dialog = page.getByRole('dialog', { name: 'Detalle del proceso' });
+  await expect(dialog.getByRole('heading', { name: 'Activos pendientes de devolución · 1', exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: `Registrar recepción de ${equipment!.code}`, exact: true })).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Cerrar detalle', exact: true }).click();
+  await page.getByRole('banner').getByRole('button', { name: 'Cerrar sesión', exact: true }).click();
+  await expect(page).toHaveURL(/iniciar-sesion$/);
+  await login(page, 'ADMIN'); await page.goto(`/ciclo-empleado?processId=${process.id}`);
+  await dialog.getByRole('button', { name: `Registrar recepción de ${equipment!.code}`, exact: true }).click();
+  const form = dialog.getByRole('form', { name: 'Registrar recepción física' });
+  await form.getByRole('combobox', { name: 'Condición recibida', exact: true }).selectOption('FAIR');
+  await form.getByLabel('Observaciones de recepción', { exact: true }).fill('Equipo inactivo recibido en la oficina.');
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', { name: 'Confirmar recepción física', exact: true }).click();
+  await expect(dialog.getByRole('region', { name: 'Asignaciones vinculadas' })).toContainText('Recepción física registrada');
+  await expect(dialog.getByRole('status').filter({ hasText: 'Todos los activos vinculados fueron recibidos.' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('recepcion-activo-inactivo.png'), fullPage: true });
+  await withFixtureAdmin(async admin => { const value = await admin.request<ApiAsset>(`/assets/${equipment!.id}`); expect(value.status).toBe('INACTIVE'); expect(value.condition).toBe('FAIR'); });
+});

@@ -27,6 +27,10 @@ interface LifecycleTaskRepository : JpaRepository<LifecycleTask, UUID> {
 interface LifecycleAssignmentRepository : JpaRepository<LifecycleAssignment, UUID> {
     fun findByLifecycle_IdAndAssignment_Id(lifecycleId: UUID, assignmentId: UUID): LifecycleAssignment?
     fun countByLifecycle_Id(lifecycleId: UUID): Long
+    @EntityGraph(attributePaths = ["assignment", "assignment.asset", "resolvedBy", "receivedLocation"])
+    fun findByLifecycle_Id(lifecycleId: UUID): List<LifecycleAssignment>
+    @Query("select a from AssetAssignment a where a.user.id = :userId and a.closureReason is not null and not exists (select l.id from LifecycleAssignment l where l.assignment = a and l.lifecycle.status = :completed and l.recoveryOutcome is not null)")
+    fun unsettledClosures(@Param("userId") userId: UUID, @Param("completed") completed: LifecycleStatus): List<com.trackit.api.assignments.AssetAssignment>
     @EntityGraph(attributePaths = ["assignment", "assignment.asset"])
     fun findByLifecycle_Id(lifecycleId: UUID, pageable: Pageable): Page<LifecycleAssignment>
     @Query("select new com.trackit.api.lifecycle.CategoryFulfillment(a.assignment.asset.category.id, count(a)) from LifecycleAssignment a where a.lifecycle.id = :id and a.assignment.returnedAt is null and a.assignment.asset.status = :status group by a.assignment.asset.category.id")

@@ -190,7 +190,7 @@ test("support cannot grant protected roles or edit protected accounts", () => {
   assert.equal(canEditUser("IT_SUPPORT", "ADMIN"), false);
   assert.equal(canEditUser("IT_SUPPORT", "IT_SUPPORT"), false);
   assert.equal(canEditUser("ADMIN", "ADMIN"), true);
-  assert.deepEqual(assignableRoles("HR"), []);
+  assert.deepEqual(assignableRoles("HR"), ["HR", "MANAGER", "EMPLOYEE"]);
   assert.equal(passwordValid("StrongOnly42!"), true);
   assert.equal(passwordValid("weak"), false);
   assert.equal(passwordValid("StrongOnly42!" + "é".repeat(40)), false);
@@ -331,5 +331,5 @@ test("HR edits non privileged accounts without role or password administration",
   }
   assert.equal(canEditUser("HR", "ADMIN"), false);
   assert.equal(canEditUser("HR", "IT_SUPPORT"), false);
-  assert.deepEqual(assignableRoles("HR"), []);
+  assert.deepEqual(assignableRoles("HR"), ["HR", "MANAGER", "EMPLOYEE"]);
 });

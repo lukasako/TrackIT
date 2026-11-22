@@ -133,11 +133,23 @@ test("admin creates edits changes role and inactivates a persisted user", async 
   await expect(page).toHaveURL(/iniciar-sesion/);
 });
 
-test("HR edits and inactivates an employee without role or password controls", async ({ page }) => {
+test("HR creates edits and inactivates an employee without role or password controls", async ({ page }) => {
   await login(page, accounts.HR);
-  await expect(page.getByRole("button", { name: "Nuevo usuario" })).toHaveCount(0);
-  await page.getByLabel("Buscar usuarios").fill(accounts.HrTarget.email);
-  const row = page.getByRole("row").filter({ hasText: accounts.HrTarget.email });
+  await page.getByRole("button", { name: "Nuevo usuario" }).click();
+  const createForm = page.getByRole("dialog", { name: "Nuevo usuario" });
+  await expect(createForm.getByRole("radio", { name: "Administrador", exact: true })).toHaveCount(0);
+  await expect(createForm.getByRole("radio", { name: "Soporte IT", exact: true })).toHaveCount(0);
+  await expect(createForm.getByRole("radio", { name: "Recursos Humanos", exact: true })).toBeVisible();
+  await expect(createForm.getByRole("radio", { name: "Manager", exact: true })).toBeVisible();
+  const email = `hr-created-${crypto.randomUUID()}@example.invalid`;
+  await createForm.getByLabel("Nombre", { exact: true }).fill("AltaRH");
+  await createForm.getByLabel("Apellido", { exact: true }).fill("Usuario");
+  await createForm.getByLabel("Correo electrónico", { exact: true }).fill(email);
+  await createForm.getByLabel("Contraseña inicial").fill(password);
+  await createForm.getByRole("button", { name: "Crear usuario", exact: true }).click();
+  await expect(createForm).not.toBeVisible();
+  await page.getByLabel("Buscar usuarios").fill(email);
+  const row = page.getByRole("row").filter({ hasText: email });
   await expect(row.getByRole("button", { name: "Cambiar rol", exact: true })).toHaveCount(0);
   await expect(row.getByRole("button", { name: "Restablecer contraseña" })).toHaveCount(0);
   await row.getByRole("button", { name: "Editar", exact: true }).click();
@@ -169,7 +181,7 @@ test("HR has limited editing support cannot edit administrators and manager sees
       await expect(
         page.getByRole("heading", { name: "Usuarios y roles" }),
       ).toBeVisible();
-      if (key === "HR" || key === "Manager")
+      if (key === "Manager")
         await expect(
           page.getByRole("button", { name: "Nuevo usuario" }),
         ).toHaveCount(0);

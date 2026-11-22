@@ -51,7 +51,7 @@ export function userRecord(user: ApiUser): UserRecord {
 export function assignableRoles(actor: Role): Role[] {
   return actor === "ADMIN"
     ? ["ADMIN", "IT_SUPPORT", "HR", "MANAGER", "EMPLOYEE"]
-    : actor === "IT_SUPPORT"
+    : ["IT_SUPPORT", "HR"].includes(actor)
       ? ["HR", "MANAGER", "EMPLOYEE"]
       : [];
 }

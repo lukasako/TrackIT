@@ -76,7 +76,7 @@ test(
             lastName: prefix,
             email: `denied-${prefix}@example.invalid`,
             password,
-            role: "EMPLOYEE",
+            role: "ADMIN",
           }),
         }),
         (error: ApiError) => error.status === 403,

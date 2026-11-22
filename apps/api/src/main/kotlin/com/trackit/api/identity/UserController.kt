@@ -47,7 +47,7 @@ class UserController(private val service: UserManagementService) {
         service.history(UUID.fromString(jwt.subject), id, page, size)
 
     @PostMapping(consumes = ["application/json"])
-    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
     fun create(@AuthenticationPrincipal jwt: Jwt, @Valid @RequestBody input: CreateUserInput): ResponseEntity<UserResponse> {
         val response = service.create(UUID.fromString(jwt.subject), input)
         return ResponseEntity.created(URI.create("/api/v1/users/${response.id}")).body(response)

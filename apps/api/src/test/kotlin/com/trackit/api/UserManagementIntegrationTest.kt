@@ -150,6 +150,31 @@ class UserManagementIntegrationTest {
     }
 
     @ParameterizedTest
+    @EnumSource(RoleName::class)
+    fun `HR creates only non privileged accounts with a secure usable password`(role: RoleName) {
+        val hr = fixture(RoleName.HR)
+        val secret = password()
+        val email = "hr-created-${UUID.randomUUID()}@example.invalid"
+        val response = create(hr, createInput(email, secret, role))
+        val allowed = role in setOf(RoleName.HR, RoleName.MANAGER, RoleName.EMPLOYEE)
+        assertThat(response.statusCode()).isEqualTo(if (allowed) 201 else 403)
+        val catalog = (mapper.readValue(request("GET", "/api/v1/roles", actor = hr).body(), List::class.java) as List<*>).map { it as Map<*, *> }
+        assertThat(catalog.single { it["name"] == role.name }["assignable"]).isEqualTo(allowed)
+        if (allowed) {
+            val id = UUID.fromString(json(response)["id"] as String)
+            assertThat(json(response)["role"]).isEqualTo(role.name)
+            assertThat(json(response)["status"]).isEqualTo("ACTIVE")
+            assertThat(response.body()).doesNotContain(secret, "passwordHash")
+            assertThat(passwords.matches(secret, jdbc.queryForObject("select password_hash from trackit.users where id = ?", String::class.java, id))).isTrue()
+            assertThat(login(Person(id, email, secret)).statusCode()).isEqualTo(200)
+            assertThat(jdbc.queryForObject("select count(*) from trackit.user_roles where user_id = ?", Long::class.java, id)).isEqualTo(1)
+            assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where user_id = ? and entity_id = ? and action = 'USER_CREATED'", Long::class.java, hr.id, id)).isEqualTo(1)
+        } else {
+            assertThat(jdbc.queryForObject("select count(*) from trackit.users where email = ?", Long::class.java, email)).isZero()
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = ["HR", "MANAGER", "EMPLOYEE"])
     fun `HR edits and inactivates non privileged accounts without granting other administration`(role: String) {
         val hr = fixture(RoleName.HR)
@@ -157,7 +182,7 @@ class UserManagementIntegrationTest {
         val edit = request("PUT", "/api/v1/users/${target.id}", updateInput(target) + mapOf("department" to "Personas"), hr)
         assertThat(edit.statusCode()).isEqualTo(200)
         assertThat(json(edit)["department"]).isEqualTo("Personas")
-        assertThat(create(hr, createInput("denied-${UUID.randomUUID()}@example.invalid", password(), RoleName.EMPLOYEE)).statusCode()).isEqualTo(403)
+        assertThat(create(hr, createInput("denied-${UUID.randomUUID()}@example.invalid", password(), RoleName.ADMIN)).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/role", mapOf("role" to "ADMIN"), hr).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/password", mapOf("newPassword" to password()), hr).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "INACTIVE"), hr).statusCode()).isEqualTo(200)

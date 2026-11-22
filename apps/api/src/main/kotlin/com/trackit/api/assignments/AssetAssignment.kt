@@ -15,6 +15,8 @@ import jakarta.persistence.Table
 import java.time.Instant
 import java.util.UUID
 
+enum class AssignmentClosureReason { ASSET_INACTIVE, ASSET_LOST }
+
 @Entity
 @Table(name = "asset_assignments")
 class AssetAssignment(
@@ -33,7 +35,11 @@ class AssetAssignment(
     @Column(name = "returned_condition", length = 32) var returnedCondition: AssetCondition? = null,
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "returned_by_user_id") var returnedBy: User? = null,
+    @Enumerated(EnumType.STRING)
+    @Column(name = "closure_reason", length = 32) var closureReason: AssignmentClosureReason? = null,
     @Column(name = "return_comments", columnDefinition = "text") var returnComments: String? = null,
     @Column(columnDefinition = "text") val comments: String? = null,
     @Column(name = "created_at", nullable = false) val createdAt: Instant = assignedAt
-)
+) {
+    val status: AssignmentStatus get() = if (returnedAt == null) AssignmentStatus.ACTIVE else if (closureReason == null) AssignmentStatus.RETURNED else AssignmentStatus.CLOSED
+}

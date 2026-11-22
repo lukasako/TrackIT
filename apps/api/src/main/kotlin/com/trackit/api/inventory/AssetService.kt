@@ -2,6 +2,8 @@ package com.trackit.api.inventory
 
 import com.trackit.api.shipments.ShipmentReservationGuard
 import com.trackit.api.assignments.AssetAssignment
+import com.trackit.api.assignments.AssignmentClosureReason
+import com.trackit.api.notifications.NotificationEvents
 import com.trackit.api.assignments.AssetAssignmentRepository
 import com.trackit.api.exception.ApiFailure
 import com.trackit.api.identity.IdentityWriteLock
@@ -25,7 +27,7 @@ import java.util.UUID
 @Transactional(readOnly = true)
 class AssetService(private val assets: AssetRepository, private val categories: AssetCategoryRepository,
     private val locations: LocationRepository, private val assignments: AssetAssignmentRepository,
-    private val renewalManager: AssetRenewalManager, private val identityLock: IdentityWriteLock, private val access: InventoryAccess, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
+    private val notifications: NotificationEvents, private val renewalManager: AssetRenewalManager, private val identityLock: IdentityWriteLock, private val access: InventoryAccess, private val reservations: ShipmentReservationGuard, private val trace: InventoryTrace, private val jdbc: JdbcTemplate, private val clock: Clock) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(actorId: UUID, q: String?, categoryId: UUID?, status: AssetStatus?, condition: AssetCondition?,
         assigned: Boolean?, page: Int, size: Int, sort: String, direction: String): PageResponse<AssetResponse> {
@@ -85,7 +87,7 @@ class AssetService(private val assets: AssetRepository, private val categories: 
         val category = category(input.categoryId, asset.category.id)
         val serial = serial(input.serialNumber, id)
         val location = location(input.locationId, input.location, asset.location)
-        if (location.id != asset.location.id) reservations.requireFree(asset.id)
+        if (location.id != asset.location.id || input.status != AssetStatus.ACTIVE) reservations.requireFree(asset.id)
         val before = fields(asset)
         val previous = metadata(asset)
         asset.name = inventoryRequired(input.name)
@@ -98,6 +100,7 @@ class AssetService(private val assets: AssetRepository, private val categories: 
         asset.location = location
         asset.status = input.status
         asset.condition = input.condition
+        val closed = closeUnavailableAssignment(actor, asset)
         val after = fields(asset) + ("renewalDate" to input.renewalDate)
         val changed = before.keys.filter { before[it] != after[it] }
         if (changed.isNotEmpty()) {
@@ -106,14 +109,16 @@ class AssetService(private val assets: AssetRepository, private val categories: 
         assets.flush()
         renewalManager.setFromAsset(actor, asset, input.renewalDate)
         if (changed.isNotEmpty()) trace.record(actor, AuditEntityType.ASSET, id, "ASSET_UPDATED", previous, metadata(asset) + ("fields" to changed))
-        return response(asset)
+        return response(asset, closed)
     }
 
     @Transactional
     fun state(actorId: UUID, id: UUID, input: AssetStateInput): AssetResponse {
+        identityLock.acquire()
         val actor = access.manager(actorId, true)
         if (input.status == null && input.condition == null) throw ApiFailure(400, "INVALID_STATE", "Indicá estado operativo o condición física.")
         val asset = assets.findLockedById(id) ?: throw notFound()
+        if (input.status != null && input.status != AssetStatus.ACTIVE) reservations.requireFree(asset.id)
         val previous = metadata(asset)
         val changed = (input.status != null && input.status != asset.status) || (input.condition != null && input.condition != asset.condition)
         if (changed) {
@@ -122,7 +127,27 @@ class AssetService(private val assets: AssetRepository, private val categories: 
             asset.updatedAt = maxOf(clock.instant(), asset.createdAt)
             trace.record(actor, AuditEntityType.ASSET, id, "ASSET_STATE_CHANGED", previous, metadata(asset))
         }
-        return response(asset)
+        val closed = closeUnavailableAssignment(actor, asset)
+        return response(asset, closed)
+    }
+
+    private fun closeUnavailableAssignment(actor: InventoryAccess.Actor, asset: Asset): ClosedAssetAssignment? {
+        if (asset.status == AssetStatus.ACTIVE) return null
+        val assignment = assignments.findByAsset_IdAndReturnedAtIsNull(asset.id) ?: return null
+        reservations.requireFree(asset.id)
+        val now = clock.instant()
+        if (now < assignment.assignedAt) throw ApiFailure(409, "ASSIGNMENT_TIMELINE_CONFLICT", "La fecha del servidor es anterior a la asignación.")
+        asset.updatedAt = maxOf(now, asset.updatedAt)
+        assignment.returnedAt = now
+        assignment.returnedBy = actor.user
+        assignment.closureReason = if (asset.status == AssetStatus.LOST) AssignmentClosureReason.ASSET_LOST else AssignmentClosureReason.ASSET_INACTIVE
+        assignment.returnComments = if (asset.status == AssetStatus.LOST) "Asignación cerrada por pérdida del activo. No registra una devolución física." else "Asignación cerrada por inactivación del activo. No registra una devolución física."
+        assignments.saveAndFlush(assignment)
+        trace.record(actor, AuditEntityType.ASSET, asset.id, "ASSET_ASSIGNMENT_CLOSED",
+            mapOf("assignmentId" to assignment.id, "userId" to assignment.user.id),
+            mapOf("assignmentId" to assignment.id, "reason" to assignment.closureReason, "status" to asset.status))
+        notifications.assetUnavailable(assignment.user.id, asset.id, asset.assetTag, asset.status == AssetStatus.LOST)
+        return ClosedAssetAssignment(assignment.user.id, "${assignment.user.firstName} ${assignment.user.lastName}")
     }
 
     fun history(actorId: UUID, id: UUID, page: Int, size: Int): PageResponse<InventoryHistoryResponse> {
@@ -192,7 +217,7 @@ class AssetService(private val assets: AssetRepository, private val categories: 
     private fun locationFields(it: Location): List<Any?> = listOf(it.name, it.type, it.country, it.province, it.city, it.address, it.postalCode, it.latitude, it.longitude)
     private fun currentAssignments(content: List<Asset>): Map<UUID, AssetAssignment> = if (content.isEmpty()) emptyMap()
         else assignments.findByAsset_IdInAndReturnedAtIsNull(content.map { it.id }).associateBy { it.asset.id }
-    private fun response(asset: Asset) = AssetResponse(asset, assignments.findByAsset_IdAndReturnedAtIsNull(asset.id)?.user?.id)
+    private fun response(asset: Asset, closed: ClosedAssetAssignment? = null) = AssetResponse(asset, assignments.findByAsset_IdAndReturnedAtIsNull(asset.id)?.user?.id, closed)
     private fun page(page: Int, size: Int, sort: String, direction: String) = inventoryPage(page, size, sort, direction,
         mapOf("code" to "assetTag", "name" to "name", "createdAt" to "createdAt", "updatedAt" to "updatedAt", "renewalDate" to "renewalDate", "status" to "status", "condition" to "condition"))
     private fun metadata(it: Asset): Map<String, Any?> = mapOf("code" to it.assetTag, "status" to it.status, "condition" to it.condition,

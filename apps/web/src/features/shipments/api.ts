@@ -18,3 +18,17 @@ export function nextStates(shipment: ShipmentSummary): ShipmentStatus[] {
 export function canReceive(shipment: ShipmentSummary) { return shipment.status === 'PARTIALLY_DELIVERED' || (shipment.deliveryMethod === 'OFFICE_PICKUP' && shipment.status === 'PREPARING') || (shipment.deliveryMethod === 'SHIPMENT' && shipment.status === 'IN_TRANSIT'); }
 export const fieldClass = 'mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-[#11141b] dark:text-slate-100';
 export const buttonClass = 'min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold hover:bg-slate-100 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5';
+
+export function shipmentHistoryLabel(event: { action: string; oldValue: string | null; newValue: string | null }): string {
+  function metadata(value: string | null): Record<string, unknown> {
+    try { const parsed: unknown = JSON.parse(value ?? '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, unknown> : {}; } catch { return {}; }
+  }
+  const before = metadata(event.oldValue);
+  const after = metadata(event.newValue);
+  const label = (value: unknown) => typeof value === 'string' && Object.hasOwn(statusLabels, value) ? statusLabels[value as ShipmentStatus] : null;
+  const previous = label(before.status);
+  const next = label(after.status);
+  if (event.action === 'SHIPMENT_STATUS_CHANGED') return next ? `Estado actualizado: ${previous ? `${previous} → ` : ''}${next}` : 'Estado actualizado';
+  if (event.action === 'SHIPMENT_RECEIVED') return `Recepción registrada${typeof after.receivedCount === 'number' ? ` · ${after.receivedCount} ${after.receivedCount === 1 ? 'equipo recibido' : 'equipos recibidos'} en total` : ''}${next ? ` · ${next}` : ''}`;
+  return ({ SHIPMENT_CREATED: `Envío creado${next ? ` · ${next}` : ''}`, SHIPMENT_UPDATED: 'Seguimiento y observaciones actualizados' })[event.action] ?? 'Acción registrada';
+}

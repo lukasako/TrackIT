@@ -31,7 +31,7 @@ class ReportService(private val jdbc:JdbcTemplate,private val queries:AnalyticsQ
         if(count>10000) throw ApiFailure(413,"EXPORT_TOO_LARGE","La exportación supera 10000 registros. Aplicá filtros para reducirla.")
         if(count==0L) throw ApiFailure(404,"NO_EXPORT_RESULTS","No hay resultados para exportar con esos filtros.")
         val rows=jdbc.query("select ${query.select} from ${query.from} where ${query.where} order by ${query.order}",::map,*query.args.toTypedArray())
-        val fields=if(kind==ReportKind.ASSETS) linkedMapOf("code" to "Código","name" to "Activo","category" to "Categoría","status" to "Estado","condition" to "Condición","assignee" to "Usuario asignado","location" to "Ubicación") else linkedMapOf("asset" to "Activo","userName" to "Usuario","assignedAt" to "Fecha de asignación","status" to "Estado","returnedAt" to "Fecha de devolución","assignedCondition" to "Condición de entrega","returnedCondition" to "Condición de devolución")
+        val fields=if(kind==ReportKind.ASSETS) linkedMapOf("code" to "Código","name" to "Activo","category" to "Categoría","status" to "Estado","condition" to "Condición","assignee" to "Usuario asignado","location" to "Ubicación") else linkedMapOf("asset" to "Activo","userName" to "Usuario","assignedAt" to "Fecha de asignación","status" to "Estado","returnedAt" to "Fecha de cierre","assignedCondition" to "Condición de entrega","returnedCondition" to "Condición de devolución")
         val text=buildString {
             append('\uFEFF');append(fields.values.joinToString(",",transform=::csv));append("\r\n")
             rows.forEach { row -> append(fields.keys.joinToString(",") { csv(row[it]?.toString().orEmpty()) });append("\r\n") }

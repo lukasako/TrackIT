@@ -27,7 +27,7 @@ function formatDate(value: string): string {
 export function UserDetailsModal({ user, managerName, onClose }: UserDetailsModalProps) {
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="user-details-title" className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="user-details-title" className="workspace-dialog max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 dark:border-white/10 dark:bg-[#11141b] sm:px-6">
           <div className="flex items-start gap-3">
             <div className="flex size-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><UserRound size={19} aria-hidden="true" /></div>
@@ -39,7 +39,7 @@ export function UserDetailsModal({ user, managerName, onClose }: UserDetailsModa
           <button type="button" onClick={onClose} aria-label="Cerrar detalle" className="flex size-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10"><X size={19} aria-hidden="true" /></button>
         </header>
 
-        <div className="space-y-6 px-5 py-5 sm:px-6">
+        <div className="dialog-content-grid px-5 py-5 sm:px-6">
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><h3 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white">{user.fullName}</h3><p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{user.email}</p></div>

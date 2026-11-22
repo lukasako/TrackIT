@@ -32,3 +32,114 @@ textarea,
 select {
   font: inherit;
 }
+.workspace-dialog {
+  max-width: min(76rem, calc(100vw - 2.5rem));
+}
+.dialog-content-grid,
+.dialog-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.dialog-content-grid > *,
+.dialog-form-grid > * {
+  min-width: 0;
+  margin-top: 0;
+}
+.dialog-content-grid > :not(section):not(form):not(fieldset),
+.dialog-wide {
+  grid-column: 1 / -1;
+}
+.dialog-content-grid > section,
+.dialog-content-grid > form,
+.dialog-form-grid > section {
+  padding: 1.25rem;
+  border: 1px solid #dce2ed;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.dialog-content-grid > section > h3,
+.dialog-content-grid > form > h3,
+.dialog-form-grid > section h3 {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #e0e7ff;
+  color: #4338ca;
+}
+.dialog-content-grid > [aria-label*="Manager"],
+.dialog-content-grid > [aria-label*="aprobación"] {
+  background: #fffbeb;
+  border-color: #f5cf7a;
+}
+.dark .dialog-content-grid > section,
+.dark .dialog-content-grid > form,
+.dark .dialog-form-grid > section {
+  border-color: #343d50;
+  background: #171d29;
+}
+.dark .dialog-content-grid > section > h3,
+.dark .dialog-content-grid > form > h3,
+.dark .dialog-form-grid > section h3 {
+  border-color: #373564;
+  color: #b4b1ff;
+}
+.dark .dialog-content-grid > [aria-label*="Manager"],
+.dark .dialog-content-grid > [aria-label*="aprobación"] {
+  background: #302719;
+  border-color: #806335;
+}
+.record-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  min-width: 15rem;
+  max-width: 24rem;
+  margin-left: auto;
+}
+.record-actions > button,
+.record-actions > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid #dce2ed;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+}
+.record-actions svg { flex-shrink: 0; }
+.dark .record-actions > button,
+.dark .record-actions > a { border-color: #343d50; }
+@media (min-width: 1024px) {
+  .dialog-content-grid,
+  .dialog-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .workspace-dialog { max-width: 100%; }
+  .record-actions { width: 100%; min-width: 0; max-width: none; }
+}
+
+.record-actions > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+.dialog-summary-grid { display: grid; gap: 0.75rem; }
+@media (min-width: 1024px) { .dialog-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.dialog-content-grid > fieldset {
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid #dce2ed;
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.dialog-content-grid > fieldset h3 {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #e0e7ff;
+  color: #4338ca;
+}
+.dark .dialog-content-grid > fieldset { border-color: #343d50; background: #171d29; }
+.dark .dialog-content-grid > fieldset h3 { border-color: #373564; color: #b4b1ff; }

@@ -160,7 +160,7 @@ export function UserFormModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="user-form-title"
-        className="max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl"
+        className="workspace-dialog max-h-[94vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl"
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4 dark:border-white/10 dark:bg-[#11141b] sm:px-6">
           <div className="flex items-start gap-3">
@@ -192,7 +192,7 @@ export function UserFormModal({
         </header>
 
         <form onSubmit={handleSubmit}>
-          <fieldset disabled={busy} className="space-y-6 px-5 py-5 sm:px-6">
+          <fieldset disabled={busy} className="dialog-form-grid px-5 py-5 sm:px-6">
             <section className="space-y-4">
               <div>
                 <h3 className="text-sm font-semibold text-slate-900 dark:text-white">

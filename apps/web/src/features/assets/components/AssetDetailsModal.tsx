@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Cpu, HardDrive, MapPin, Pencil, X } from "lucide-react";
+import { HardDrive, MapPin, Pencil, X } from "lucide-react";
 
 import { AssetReferences } from "../../references/AssetReferences";
 import { AssetRenewals } from "../../alerts/components/AssetRenewals";
@@ -49,7 +49,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
 
   return (
     <div className="fixed inset-0 z-[65] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-5" onMouseDown={(event) => { if (!busy && event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="asset-details-title" className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
+      <section role="dialog" aria-modal="true" aria-labelledby="asset-details-title" className="workspace-dialog max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-slate-200 px-5 py-4 sm:px-6 dark:border-white/10">
           <div>
             <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -62,7 +62,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
           <button type="button" disabled={busy} onClick={onClose} aria-label="Cerrar detalle" className="flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/10"><X size={19} aria-hidden="true" /></button>
         </header>
 
-        <div className="space-y-6 px-5 py-5 sm:px-6">
+        <div className="dialog-content-grid px-5 py-5 sm:px-6">
           <div className="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-4 dark:bg-white/[0.03]">
             <div className="flex size-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
               <HardDrive size={21} aria-hidden="true" />
@@ -120,10 +120,7 @@ export function AssetDetailsModal({ asset, assignedUserName, readOnly = false, o
             </div>
           )}
 
-          <div className="flex items-start gap-2 rounded-lg border border-slate-200 px-3 py-3 text-xs leading-5 text-slate-500 dark:border-white/10 dark:text-slate-400">
-            <Cpu size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-            El estado operativo y la condición física son datos diferentes. Los cambios autorizados conservan la trazabilidad del activo.
-          </div>
+
         </div>
 
         <footer className="flex flex-col-reverse gap-2 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:justify-between sm:px-6 dark:border-white/10 dark:bg-white/[0.02]">

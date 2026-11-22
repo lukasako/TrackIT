@@ -217,18 +217,53 @@ class InventoryIntegrationTest {
 
     @ParameterizedTest
     @ValueSource(strings = ["INACTIVE", "LOST"])
-    fun `database prevents new assignments of nonactive assets without closing previous assignments`(status: String) {
+    fun `unavailable state closes assignments and database prevents assigning the unavailable asset`(status: String) {
         val admin = fixture(RoleName.ADMIN)
         val employee = fixture(RoleName.EMPLOYEE)
         val category = category(admin)
         val id = UUID.fromString(json(createAsset(admin, category))["id"] as String)
         assign(id, employee, admin)
         assertThat(request("PUT", "/api/v1/assets/$id/state", mapOf("status" to status), admin).statusCode()).isEqualTo(200)
-        assertThat(jdbc.queryForObject("select count(*) from trackit.asset_assignments where asset_id = ? and returned_at is null", Long::class.java, id)).isEqualTo(1)
-        returnAsset(id, admin)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.asset_assignments where asset_id = ? and returned_at is null", Long::class.java, id)).isEqualTo(0)
         org.junit.jupiter.api.assertThrows<org.springframework.dao.DataAccessException> { assign(id, employee, admin) }
         assertThat(request("PUT", "/api/v1/assets/$id/state", mapOf("status" to "ACTIVE"), admin).statusCode()).isEqualTo(200)
         assign(id, employee, admin)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["INACTIVE,state", "LOST,state", "INACTIVE,edit", "LOST,edit"])
+    fun `unavailable assets end ownership once without recording a physical return`(scenario: String) {
+        val (status, route) = scenario.split(",")
+        val admin = fixture(RoleName.ADMIN)
+        val employee = fixture(RoleName.EMPLOYEE)
+        val category = category(admin)
+        val created = json(createAsset(admin, category))
+        val id = UUID.fromString(created["id"] as String)
+        val location = UUID.fromString(created["locationId"] as String)
+        assign(id, employee, admin)
+        val path = "/api/v1/assets/$id" + if (route == "state") "/state" else ""
+        val input = if (route == "state") mapOf("status" to status) else input(category) + mapOf("status" to status, "location" to null, "locationId" to location)
+        val result = request("PUT", path, input, admin)
+        assertThat(result.statusCode()).isEqualTo(200)
+        assertThat(json(result)["assignedUserId"]).isNull()
+        assertThat((json(result)["closedAssignment"] as Map<*, *>)["userId"]).isEqualTo(employee.id.toString())
+        val row = jdbc.queryForMap("select * from trackit.asset_assignments where asset_id=?", id)
+        assertThat(row["closure_reason"]).isEqualTo("ASSET_$status")
+        assertThat(row["returned_at"]).isNotNull()
+        assertThat(row["returned_condition"]).isNull()
+        assertThat(row["returned_by_user_id"]).isEqualTo(admin.id)
+        assertThat(items(request("GET", "/api/v1/me/assets", actor = employee))).isEmpty()
+        assertThat(request("GET", "/api/v1/me/assets/$id", actor = employee).statusCode()).isEqualTo(404)
+        assertThat(items(request("GET", "/api/v1/assignments?assetId=$id&status=RETURNED", actor = admin))).isEmpty()
+        assertThat(items(request("GET", "/api/v1/assignments?assetId=$id&status=CLOSED", actor = admin)).single()["status"]).isEqualTo("CLOSED")
+        assertThat(items(request("GET", "/api/v1/reports/ASSIGNMENTS?userId=${employee.id}&status=CLOSED", actor = admin)).single()["status"]).isEqualTo("CLOSED")
+        assertThat(items(request("GET", "/api/v1/reports/ASSIGNMENTS?userId=${employee.id}&status=RETURNED", actor = admin))).isEmpty()
+        assertThat(request("PUT", path, input, admin).statusCode()).isEqualTo(200)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.notifications where user_id=? and resource_id=? and title='Asignación finalizada'", Long::class.java, employee.id, id)).isEqualTo(1)
+        assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where entity_id=? and action='ASSET_ASSIGNMENT_CLOSED'", Long::class.java, id)).isEqualTo(1)
+        assertThat(request("PUT", "/api/v1/assets/$id/state", mapOf("status" to "ACTIVE"), admin).statusCode()).isEqualTo(200)
+        assertThat(json(request("GET", "/api/v1/assets/$id", actor = admin))["assignedUserId"]).isNull()
+        assertThat(jdbc.queryForObject("select location_id from trackit.assets where id=?", UUID::class.java, id)).isEqualTo(location)
     }
 
     @Test

@@ -11,3 +11,5 @@ export type ApiAssignment = Omit<AssetAssignment, 'notes' | 'returnNotes'> & {
 };
 export type AssignmentDialogState = { mode: 'assign' } | { mode: 'return' | 'reassign' | 'detail'; assignment: ApiAssignment };
 export const assignmentDate = (value: string | null) => value ? new Date(value).toLocaleString('es-AR') : '—';
+
+export const assignmentStatusLabel = (status: 'ACTIVE' | 'RETURNED' | 'CLOSED') => ({ ACTIVE: 'Asignado', RETURNED: 'Devuelto', CLOSED: 'Finalizada sin devolución' })[status];

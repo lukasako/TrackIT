@@ -417,25 +417,6 @@ export default function UsersPage() {
         )}
       </section>
 
-      {actorRole === "HR" && (
-        <p role="note" className="text-sm text-slate-600 dark:text-slate-400">
-          Podés crear, editar e inactivar cuentas de Recursos Humanos, Manager y Empleado.
-          Las reactivaciones, cambios de rol y contraseñas corresponden a ADMIN o Soporte IT.
-          La inactivación no devuelve automáticamente los equipos asignados.
-        </p>
-      )}
-      {!canManageUsers && (
-        <div
-          role="note"
-          className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300"
-        >
-          <span className="font-semibold text-slate-800 dark:text-slate-100">
-            Vista de solo lectura:
-          </span>{" "}
-          podés consultar los usuarios autorizados para tu perfil, sin crear,
-          editar ni inactivar registros.
-        </div>
-      )}
 
       {notice && (
         <div
@@ -483,7 +464,7 @@ export default function UsersPage() {
         <MetricCard
           label="Usuarios registrados"
           value={counts.total}
-          caption="Total de usuarios autorizados"
+          caption="Usuarios registrados"
           icon={Users}
           accent="indigo"
         />
@@ -658,7 +639,7 @@ export default function UsersPage() {
                       {formatDate(item.updatedAt)}
                     </td>
                     <td className="px-5 py-4">
-                      <div className="flex flex-wrap justify-end gap-2">
+                      <div className="record-actions">
                         {passwordButton(item)}
                         {canManageUsers &&
                         canEditUser(actorRole, item.roles[0]) ? (
@@ -817,7 +798,7 @@ export default function UsersPage() {
                     </span>
                   ))}
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3 dark:border-white/[0.06]">
+                <div className="record-actions mt-4 border-t border-slate-100 pt-3 dark:border-white/[0.06]">
                   {passwordButton(item)}
                   {canManageUsers && canEditUser(actorRole, item.roles[0]) ? (
                     <>

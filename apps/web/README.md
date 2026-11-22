@@ -217,3 +217,9 @@ En escritorio, la cabecera permite contraer la barra a una columna de íconos y 
 En pantallas pequeñas continúa el menú completo superpuesto: abrir, navegar y cerrar no dependen del estado compacto de escritorio. Escape cierra el menú y devuelve el foco al botón. La comprobación en Chrome cubre teclado, navegación por íconos, persistencia al recargar, cambio de viewport, cierre por navegación y Escape, y expansión posterior.
 
 Validación de estos dos bloques: lint, build y 29 pruebas unitarias aprobados; integración WEB real y diez escenarios focalizados de Chrome validados entre solicitudes y gestión de usuarios, incluida la barra lateral. El escenario nuevo de aprobación se validó con cuentas propias y esperando la confirmación visible del cierre antes de leer el estado persistido. Se verificaron aprobar → continuar → CLOSED y rechazar con motivo → REJECTED, sin modificar los límites de login. La migración y la suite backend se describen en el README de la API.
+
+### Ajustes de experiencia operativa
+
+Los diálogos de usuarios, activos, asignaciones, solicitudes, envíos e ingresos/egresos usan columnas en escritorio y una sola columna en pantallas pequeñas. Las secciones y aprobaciones tienen paneles diferenciados. Las acciones de registros se ordenan en una grilla uniforme, y los textos redundantes de permisos se retiran sin cambiar la autorización. El historial de envíos muestra los estados anterior y siguiente de cada evento y diferencia las recepciones parciales de las completas.
+
+Al cambiar un equipo asignado a Perdido o Inactivo, el formulario advierte el cierre y la confirmación identifica al usuario cuya asignación finalizó. Se conserva el historial como Finalizada sin devolución, separado de Devuelta, y se actualizan las consultas personales. El cambio requiere desplegar la API con V16 junto con la web.

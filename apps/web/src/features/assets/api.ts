@@ -1,6 +1,6 @@
 import type { Asset, AssetFormValues } from './types.ts';
 export type Category = { id: string; name: string; description: string | null; active: boolean; minimumStock: number; createdAt: string; updatedAt: string };
-export type ApiAsset = Omit<Asset, 'serialNumber' | 'ram' | 'storage' | 'notes'> & { categoryId: string; locationId: string; renewalDate: string | null; serialNumber: string | null; ram: string | null; storage: string | null; notes: string | null };
+export type ApiAsset = Omit<Asset, 'serialNumber' | 'ram' | 'storage' | 'notes'> & { closedAssignment?: { userId: string; userName: string } | null; categoryId: string; locationId: string; renewalDate: string | null; serialNumber: string | null; ram: string | null; storage: string | null; notes: string | null };
 export type EditorValues = AssetFormValues & { categoryId: string; locationId: string; renewalDate: string; locationMode: 'existing' | 'new'; country: string; province: string; city: string; address: string; postalCode: string; latitude: string; longitude: string; locationType: 'OFFICE' | 'WAREHOUSE' | 'HOME' };
 export type LocationOption = { id: string; name: string; status: string; city: string; address: string };
 export type HistoryEvent = { id: string; actorId: string; action: string; result: string; description: string | null; oldValue: string | null; newValue: string | null; createdAt: string };

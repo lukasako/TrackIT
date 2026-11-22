@@ -45,7 +45,7 @@ class AnalyticsQueries(private val access:InventoryAccess) {
         }
         val select=when(kind) {
             ReportKind.ASSETS -> "a.id,a.asset_tag as code,a.name,c.id as \"categoryId\",c.name as category,a.status,a.condition,u.id as \"assignedUserId\",concat_ws(' ',u.first_name,u.last_name) as assignee,l.id as \"locationId\",concat_ws(', ',l.name,l.address,l.city,l.province) as location,a.created_at as \"createdAt\",trackit.asset_reserved_in_shipment(a.id) as reserved"
-            ReportKind.ASSIGNMENTS -> "x.id,a.id as \"assetId\",a.asset_tag as asset,u.id as \"userId\",concat_ws(' ',u.first_name,u.last_name) as \"userName\",x.assigned_at as \"assignedAt\",case when x.returned_at is null then 'ACTIVE' else 'RETURNED' end as status,x.returned_at as \"returnedAt\",x.assigned_condition as \"assignedCondition\",x.returned_condition as \"returnedCondition\""
+            ReportKind.ASSIGNMENTS -> "x.id,a.id as \"assetId\",a.asset_tag as asset,u.id as \"userId\",concat_ws(' ',u.first_name,u.last_name) as \"userName\",x.assigned_at as \"assignedAt\",case when x.returned_at is null then 'ACTIVE' when x.closure_reason is not null then 'CLOSED' else 'RETURNED' end as status,x.returned_at as \"returnedAt\",x.assigned_condition as \"assignedCondition\",x.returned_condition as \"returnedCondition\""
             ReportKind.USERS -> "u.id,concat_ws(' ',u.first_name,u.last_name) as name,u.email,u.department,u.position,u.status,r.name as role,u.created_at as \"createdAt\""
             ReportKind.REQUESTS -> "t.id,t.code,t.title,t.type,t.priority,t.status,u.id as \"requesterId\",concat_ws(' ',u.first_name,u.last_name) as requester,t.created_at as \"createdAt\""
         }
@@ -56,9 +56,9 @@ class AnalyticsQueries(private val access:InventoryAccess) {
         filter.categoryId?.let { where+=" and a.category_id=?";args.add(it) }
         filter.userId?.let { where+=" and u.id=?";args.add(it) }
         filter.status?.let {
-            val allowed=when(kind) { ReportKind.ASSETS -> setOf("ACTIVE","INACTIVE","LOST");ReportKind.ASSIGNMENTS -> setOf("ACTIVE","RETURNED");ReportKind.USERS -> setOf("ACTIVE","INACTIVE");ReportKind.REQUESTS -> setOf("SUBMITTED","PENDING_APPROVAL","APPROVED","REJECTED","IN_PROGRESS","WAITING_USER","RESOLVED","CLOSED","CANCELLED") }
+            val allowed=when(kind) { ReportKind.ASSETS -> setOf("ACTIVE","INACTIVE","LOST");ReportKind.ASSIGNMENTS -> setOf("ACTIVE","RETURNED","CLOSED");ReportKind.USERS -> setOf("ACTIVE","INACTIVE");ReportKind.REQUESTS -> setOf("SUBMITTED","PENDING_APPROVAL","APPROVED","REJECTED","IN_PROGRESS","WAITING_USER","RESOLVED","CLOSED","CANCELLED") }
             if(it !in allowed) throw ApiFailure(400,"INVALID_STATUS","El estado no corresponde al tipo de reporte.")
-            if(kind==ReportKind.ASSIGNMENTS) where+=" and x.returned_at is ${if(it=="ACTIVE") "null" else "not null"}"
+            if(kind==ReportKind.ASSIGNMENTS) where+=when(it) { "ACTIVE" -> " and x.returned_at is null"; "CLOSED" -> " and x.closure_reason is not null"; else -> " and x.returned_at is not null and x.closure_reason is null" }
             else { where+=" and ${when(kind) { ReportKind.ASSETS -> "a";ReportKind.USERS -> "u";else -> "t" }}.status=?";args.add(it) }
         }
         inventorySearch(filter.q)?.let { term ->

@@ -6,7 +6,7 @@ import { useCatalog } from '../../../hooks/useCatalog';
 import type { ApiAsset, LocationOption } from '../../assets/api';
 import { ASSET_CONDITION_LABELS, type AssetCondition } from '../../assets/types';
 import type { ApiUser } from '../../users/api';
-import { assignmentDate, type AssignmentDialogState } from '../api';
+import { assignmentDate, assignmentStatusLabel, type AssignmentDialogState } from '../api';
 
 const inputClass = 'mt-1.5 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 dark:border-white/10 dark:bg-[#0b0d12] dark:text-slate-100';
 const secondaryClass = 'min-h-10 rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold hover:bg-slate-100 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/[0.06]';
@@ -63,21 +63,21 @@ export function AssignmentDialog({ state, onClose, onSaved, onRefresh }: Props) 
   }
 
   return <div className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-sm sm:items-center sm:p-5" onMouseDown={event => { if (!busy && event.target === event.currentTarget) onClose(); }}>
-    <section role="dialog" aria-modal="true" aria-labelledby="assignment-modal-title" className="flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
+    <section role="dialog" aria-modal="true" aria-labelledby="assignment-modal-title" className="workspace-dialog flex max-h-[94vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/10 dark:bg-[#11141b] sm:rounded-2xl">
       <header className="flex items-start justify-between gap-4 border-b border-slate-200 p-5 dark:border-white/10"><div><h2 id="assignment-modal-title" className="text-lg font-semibold">{title}</h2><p className="mt-1 text-sm text-slate-500">{state.mode === 'assign' ? 'Seleccioná los equipos y la persona que los recibe.' : 'Consultá y conservá el registro de cada entrega y devolución.'}</p></div><button disabled={busy} type="button" onClick={onClose} aria-label="Cerrar ventana" className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-white/10"><X size={18} /></button></header>
       <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
-        <div className="space-y-4 overflow-y-auto p-5">
-          {assignment && <section aria-label="Datos de la asignación" className="space-y-2 rounded-xl bg-slate-50 p-4 text-sm dark:bg-white/[0.04]">
+        <div className="dialog-content-grid overflow-y-auto p-5">
+          {assignment && <section aria-label="Datos de la asignación" className={`${state.mode === "detail" ? "dialog-wide dialog-summary-grid" : "space-y-2"} rounded-xl bg-slate-50 p-4 text-sm dark:bg-white/[0.04]`}>
             <p className="font-semibold">{assignment.asset.code} · {assignment.asset.name}</p><p>{assignment.asset.model}</p>
             <p>Persona destinataria: {assignment.recipient.fullName} · {assignment.recipient.email}</p>
             <p>Entregado por {assignment.assignedByName} · {assignmentDate(assignment.assignedAt)}</p>
             <p>Condición al entregar: {ASSET_CONDITION_LABELS[assignment.assignedCondition]}</p>
             <p className="whitespace-pre-wrap break-words">Observaciones de entrega: {assignment.notes || 'Sin observaciones'}</p>
-            {assignment.returnedAt && <><p>Recibido por {assignment.returnedByName ?? 'Usuario registrado'} · {assignmentDate(assignment.returnedAt)}</p><p>Condición al devolver: {assignment.returnedCondition ? ASSET_CONDITION_LABELS[assignment.returnedCondition] : 'Sin datos'}</p><p className="whitespace-pre-wrap break-words">Observaciones de devolución: {assignment.returnNotes || 'Sin observaciones'}</p></>}
+            {assignment.returnedAt && <><p>{assignmentStatusLabel(assignment.status)} · Registrado por {assignment.returnedByName ?? 'Usuario registrado'} · {assignmentDate(assignment.returnedAt)}</p>{assignment.status === 'RETURNED' && <p>Condición al devolver: {assignment.returnedCondition ? ASSET_CONDITION_LABELS[assignment.returnedCondition] : 'Sin datos'}</p>}<p className="whitespace-pre-wrap break-words">Motivo del cierre: {assignment.returnNotes || 'Sin observaciones'}</p></>}
           </section>}
           {loading && <p role="status">Cargando opciones actualizadas…</p>}
           {catalogError && <div role="alert"><p>{catalogError}</p><button type="button" className={secondaryClass} onClick={() => { assets.reload(); users.reload(); locations.reload(); }}>Actualizar opciones</button></div>}
-          {editing && <fieldset disabled={busy || loading || !!catalogError} className="space-y-4 disabled:opacity-60">
+          {editing && <fieldset disabled={busy || loading || !!catalogError} className={assignment ? "space-y-4 disabled:opacity-60" : "dialog-form-grid dialog-wide disabled:opacity-60"}>
             {state.mode === 'assign' && <>
               <label className="block text-sm font-medium">Buscar activos disponibles<input type="search" value={assetSearch} onChange={event => setAssetSearch(event.target.value)} className={inputClass} /></label>
               <fieldset className="space-y-2"><legend className="mb-2 text-sm font-semibold">Activos a entregar · {assetIds.length} seleccionados (máximo 50)</legend>

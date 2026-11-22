@@ -1,6 +1,6 @@
 import type { AssetCondition } from "../assets/types";
 
-export type AssignmentStatus = "ACTIVE" | "RETURNED";
+export type AssignmentStatus = "ACTIVE" | "RETURNED" | "CLOSED";
 
 export type AssetAssignment = {
   id: string;
@@ -9,6 +9,7 @@ export type AssetAssignment = {
   assignedByUserId: string;
   assignedAt: string;
   assignedCondition: AssetCondition;
+  closureReason?: "ASSET_LOST" | "ASSET_INACTIVE" | null;
   returnedAt: string | null;
   returnedCondition: AssetCondition | null;
   notes: string;

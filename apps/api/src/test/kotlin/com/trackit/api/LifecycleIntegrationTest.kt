@@ -117,6 +117,138 @@ class LifecycleIntegrationTest {
         }
     }
 
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    lateinit var loginThrottle: com.trackit.api.auth.LoginThrottle
+
+    @ParameterizedTest
+    @ValueSource(strings = ["ADMIN", "IT_SUPPORT"])
+    fun `documented loss requires authorization and preserves lost unavailable equipment`(role: String) {
+        val admin = fixture(RoleName.ADMIN)
+        val operator = fixture(RoleName.valueOf(role))
+        val hr = fixture(RoleName.HR)
+        val user = fixture(RoleName.EMPLOYEE)
+        val asset = asset()
+        val assignment = assign(admin, asset, user)
+        val id = json(create(hr, user, "OFFBOARDING"))["id"] as String
+        assertThat(request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "LOST"), admin).statusCode()).isEqualTo(200)
+        assertThat(json(request("GET", "/api/v1/employee-lifecycles/$id", actor = hr))["pendingAssignmentCount"]).isEqualTo(1)
+        markRequired(admin, id, setOf("assets"))
+        assertThat(toggle(admin, admin, id, "assets").statusCode()).isEqualTo(409)
+        val path = "/api/v1/employee-lifecycles/$id/assignments/$assignment/resolution"
+        val input = mapOf("outcome" to "LOSS_ACCEPTED", "reason" to "Equipo extraviado, se autoriza el egreso sin recuperación.", "confirmed" to true)
+        assertThat(request("POST", path, input + ("reason" to " "), operator).statusCode()).isEqualTo(400)
+        assertThat(request("POST", path, input + ("confirmed" to false), operator).statusCode()).isEqualTo(400)
+        assertThat(request("POST", path, input, hr).statusCode()).isEqualTo(403)
+        val resolved = request("POST", path, input, operator)
+        assertThat(resolved.statusCode()).isEqualTo(200)
+        assertThat(json(resolved)["pendingAssignmentCount"]).isEqualTo(0)
+        assertThat(json(resolved)["documentedLossCount"]).isEqualTo(1)
+        assertThat(request("POST", path, input, operator).statusCode()).isEqualTo(409)
+        val item = items(request("GET", "/api/v1/employee-lifecycles/$id/assignments", actor = hr)).single()
+        assertThat(item["recoveryOutcome"]).isEqualTo("LOSS_ACCEPTED")
+        assertThat(item["recoveryReason"]).isEqualTo(input["reason"])
+        assertThat(item["resolvedByUserId"]).isEqualTo(operator.id.toString())
+        assertThat(item["resolvedAt"]).isNotNull()
+        assertThat(toggle(admin, admin, id, "assets").statusCode()).isEqualTo(200)
+        assertThat(complete(hr, id).statusCode()).isEqualTo(200)
+        assertThat(json(request("GET", "/api/v1/assets/$asset", actor = admin))["status"]).isEqualTo("LOST")
+        assertThat(json(request("GET", "/api/v1/assignments/$assignment", actor = admin))["status"]).isEqualTo("CLOSED")
+        assertThat(request("POST", path, input, admin).statusCode()).isEqualTo(409)
+        assertThat(request("POST", "/api/v1/assignments", mapOf("assetId" to asset, "userId" to fixture(RoleName.EMPLOYEE).id), admin).statusCode()).isEqualTo(409)
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["LOST", "INACTIVE"])
+    fun `closed assignments from before offboarding need explicit receipt or documented loss`(status: String) {
+        val admin = fixture(RoleName.ADMIN)
+        val user = fixture(RoleName.EMPLOYEE)
+        val asset = asset()
+        val assignment = assign(admin, asset, user)
+        request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to status), admin)
+        val id = json(create(admin, user, "OFFBOARDING"))["id"] as String
+        assertThat(items(request("GET", "/api/v1/employee-lifecycles/$id/pending-assets", actor = admin))).hasSize(1)
+        val path = "/api/v1/employee-lifecycles/$id/assignments/$assignment/resolution"
+        if (status == "INACTIVE") assertThat(request("POST", path, mapOf("outcome" to "LOSS_ACCEPTED", "reason" to "No recibido", "confirmed" to true), admin).statusCode()).isEqualTo(409)
+        assertThat(request("POST", path, mapOf("outcome" to "RECEIVED", "reason" to "Recibido en oficina", "confirmed" to true), admin).statusCode()).isEqualTo(400)
+        assertThat(request("POST", path, mapOf("outcome" to "RECEIVED", "reason" to "Recibido en oficina", "confirmed" to true, "receivedCondition" to "FAIR"), admin).statusCode()).isEqualTo(200)
+        markRequired(admin, id)
+        assertThat(complete(admin, id).statusCode()).isEqualTo(200)
+        val item = items(request("GET", "/api/v1/employee-lifecycles/$id/assignments", actor = admin)).single()
+        assertThat(item["recoveryOutcome"]).isEqualTo("RECEIVED")
+        assertThat(item["receivedCondition"]).isEqualTo("FAIR")
+        assertThat(item["receivedLocationName"]).isEqualTo("Test base")
+        assertThat(json(request("GET", "/api/v1/assignments/$assignment", actor = admin))["status"]).isEqualTo("CLOSED")
+        assertThat(json(request("GET", "/api/v1/assets/$asset", actor = admin))["status"]).isEqualTo(status)
+        assertThat(items(request("GET", "/api/v1/employee-lifecycles/$id/history", actor = admin)).map { it["action"] }).contains("LIFECYCLE_ASSET_RECEIVED")
+    }
+
+    @Test
+    fun `recovery records require complete evidence at database level`() {
+        val admin = fixture(RoleName.ADMIN)
+        val user = fixture(RoleName.EMPLOYEE)
+        val assignment = assign(admin, asset(), user)
+        val id = json(create(admin, user, "OFFBOARDING"))["id"] as String
+        org.assertj.core.api.Assertions.assertThatThrownBy {
+            jdbc.update("update trackit.lifecycle_assignments set recovery_reason='Incomplete' where lifecycle_id=? and assignment_id=?", UUID.fromString(id), assignment)
+        }.isInstanceOf(org.springframework.dao.DataIntegrityViolationException::class.java)
+        org.assertj.core.api.Assertions.assertThatThrownBy {
+            jdbc.update("update trackit.lifecycle_assignments set recovery_outcome='LOSS_ACCEPTED' where lifecycle_id=? and assignment_id=?", UUID.fromString(id), assignment)
+        }.isInstanceOf(org.springframework.dao.DataIntegrityViolationException::class.java)
+    }
+
+    @Test
+    fun `loss confirmation cannot cover an active asset a foreign assignment or reactivation before closure`() {
+        val admin = fixture(RoleName.ADMIN)
+        val user = fixture(RoleName.EMPLOYEE)
+        val asset = asset()
+        val assignment = assign(admin, asset, user)
+        val other = assign(admin, asset(), fixture(RoleName.EMPLOYEE))
+        val id = json(create(admin, user, "OFFBOARDING"))["id"] as String
+        val path = "/api/v1/employee-lifecycles/$id/assignments/$assignment/resolution"
+        val input = mapOf("outcome" to "LOSS_ACCEPTED", "reason" to "Pérdida confirmada", "confirmed" to true)
+        assertThat(request("POST", path, input, admin).statusCode()).isEqualTo(409)
+        assertThat(request("POST", "/api/v1/employee-lifecycles/$id/assignments/$other/resolution", input, admin).statusCode()).isEqualTo(404)
+        request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "LOST"), admin)
+        assertThat(request("POST", path, input, admin).statusCode()).isEqualTo(200)
+        markRequired(admin, id)
+        request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "ACTIVE"), admin)
+        assertThat(complete(admin, id).statusCode()).isEqualTo(409)
+        assertThat(request("POST", path, input, admin).statusCode()).isEqualTo(409)
+        assertThat(request("POST", path, mapOf("outcome" to "RECEIVED", "reason" to "Se recuperó el equipo", "confirmed" to true, "receivedCondition" to "GOOD"), admin).statusCode()).isEqualTo(200)
+        assertThat(complete(admin, id).statusCode()).isEqualTo(200)
+        assertThat(json(request("GET", "/api/v1/assets/$asset", actor = admin))["assignedUserId"]).isNull()
+    }
+
+    @ParameterizedTest
+    @EnumSource(RoleName::class)
+    fun `recovery authorization follows technical roles and protects own or privileged accounts`(role: RoleName) {
+        val admin = fixture(RoleName.ADMIN)
+        val actor = fixture(role)
+        val user = fixture(RoleName.EMPLOYEE, if (role == RoleName.MANAGER) actor.id else null)
+        val asset = asset()
+        val assignment = assign(admin, asset, user)
+        request("PUT", "/api/v1/assets/$asset/state", mapOf("status" to "LOST"), admin)
+        val id = json(create(admin, user, "OFFBOARDING"))["id"] as String
+        val input = mapOf("outcome" to "LOSS_ACCEPTED", "reason" to "Confirmación de prueba", "confirmed" to true)
+        val path = "/api/v1/employee-lifecycles/$id/assignments/$assignment/resolution"
+        assertThat(request("POST", path, input, actor).statusCode()).isEqualTo(if (role in setOf(RoleName.ADMIN, RoleName.IT_SUPPORT)) 200 else 403)
+        assertThat(request("POST", path, input).statusCode()).isEqualTo(401)
+        if (role == RoleName.IT_SUPPORT) {
+            val protectedAsset = asset()
+            val protectedAssignment = assign(admin, protectedAsset, admin)
+            request("PUT", "/api/v1/assets/$protectedAsset/state", mapOf("status" to "LOST"), admin)
+            val protectedProcess = json(create(admin, admin, "OFFBOARDING"))["id"] as String
+            assertThat(request("POST", "/api/v1/employee-lifecycles/$protectedProcess/assignments/$protectedAssignment/resolution", input, actor).statusCode()).isEqualTo(403)
+        }
+        if (role in setOf(RoleName.ADMIN, RoleName.IT_SUPPORT)) {
+            val own = assign(admin, asset(), actor)
+            val ownAsset = jdbc.queryForObject("select asset_id from trackit.asset_assignments where id=?", UUID::class.java, own)
+            request("PUT", "/api/v1/assets/$ownAsset/state", mapOf("status" to "LOST"), admin)
+            val ownProcess = json(create(admin, actor, "OFFBOARDING"))["id"] as String
+            assertThat(request("POST", "/api/v1/employee-lifecycles/$ownProcess/assignments/$own/resolution", input, actor).statusCode()).isEqualTo(403)
+        }
+    }
+
     @Test
     fun `onboarding needs real linked active equipment and delivery confirmation before closure`() {
         val admin = fixture(RoleName.ADMIN)

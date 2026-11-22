@@ -27,7 +27,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
     private val requirements: LifecycleAssetRequirementRepository, private val links: LifecycleAssignmentRepository,
     private val assignments: AssetAssignmentRepository, private val users: UserRepository, private val roles: UserRoleRepository,
     private val categories: AssetCategoryRepository, private val access: InventoryAccess, private val identityLock: IdentityWriteLock,
-    private val notifications: NotificationEvents, private val accountPolicy: UserAccountPolicy, private val shipmentGuard: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
+    private val recovery: OffboardingRecoveryService, private val notifications: NotificationEvents, private val accountPolicy: UserAccountPolicy, private val shipmentGuard: ShipmentReservationGuard, private val trace: InventoryTrace, private val clock: Clock) {
     private val coordinators = setOf(RoleName.ADMIN, RoleName.HR, RoleName.IT_SUPPORT)
     private val hrTasks = setOf("account", "orientation", "date", "documentation", "confirmation")
     private val supportTasks = setOf("access", "equipment", "delivery", "assets")
@@ -49,7 +49,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         read(actor(actorId), id)
         inventoryPage(page, size, "id", "asc", mapOf("id" to "id"))
         val result = links.findByLifecycle_Id(id, PageRequest.of(page, size, Sort.by("assignment.assignedAt", "id")))
-        return PageResponse(result.content.map { LifecycleAssignmentResponse(it.assignment, it.id) }, result.number, result.size, result.totalElements, result.totalPages)
+        return PageResponse(result.content.map { LifecycleAssignmentResponse(it.assignment, it.id, it) }, result.number, result.size, result.totalElements, result.totalPages)
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -57,8 +57,11 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         val lifecycle = read(actor(actorId), id)
         inventoryPage(page, size, "id", "asc", mapOf("id" to "id"))
         if (lifecycle.type != LifecycleType.OFFBOARDING || lifecycle.status == LifecycleStatus.COMPLETED) return PageResponse(emptyList(), page, size, 0, 0)
-        val result = assignments.findByUser_IdAndReturnedAtIsNull(lifecycle.user.id, PageRequest.of(page, size, Sort.by("assignedAt", "id")))
-        return PageResponse(result.content.map { LifecycleAssignmentResponse(it) }, result.number, result.size, result.totalElements, result.totalPages)
+        val result = recovery.pending(lifecycle).sortedWith(compareBy({ it.assignedAt }, { it.id }))
+        val linked = links.findByLifecycle_Id(id).associateBy { it.assignment.id }
+        val offset = (page.toLong() * size).coerceAtMost(result.size.toLong()).toInt()
+        return PageResponse(result.drop(offset).take(size).map { LifecycleAssignmentResponse(it, linked[it.id]?.id, linked[it.id]) }, page, size,
+            result.size.toLong(), if (result.isEmpty()) 0 else (result.size + size - 1) / size)
     }
 
     fun history(actorId: UUID, id: UUID, page: Int, size: Int): PageResponse<InventoryHistoryResponse> {
@@ -170,6 +173,18 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
     }
 
     @Transactional
+    fun resolve(actorId: UUID, id: UUID, assignmentId: UUID, input: LifecycleResolutionInput): LifecycleDetailResponse {
+        val actor = actor(actorId, true, true)
+        if (actor.role !in setOf(RoleName.ADMIN, RoleName.IT_SUPPORT)) forbidden()
+        val lifecycle = locked(actor, id)
+        inProgress(lifecycle)
+        if (lifecycle.type != LifecycleType.OFFBOARDING) throw ApiFailure(409, "INVALID_PROCESS_TYPE", "La recepción o pérdida documentada corresponde a un egreso.")
+        recovery.resolve(actor, lifecycle, assignmentId, input)
+        lifecycle.updatedAt = changedAt(lifecycle)
+        return response(lifecycle)
+    }
+
+    @Transactional
     fun complete(actorId: UUID, id: UUID): LifecycleDetailResponse {
         val actor = actor(actorId, true, true)
         val lifecycle = locked(actor, id)
@@ -255,7 +270,8 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
     }
     private fun response(lifecycle: EmployeeLifecycle): LifecycleDetailResponse = LifecycleDetailResponse(lifecycle,
         tasks.findByLifecycle_IdOrderByPositionAscIdAsc(lifecycle.id), requirements.findByLifecycle_Id(lifecycle.id),
-        fulfillment(lifecycle.id), if (lifecycle.type == LifecycleType.OFFBOARDING && lifecycle.status != LifecycleStatus.COMPLETED) assignments.countByUser_IdAndReturnedAtIsNull(lifecycle.user.id) else 0, links.countByLifecycle_Id(lifecycle.id))
+        fulfillment(lifecycle.id), if (lifecycle.type == LifecycleType.OFFBOARDING && lifecycle.status != LifecycleStatus.COMPLETED) recovery.pending(lifecycle).size.toLong() else 0, links.countByLifecycle_Id(lifecycle.id),
+        links.findByLifecycle_Id(lifecycle.id).count { it.recoveryOutcome == RecoveryOutcome.LOSS_ACCEPTED }.toLong())
     private fun fulfillment(id: UUID): Map<UUID, Long> = links.fulfillment(id, AssetStatus.ACTIVE).associate { it.categoryId to it.quantity }
     private fun ensureEquipped(lifecycle: EmployeeLifecycle) {
         shipmentGuard.requireNoOpenForLifecycle(lifecycle.id)
@@ -266,7 +282,7 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
     }
     private fun ensureRecovered(lifecycle: EmployeeLifecycle) {
         shipmentGuard.requireNoOpenForUser(lifecycle.user.id)
-        if (assignments.countByUser_IdAndReturnedAtIsNull(lifecycle.user.id) != 0L) throw ApiFailure(409, "OUTSTANDING_ASSETS", "Registrá todas las devoluciones antes de completar la recuperación o cerrar el egreso.")
+        if (recovery.pending(lifecycle).isNotEmpty()) throw ApiFailure(409, "OUTSTANDING_ASSETS", "Registrá todas las devoluciones o documentá las pérdidas pendientes antes de completar la recuperación o cerrar el egreso.")
     }
     private fun eligible(user: User, type: LifecycleType) {
         if (type == LifecycleType.ONBOARDING && user.status != UserStatus.ACTIVE) throw ApiFailure(409, "INACTIVE_EMPLOYEE", "La incorporación requiere un usuario activo.")
@@ -293,12 +309,9 @@ class LifecycleService(private val lifecycles: EmployeeLifecycleRepository, priv
         }
     }
     private fun syncOffboarding(lifecycle: EmployeeLifecycle) {
-        val candidates = assignments.findByUser_IdAndReturnedAtIsNull(lifecycle.user.id) +
-            assignments.findByUser_IdAndReturnedAtGreaterThanEqual(lifecycle.user.id, lifecycle.createdAt)
-        candidates.distinctBy { it.id }.forEach {
-            if (links.findByLifecycle_IdAndAssignment_Id(lifecycle.id, it.id) == null) links.saveAndFlush(LifecycleAssignment(lifecycle = lifecycle, assignment = it))
-        }
+        recovery.sync(lifecycle)
     }
+
     private fun replaceRequirements(lifecycle: EmployeeLifecycle, input: List<LifecycleRequirementInput?>): Boolean {
         if (input.size > 50 || input.any { it == null }) throw ApiFailure(400, "INVALID_REQUIREMENTS", "Indicá hasta 50 categorías válidas.")
         val items = input.filterNotNull()

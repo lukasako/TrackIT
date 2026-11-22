@@ -65,6 +65,11 @@ class LifecycleController(private val service: LifecycleService) {
     @PutMapping("/{id}/assignments/{assignmentId}")
     fun link(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @PathVariable assignmentId: UUID): LifecycleAssignmentResponse = service.link(UUID.fromString(jwt.subject), id, assignmentId)
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
+    @PostMapping("/{id}/assignments/{assignmentId}/resolution", consumes = ["application/json"])
+    fun resolve(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID, @PathVariable assignmentId: UUID,
+        @Valid @RequestBody input: LifecycleResolutionInput): LifecycleDetailResponse = service.resolve(UUID.fromString(jwt.subject), id, assignmentId, input)
+
     @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR')")
     @PostMapping("/{id}/complete")
     fun complete(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID): LifecycleDetailResponse = service.complete(UUID.fromString(jwt.subject), id)

@@ -1,7 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
-import { KeyRound, Settings, ShieldCheck, UserRound } from "lucide-react";
+import {
+  BookOpen,
+  Download,
+  KeyRound,
+  Settings,
+  ShieldCheck,
+  UserRound,
+} from "lucide-react";
 import { api } from "../api";
+import userManual from "../assets/manual-usuario-track-it.pdf";
 import { errorMessage, type Profile } from "../api/client";
 import { useApi } from "../hooks/useApi";
 import { ROLE_LABELS } from "../auth/roles";
@@ -78,6 +86,31 @@ export default function SettingsPage() {
           Consultá tu perfil y administrá la seguridad de tu cuenta.
         </p>
       </header>
+      <section className={card} aria-labelledby="user-manual-title">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <h2
+              id="user-manual-title"
+              className="flex items-center gap-2 text-lg font-semibold"
+            >
+              <BookOpen size={19} aria-hidden="true" />
+              Manual de usuario
+            </h2>
+            <p className="max-w-xl text-sm text-slate-500 dark:text-slate-400">
+              Consultá las funciones de Track IT, los permisos de cada rol y los
+              pasos para realizar tus tareas.
+            </p>
+          </div>
+          <a
+            href={userManual}
+            download="Manual-de-usuario-Track-IT.pdf"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          >
+            <Download size={18} aria-hidden="true" />
+            Descargar manual (PDF)
+          </a>
+        </div>
+      </section>
       {[error, profile.error, sessions.error]
         .filter(Boolean)
         .map((message, index) => (

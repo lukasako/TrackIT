@@ -5,6 +5,7 @@ import { getDefaultRoute } from "./auth/roles";
 import { useAuth } from "./auth/useAuth";
 import { AppLayout } from "./layout/AppLayout";
 import { AccessDeniedPage } from "./pages/AccessDeniedPage";
+import { PasswordRecoveryPage } from "./pages/PasswordRecoveryPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 const AssetImportPage = lazy(() => import("./pages/AssetImportPage"));
@@ -37,6 +38,7 @@ export default function App() {
     >
       <Routes>
         <Route path="/iniciar-sesion" element={<LoginPage />} />
+        <Route path="/restablecer-contrasena" element={<PasswordRecoveryPage />} />
         <Route path="/acceso-denegado" element={<AccessDeniedPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>

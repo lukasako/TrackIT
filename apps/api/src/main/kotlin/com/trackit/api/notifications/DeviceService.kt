@@ -63,6 +63,7 @@ class DeviceService(private val jdbc:JdbcTemplate,private val access:InventoryAc
         if(prior.any { it.live && (it.userId!=userId || it.installationId!=installationId) }) throw ApiFailure(409,"DEVICE_ALREADY_BOUND","El dispositivo o token ya tiene una asociación activa.")
         if(prior.size>1) throw ApiFailure(409,"DEVICE_TOKEN_CONFLICT","Desvinculá la asociación anterior antes de registrar ese token.")
         val old=prior.firstOrNull()
+        if ((old==null || old.userId!=userId || !old.live) && jdbc.queryForObject("select count(*) from trackit.device_tokens d join trackit.auth_sessions s on s.id=d.session_id where d.user_id=? and d.enabled and s.revoked_at is null and s.expires_at>now()",Long::class.java,userId)!!>=5) throw ApiFailure(429,"DEVICE_LIMIT_REACHED","Desactivá un dispositivo antes de registrar otro.")
         val id=old?.id ?: UUID.randomUUID()
         if(old!=null && old.live && old.userId==userId && old.sessionId==sessionId && old.installationId==installationId && old.hash==hash && old.platform==platform.name) {
             jdbc.update("update trackit.device_tokens set updated_at=greatest(updated_at,?) where id=?",java.sql.Timestamp.from(clock.instant()),id)

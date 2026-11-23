@@ -32,6 +32,8 @@ services:
       AUTH_COOKIE_SECURE: "false"
       DB_APP_PASSWORD: test-only-app
       DB_MIGRATOR_PASSWORD: test-only-migrator
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "4"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     depends_on:
       db-test:
         condition: service_healthy

@@ -27,6 +27,9 @@ import java.util.concurrent.TimeUnit
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = ["spring.application.name=trackit-assignment-tests"])
 class AssignmentIntegrationTest {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    lateinit var securityRateLimits: com.trackit.api.security.RateLimits
+
     @Autowired lateinit var jdbc: JdbcTemplate
     @Autowired lateinit var mapper: ObjectMapper
     @Autowired lateinit var passwords: PasswordEncoder

@@ -18,7 +18,7 @@ import java.nio.file.Path
 interface EmailGateway { fun send(claim:EmailClaim):EmailOutcome }
 
 @Component
-class SmtpEmailGateway(private val settings:EmailProperties):EmailGateway {
+class SmtpEmailGateway(private val settings:EmailProperties,private val recoveryLinks:com.trackit.api.auth.RecoveryEmailLinks?=null):EmailGateway {
     private val sender:JavaMailSenderImpl?=if(settings.enabled) createSender(settings) else null
     override fun send(claim:EmailClaim):EmailOutcome {
         val sender=sender ?: return EmailOutcome(EmailResult.FAILED,"PROVIDER_DISABLED")
@@ -26,7 +26,10 @@ class SmtpEmailGateway(private val settings:EmailProperties):EmailGateway {
             val message=sender.createMimeMessage()
             MimeMessageHelper(message,false,"UTF-8").apply {
                 setFrom(settings.from,"Track IT");setTo(claim.recipient);setSubject("Tenés novedades en Track IT")
-                setText("Hay una actualización disponible en tu cuenta de Track IT.\n\nIngresá para consultar tus notificaciones:\n${settings.webOrigin}/notificaciones\n\nEl acceso requiere iniciar sesión.",false)
+                if(claim.passwordResetId!=null) {
+                    setSubject("Restablecé tu contraseña de Track IT")
+                    setText("Se solicitó restablecer tu contraseña de Track IT. Elegí una nueva mediante este enlace de un solo uso, válido durante 30 minutos:\n\n${requireNotNull(recoveryLinks).link(claim.passwordResetId)}\n\nSi no esperabas esta solicitud, contactá a tu administrador. No compartas el enlace.",false)
+                } else setText("Hay una actualización disponible en tu cuenta de Track IT.\n\nIngresá para consultar tus notificaciones:\n${settings.webOrigin}/notificaciones\n\nEl acceso requiere iniciar sesión.",false)
             }
             message.setHeader("Message-ID","<trackit-${claim.id}@${settings.from.substringAfter('@')}>")
             sender.send(message)

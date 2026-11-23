@@ -19,7 +19,7 @@ import java.util.UUID
 @Service
 class AssetImportService(private val jdbc:JdbcTemplate,private val excel:ExcelInventoryFile,private val access:InventoryAccess,
     private val lock:IdentityWriteLock,private val assets:AssetService,private val validator:Validator,
-    private val trace:InventoryTrace,private val mapper:ObjectMapper,private val clock:Clock) {
+    private val trace:InventoryTrace,private val mapper:ObjectMapper,private val clock:Clock, transactionManager:org.springframework.transaction.PlatformTransactionManager) {
     @Transactional(readOnly=true)
     fun list(actorId:UUID,page:Int,size:Int):PageResponse<ImportBatchSummary> {
         access.manager(actorId)
@@ -32,18 +32,23 @@ class AssetImportService(private val jdbc:JdbcTemplate,private val excel:ExcelIn
     }
     @Transactional(readOnly=true)
     fun template(actorId:UUID):ByteArray { access.manager(actorId);return excel.template() }
-    @Transactional
+    private val transactions=org.springframework.transaction.support.TransactionTemplate(transactionManager)
     fun preview(actorId:UUID,bytes:ByteArray,filename:String?,categoryId:UUID?,locationId:UUID?):ImportPreview {
-        lock.acquire();access.manager(actorId,true)
+        transactions.execute { access.manager(actorId); Unit }
+        if(jdbc.queryForObject("select count(*) from trackit.asset_import_batches where user_id=? and status='PREVIEW' and expires_at>now()",Long::class.java,actorId)!!>=10) throw ApiFailure(409,"TOO_MANY_PREVIEWS","Tenés diez lotes pendientes. Descartá uno antes de cargar otro.")
         val parsed=excel.parse(bytes,filename)
         val duplicates=parsed.mapNotNull { it.values["serie"]?.takeIf(String::isNotBlank)?.lowercase(Locale.ROOT) }.groupingBy { it }.eachCount().filterValues { it>1 }.keys
         val rows=parsed.map { resolve(it,categoryId,locationId,duplicates) }
+        return requireNotNull(transactions.execute {
+        jdbc.execute("set local lock_timeout = '3s'")
+        access.manager(actorId,true)
         val id=UUID.randomUUID();val now=clock.instant();val expiry=now.plusSeconds(86400)
         jdbc.update("delete from trackit.asset_import_batches where user_id=? and status='PREVIEW' and expires_at<=?",actorId,Timestamp.from(now))
         val pending=requireNotNull(jdbc.queryForObject("select count(*) from trackit.asset_import_batches where user_id=? and status='PREVIEW'",Long::class.java,actorId))
         if(pending>=10) throw ApiFailure(409,"TOO_MANY_PREVIEWS","Tenés diez lotes pendientes. Descartá uno antes de cargar otro.")
         jdbc.update("insert into trackit.asset_import_batches(id,user_id,status,payload,total_rows,valid_rows,created_at,expires_at) values (?,?,'PREVIEW',?::jsonb,?,?,?,?)",id,actorId,mapper.writeValueAsString(rows),rows.size,rows.count { it.errors.isEmpty() },Timestamp.from(now),Timestamp.from(expiry))
-        return ImportPreview(id,"PREVIEW",now,expiry,rows.size,rows.count { it.errors.isEmpty() },rows.count { it.errors.isNotEmpty() },rows)
+        ImportPreview(id,"PREVIEW",now,expiry,rows.size,rows.count { it.errors.isEmpty() },rows.count { it.errors.isNotEmpty() },rows)
+        })
     }
     @Transactional(readOnly=true)
     fun review(actorId:UUID,id:UUID):ImportPreview {

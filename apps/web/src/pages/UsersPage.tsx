@@ -343,16 +343,12 @@ export default function UsersPage() {
     try {
       await api.request(`/users/${passwordTarget.id}/password`, {
         method: "PUT",
-        body: JSON.stringify({ newPassword: password }),
+        body: JSON.stringify({ currentPassword: password }),
       });
       setPasswordTarget(null);
-      if (passwordTarget.id === authenticatedUser!.id) {
-        await api.logout();
-        return null;
-      }
       setNotice({
         type: "success",
-        text: "Contraseña restablecida. Se cerraron todas las sesiones del usuario.",
+        text: "Enlace de recuperación solicitado. El usuario elegirá su nueva contraseña desde el correo.",
       });
       reload();
       return null;
@@ -362,6 +358,7 @@ export default function UsersPage() {
   }
   function passwordButton(item: UserRecord) {
     if (
+      item.status !== "ACTIVE" ||
       !canResetPassword(
         actorRole,
         authenticatedUser!.id,

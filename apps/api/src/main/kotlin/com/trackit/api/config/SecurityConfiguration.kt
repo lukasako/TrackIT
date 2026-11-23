@@ -19,10 +19,11 @@ import tools.jackson.databind.ObjectMapper
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 class SecurityConfiguration {
     @Bean
-    fun securityFilterChain(http: HttpSecurity, sessions: SessionAuthentication, mapper: ObjectMapper): SecurityFilterChain {
+    fun securityFilterChain(http: HttpSecurity, sessions: SessionAuthentication, mapper: ObjectMapper, limits: com.trackit.api.security.RateLimits, events: com.trackit.api.security.SecurityEvents): SecurityFilterChain {
         val resolver = DefaultBearerTokenResolver()
-        val publicAuth = setOf("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout")
+        val publicAuth = setOf("/api/v1/auth/login", "/api/v1/auth/refresh", "/api/v1/auth/logout", "/api/v1/auth/password-reset/confirm")
         http
+            .addFilterAfter(com.trackit.api.security.BusinessRateLimitFilter(limits, events, mapper), org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter::class.java)
             .cors { }
             .csrf { it.disable() }
             .authorizeHttpRequests { authorization ->
@@ -47,12 +48,12 @@ class SecurityConfiguration {
                     if (request.method == "POST" && request.servletPath in publicAuth) null else resolver.resolve(request)
                 }
                 oauth.jwt { it.jwtAuthenticationConverter(sessions) }
-                oauth.authenticationEntryPoint { _, response, _ -> writeSecurityError(response, mapper, 401) }
-                oauth.accessDeniedHandler { _, response, _ -> writeSecurityError(response, mapper, 403) }
+                oauth.authenticationEntryPoint { _, response, _ -> run { events.record("AUTHENTICATION_DENIED"); writeSecurityError(response, mapper, 401) } }
+                oauth.accessDeniedHandler { _, response, _ -> run { events.record("AUTHORIZATION_DENIED"); writeSecurityError(response, mapper, 403) } }
             }
             .exceptionHandling { exceptions ->
-                exceptions.authenticationEntryPoint { _, response, _ -> writeSecurityError(response, mapper, 401) }
-                exceptions.accessDeniedHandler { _, response, _ -> writeSecurityError(response, mapper, 403) }
+                exceptions.authenticationEntryPoint { _, response, _ -> run { events.record("AUTHENTICATION_DENIED"); writeSecurityError(response, mapper, 401) } }
+                exceptions.accessDeniedHandler { _, response, _ -> run { events.record("AUTHORIZATION_DENIED"); writeSecurityError(response, mapper, 403) } }
             }
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
             .formLogin { it.disable() }

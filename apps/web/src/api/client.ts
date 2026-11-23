@@ -272,6 +272,11 @@ export class WebApi {
       }
     }
   }
+  async completePasswordReset(token: string, newPassword: string): Promise<void> {
+    await this.send<void>("/auth/password-reset/confirm", { method: "POST", body: JSON.stringify({ token, newPassword }) });
+    this.clear();
+    this.broadcast();
+  }
   async syncProfile(): Promise<void> {
     const user = await this.request<Profile>("/me");
     this.listeners.forEach((listener) => listener(user));

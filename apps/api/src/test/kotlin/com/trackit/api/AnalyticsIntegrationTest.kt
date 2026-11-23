@@ -32,6 +32,9 @@ import java.util.concurrent.TimeUnit
     properties = ["spring.application.name=trackit-analytics-tests"])
 @org.springframework.test.annotation.DirtiesContext(classMode=org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_CLASS)
 class AnalyticsIntegrationTest {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    lateinit var securityRateLimits: com.trackit.api.security.RateLimits
+
     @Autowired lateinit var jdbc: JdbcTemplate
     @Autowired lateinit var mapper: ObjectMapper
     @Autowired lateinit var passwords: PasswordEncoder

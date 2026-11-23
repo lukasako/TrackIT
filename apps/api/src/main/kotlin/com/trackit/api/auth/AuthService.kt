@@ -38,7 +38,7 @@ class AuthService(
     private val passwords: PasswordEncoder,
     private val encoder: JwtEncoder,
     private val properties: AuthProperties,
-    private val clock: Clock
+    private val clock: Clock, private val securityEvents: com.trackit.api.security.SecurityEvents
 ) {
     private val random = SecureRandom()
     private val dummyHash = requireNotNull(passwords.encode(UUID.randomUUID().toString()))
@@ -48,7 +48,11 @@ class AuthService(
         val user = users.findLockedByEmail(input.email.trim().lowercase(Locale.ROOT))
         val hash = user?.passwordHash ?: dummyHash
         val matches = input.password.toByteArray(StandardCharsets.UTF_8).size <= 72 && passwords.matches(input.password, hash)
-        if (!matches || user == null || user.status != UserStatus.ACTIVE || userRoles.findByUser_Id(user.id) == null) throw unauthorized()
+        if (!matches || user == null || user.status != UserStatus.ACTIVE || userRoles.findByUser_Id(user.id) == null) {
+            securityEvents.record("LOGIN_FAILED", subject = input.email.trim().lowercase(Locale.ROOT)); throw unauthorized()
+        }
+        if (sessions.findByUser_IdAndRevokedAtIsNullOrderByCreatedAtDesc(user.id).count { it.expiresAt.isAfter(clock.instant()) } >= 20) throw ApiFailure(429, "SESSION_LIMIT_REACHED", "Cerrá una sesión existente antes de volver a ingresar.")
+        securityEvents.record("LOGIN_SUCCEEDED", user.id)
         val now = clock.instant()
         val session = sessions.save(AuthSession(user = user, clientType = input.clientType,
             createdAt = now, expiresAt = now.plus(properties.refreshTtl)))
@@ -65,6 +69,7 @@ class AuthService(
         val now = clock.instant()
         if (session.clientType != clientType) return null
         if (session.revokedAt != null) return null
+        if (token.usedAt != null) securityEvents.record("REFRESH_REUSE_DETECTED", user.id)
         if (token.usedAt != null || !session.expiresAt.isAfter(now) || !token.expiresAt.isAfter(now) ||
             user.status != UserStatus.ACTIVE || userRoles.findByUser_Id(user.id) == null) {
             session.revokedAt = now

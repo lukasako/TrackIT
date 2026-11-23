@@ -4,7 +4,24 @@
     admin off
 }
 
+(safe_access_log) {
+    log {
+        output stdout
+        format filter {
+            wrap json
+            fields {
+                request>headers delete
+                resp_headers delete
+                request>uri replace "[REDACTED]"
+                request>remote_ip delete
+                request>client_ip delete
+            }
+        }
+    }
+}
+
 {$WEB_DOMAIN:trackit.uno} {
+    import safe_access_log
     header {
         Strict-Transport-Security "max-age=31536000"
         X-Content-Type-Options "nosniff"
@@ -22,6 +39,7 @@
 }
 
 {$API_DOMAIN} {
+    import safe_access_log
     header {
         Strict-Transport-Security "max-age=31536000"
         X-Content-Type-Options "nosniff"

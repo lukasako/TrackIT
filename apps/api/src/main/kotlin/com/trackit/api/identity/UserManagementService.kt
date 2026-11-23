@@ -151,21 +151,6 @@ class UserManagementService(
     }
 
     @Transactional
-    fun resetPassword(actorId: UUID, id: UUID, input: ResetUserPasswordInput) {
-        val actor = writeActor(actorId)
-        val user = target(id)
-        val role = binding(user).role.name
-        if (actor.role == RoleName.ADMIN) {
-            if (role == RoleName.ADMIN && actorId != id) forbidden()
-        } else if (role !in setOf(RoleName.HR, RoleName.MANAGER, RoleName.EMPLOYEE)) forbidden()
-        auth.validatePassword(input.newPassword)
-        val now = clock.instant()
-        users.updatePasswordHash(user.id, requireNotNull(passwords.encode(input.newPassword)), now)
-        sessions.revokeAll(user.id, now)
-        event(actor, user, "USER_PASSWORD_RESET", null, null, "Contraseña restablecida y sesiones revocadas.")
-    }
-
-    @Transactional
     fun changeRole(actorId: UUID, id: UUID, input: UserRoleInput): UserResponse {
         val actor = writeActor(actorId)
         val user = target(id)

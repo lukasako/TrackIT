@@ -31,6 +31,9 @@ import java.util.concurrent.TimeUnit
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
     properties = ["spring.application.name=trackit-user-management-tests"])
 class UserManagementIntegrationTest {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    lateinit var securityRateLimits: com.trackit.api.security.RateLimits
+
     @MockitoBean lateinit var loginThrottle: LoginThrottle
     @Autowired lateinit var jdbc: JdbcTemplate
     @Autowired lateinit var mapper: ObjectMapper
@@ -184,7 +187,7 @@ class UserManagementIntegrationTest {
         assertThat(json(edit)["department"]).isEqualTo("Personas")
         assertThat(create(hr, createInput("denied-${UUID.randomUUID()}@example.invalid", password(), RoleName.ADMIN)).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/role", mapOf("role" to "ADMIN"), hr).statusCode()).isEqualTo(403)
-        assertThat(request("PUT", "/api/v1/users/${target.id}/password", mapOf("newPassword" to password()), hr).statusCode()).isEqualTo(403)
+        assertThat(request("PUT", "/api/v1/users/${target.id}/password", mapOf("currentPassword" to hr.password), hr).statusCode()).isEqualTo(403)
         assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "INACTIVE"), hr).statusCode()).isEqualTo(200)
         assertThat(login(target).statusCode()).isEqualTo(401)
         assertThat(request("PUT", "/api/v1/users/${target.id}/status", mapOf("status" to "ACTIVE"), hr).statusCode()).isEqualTo(403)
@@ -457,94 +460,18 @@ class UserManagementIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from trackit.users where id = ?", Long::class.java, employee.id)).isEqualTo(1)
     }
 
-    @ParameterizedTest
-    @EnumSource(RoleName::class)
-    fun `password reset enforces actor and target role matrix`(actorRole: RoleName) {
-        val actor = fixture(actorRole)
-        for (role in RoleName.entries) {
-            val target = fixture(role)
-            val previousHash = jdbc.queryForObject("select password_hash from trackit.users where id = ?", String::class.java, target.id)
-            val next = password()
-            val allowed = (actorRole == RoleName.ADMIN && role != RoleName.ADMIN) ||
-                (actorRole == RoleName.IT_SUPPORT && role in setOf(RoleName.HR, RoleName.MANAGER, RoleName.EMPLOYEE))
-            val response = request("PUT", "/api/v1/users/${target.id}/password", mapOf("newPassword" to next), actor)
-            assertThat(response.statusCode()).describedAs("%s resetting %s", actorRole, role).isEqualTo(if (allowed) 204 else 403)
-            assertThat(response.body()).doesNotContain(next, target.password, "passwordHash")
-            val hash = jdbc.queryForObject("select password_hash from trackit.users where id = ?", String::class.java, target.id)
-            if (allowed) {
-                assertThat(passwords.matches(next, hash)).isTrue()
-                assertThat(login(target).statusCode()).isEqualTo(401)
-                assertThat(login(Person(target.id, target.email, next)).statusCode()).isEqualTo(200)
-            } else assertThat(hash).isEqualTo(previousHash)
-        }
-    }
-
     @Test
-    fun `password reset revokes existing access and refresh sessions and records no credentials`() {
-        val admin = fixture(RoleName.ADMIN)
-        val employee = fixture(RoleName.EMPLOYEE)
-        val issued = json(login(employee))
-        val second = json(login(employee))
-        val webResponse = request("POST", "/api/v1/auth/login", mapOf("email" to employee.email, "password" to employee.password, "clientType" to "WEB"),
-            headers = mapOf("Origin" to "http://localhost:5173", "X-Trackit-CSRF" to "1"))
-        assertThat(webResponse.statusCode()).isEqualTo(200)
-        val web = json(webResponse)
-        val next = password()
-        assertThat(request("PUT", "/api/v1/users/${employee.id}/password", mapOf("newPassword" to next), admin).statusCode()).isEqualTo(204)
-        for (session in listOf(issued, second, web)) {
-            assertThat(request("GET", "/api/v1/me", token = session["accessToken"] as String).statusCode()).isEqualTo(401)
-        }
-        for (session in listOf(issued, second)) {
-            assertThat(request("POST", "/api/v1/auth/refresh", mapOf("refreshToken" to session["refreshToken"])).statusCode()).isEqualTo(401)
-        }
-        assertThat(jdbc.queryForObject("select count(*) from trackit.auth_sessions where user_id = ? and revoked_at is null", Long::class.java, employee.id)).isZero()
-        val history = request("GET", "/api/v1/users/${employee.id}/history", actor = admin)
-        assertThat(history.body()).doesNotContain(next, employee.password, "password_hash")
-        val event = items(history).single()
-        assertThat(event["action"]).isEqualTo("USER_PASSWORD_RESET")
-        assertThat(event["actorId"]).isEqualTo(admin.id.toString())
-        assertThat(event["oldValue"]).isNull()
-        assertThat(event["newValue"]).isNull()
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = ["weak", "NoSymbol123", "NoDigits!", "ALLUPPER42!", "alllower42!", "Strong42!\n", "Strong42!ééééééééééééééééééééééééééééééééééé"])
-    fun `invalid reset passwords preserve credentials and sessions`(invalid: String) {
-        val admin = fixture(RoleName.ADMIN)
-        val employee = fixture(RoleName.EMPLOYEE)
-        val token = access(employee)
-        assertThat(request("PUT", "/api/v1/users/${employee.id}/password", mapOf("newPassword" to invalid), admin).statusCode()).isEqualTo(400)
-        assertThat(request("GET", "/api/v1/me", token = token).statusCode()).isEqualTo(200)
-        assertThat(login(employee).statusCode()).isEqualTo(200)
-        assertThat(jdbc.queryForObject("select count(*) from trackit.audit_logs where entity_id = ? and action = 'USER_PASSWORD_RESET'", Long::class.java, employee.id)).isZero()
-    }
-
-    @Test
-    fun `administrator can reset own password while support cannot reset own account`() {
-        val admin = fixture(RoleName.ADMIN)
-        val oldToken = access(admin)
-        val next = password()
-        assertThat(request("PUT", "/api/v1/users/${admin.id}/password", mapOf("newPassword" to next), admin).statusCode()).isEqualTo(204)
-        assertThat(request("GET", "/api/v1/me", token = oldToken).statusCode()).isEqualTo(401)
-        assertThat(login(Person(admin.id, admin.email, next)).statusCode()).isEqualTo(200)
-        val support = fixture(RoleName.IT_SUPPORT)
-        assertThat(request("PUT", "/api/v1/users/${support.id}/password", mapOf("newPassword" to password()), support).statusCode()).isEqualTo(403)
-    }
-
-    @Test
-    fun `password reset requires authentication validates input and preserves inactive status`() {
-        val admin = fixture(RoleName.ADMIN)
-        val employee = fixture(RoleName.EMPLOYEE)
-        val path = "/api/v1/users/${employee.id}/password"
-        assertThat(request("PUT", path, mapOf("newPassword" to password())).statusCode()).isEqualTo(401)
-        assertThat(request("PUT", path, emptyMap<String, String>(), admin).statusCode()).isEqualTo(400)
-        assertThat(request("PUT", path, mapOf("newPassword" to password(), "role" to "ADMIN"), admin).statusCode()).isEqualTo(400)
-        assertThat(request("PUT", "/api/v1/users/${UUID.randomUUID()}/password", mapOf("newPassword" to password()), admin).statusCode()).isEqualTo(404)
-        jdbc.update("update trackit.users set status = 'INACTIVE' where id = ?", employee.id)
-        val next = password()
-        assertThat(request("PUT", path, mapOf("newPassword" to next), admin).statusCode()).isEqualTo(204)
-        assertThat(login(Person(employee.id, employee.email, next)).statusCode()).isEqualTo(401)
-        assertThat(jdbc.queryForObject("select status from trackit.users where id = ?", String::class.java, employee.id)).isEqualTo("INACTIVE")
+    fun `legacy administrative password bodies are rejected and inactive or protected targets stay unchanged`() {
+        val admin=fixture(RoleName.ADMIN)
+        val employee=fixture(RoleName.EMPLOYEE)
+        val old=jdbc.queryForObject("select password_hash from trackit.users where id=?",String::class.java,employee.id)
+        assertThat(request("PUT","/api/v1/users/${employee.id}/password",mapOf("newPassword" to password()),admin).statusCode()).isEqualTo(400)
+        assertThat(request("PUT","/api/v1/users/${employee.id}/password",mapOf("currentPassword" to "WrongOnly42!"),admin).statusCode()).isEqualTo(403)
+        assertThat(request("PUT","/api/v1/users/${admin.id}/password",mapOf("currentPassword" to admin.password),admin).statusCode()).isEqualTo(409)
+        assertThat(request("PUT","/api/v1/users/${employee.id}/password",mapOf("currentPassword" to admin.password),admin).statusCode()).isEqualTo(503)
+        jdbc.update("update trackit.users set status='INACTIVE' where id=?",employee.id)
+        assertThat(request("PUT","/api/v1/users/${employee.id}/password",mapOf("currentPassword" to admin.password),admin).statusCode()).isEqualTo(409)
+        assertThat(jdbc.queryForObject("select password_hash from trackit.users where id=?",String::class.java,employee.id)).isEqualTo(old)
     }
 
     private fun fixture(role: RoleName, managerId: UUID? = null): Person {

@@ -14,7 +14,7 @@ import java.util.Locale
 
 @RestController
 @RequestMapping("/api/v1/auth")
-class AuthController(private val service: AuthService, private val transport: AuthTransport, private val throttle: LoginThrottle) {
+class AuthController(private val service: AuthService, private val transport: AuthTransport, private val throttle: LoginThrottle, private val limits: com.trackit.api.security.RateLimits, private val recovery: PasswordRecoveryService) {
     @PostMapping("/login", consumes = ["application/json"])
     fun login(@Valid @RequestBody input: LoginInput, request: HttpServletRequest, response: HttpServletResponse): TokenResponse {
         transport.checkLogin(input.clientType, request)
@@ -27,6 +27,7 @@ class AuthController(private val service: AuthService, private val transport: Au
     @PostMapping("/refresh")
     fun refresh(@Valid @RequestBody(required = false) input: RefreshInput?, request: HttpServletRequest, response: HttpServletResponse): TokenResponse {
         val context = transport.read(request, input)
+        limits.refresh(context.token, request.remoteAddr)
         val issued = service.refresh(context.token, context.clientType)
         if (issued == null) {
             if (context.clientType == ClientType.WEB) transport.clear(response)
@@ -34,6 +35,15 @@ class AuthController(private val service: AuthService, private val transport: Au
         }
         transport.write(issued, response)
         return issued.response
+    }
+
+    @PostMapping("/password-reset/confirm", consumes = ["application/json"])
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    fun confirmReset(@Valid @RequestBody input: CompletePasswordResetInput, request: HttpServletRequest, response: HttpServletResponse) {
+        transport.checkLogin(ClientType.WEB, request)
+        limits.check(listOf(com.trackit.api.security.RateBudget("reset-confirm-ip:${request.remoteAddr}", 20, 300)))
+        recovery.complete(input)
+        transport.clear(response)
     }
 
     @PostMapping("/logout")

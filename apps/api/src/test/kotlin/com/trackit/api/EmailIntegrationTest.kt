@@ -21,6 +21,9 @@ import java.util.UUID
 
 @SpringBootTest(properties=["trackit.mail.enabled=true","trackit.mail.initial-delay-ms=86400000","trackit.mail.username=test-only","trackit.mail.from=sender@example.invalid","trackit.mail.web-origin=https://trackit.uno"])
 class EmailIntegrationTest {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    lateinit var securityRateLimits: com.trackit.api.security.RateLimits
+
     companion object {
         private val password=java.nio.file.Files.createTempFile("trackit-mail-test-",".secret").also { java.nio.file.Files.writeString(it,"test-only-password") }
         @JvmStatic @DynamicPropertySource fun properties(registry:DynamicPropertyRegistry) { registry.add("trackit.mail.password-file") { password.toString() } }
@@ -28,11 +31,12 @@ class EmailIntegrationTest {
     }
     @Autowired lateinit var jdbc:JdbcTemplate
     @Autowired lateinit var lock:IdentityWriteLock
+    @Autowired lateinit var securityEvents:com.trackit.api.security.SecurityEvents
     @Autowired lateinit var tx:PlatformTransactionManager
     private val users=mutableListOf<UUID>()
     private val settings=EmailProperties().apply { enabled=true;monthlyLimit=2;hourlyLimit=2 }
     private val clock=Clock.fixed(Instant.parse("2026-11-12T12:00:00Z"),ZoneOffset.UTC)
-    private fun queue(at:Clock=clock)=EmailQueue(jdbc,lock,at,settings)
+    private fun queue(at:Clock=clock)=EmailQueue(jdbc,lock,at,settings,securityEvents)
     private fun <T> transaction(action:()->T):T?=TransactionTemplate(tx).execute { action() }
     private fun user():UUID {
         val id=UUID.randomUUID();users.add(id)

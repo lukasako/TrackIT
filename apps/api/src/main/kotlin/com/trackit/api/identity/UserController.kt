@@ -24,7 +24,7 @@ import java.util.UUID
 @RequestMapping("/api/v1/users")
 @SecurityRequirement(name = "bearerAuth")
 @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER')")
-class UserController(private val service: UserManagementService) {
+class UserController(private val service: UserManagementService, private val recovery: com.trackit.api.auth.PasswordRecoveryService) {
     @GetMapping
     fun list(@AuthenticationPrincipal jwt: Jwt,
         @RequestParam(required = false) @Size(max = 160) q: String?,
@@ -72,7 +72,7 @@ class UserController(private val service: UserManagementService) {
     @PreAuthorize("hasAnyRole('ADMIN', 'IT_SUPPORT')")
     fun resetPassword(@AuthenticationPrincipal jwt: Jwt, @PathVariable id: UUID,
         @Valid @RequestBody input: ResetUserPasswordInput): ResponseEntity<Void> {
-        service.resetPassword(UUID.fromString(jwt.subject), id, input)
+        recovery.request(UUID.fromString(jwt.subject), id, input.currentPassword)
         return ResponseEntity.noContent().build()
     }
 

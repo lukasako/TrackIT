@@ -320,7 +320,7 @@ test("password reset follows the full actor target matrix and only allows admin 
     const allowed = (actor === "ADMIN" && target !== "ADMIN") || (actor === "IT_SUPPORT" && ["HR", "MANAGER", "EMPLOYEE"].includes(target));
     assert.equal(canResetPassword(actor, "actor", target, "target"), allowed);
   }
-  assert.equal(canResetPassword("ADMIN", "self", "ADMIN", "self"), true);
+  assert.equal(canResetPassword("ADMIN", "self", "ADMIN", "self"), false);
   assert.equal(canResetPassword("IT_SUPPORT", "self", "IT_SUPPORT", "self"), false);
 });
 

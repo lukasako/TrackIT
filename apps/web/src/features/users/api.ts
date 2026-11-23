@@ -67,8 +67,9 @@ export function canResetPassword(
   target: Role,
   targetId: string,
 ): boolean {
+  if (actorId === targetId) return false;
   return actor === "ADMIN"
-    ? target !== "ADMIN" || actorId === targetId
+    ? target !== "ADMIN"
     : actor === "IT_SUPPORT" && ["HR", "MANAGER", "EMPLOYEE"].includes(target);
 }
 export const passwordValid = (value: string) =>

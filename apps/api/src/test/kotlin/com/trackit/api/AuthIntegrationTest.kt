@@ -51,6 +51,7 @@ class AuthIntegrationTest {
 
     @AfterEach
     fun cleanup() {
+        jdbc.update("delete from trackit.security_rate_limits")
         flyway.configuration.dataSource.connection.use { connection ->
             for (id in userIds) {
                 for (sql in listOf(

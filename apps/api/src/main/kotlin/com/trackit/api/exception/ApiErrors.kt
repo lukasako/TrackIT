@@ -20,7 +20,7 @@ class ApiError(val code: String, val message: String, val fields: Map<String, St
 fun unauthorized(): ApiFailure = ApiFailure(401, "UNAUTHENTICATED", "Credenciales o sesión inválidas.")
 
 @RestControllerAdvice
-class ApiExceptionHandler {
+class ApiExceptionHandler(private val securityEvents: com.trackit.api.security.SecurityEvents) {
     @ExceptionHandler(org.springframework.web.server.ResponseStatusException::class)
     fun responseStatus(exception: org.springframework.web.server.ResponseStatusException): ResponseEntity<ApiError> =
         ApiErrorResponses.response(exception.statusCode.value(),exception.javaClass.name)
@@ -44,6 +44,7 @@ class ApiExceptionHandler {
 
     @ExceptionHandler(ApiFailure::class)
     fun failure(exception: ApiFailure): ResponseEntity<ApiError> {
+        if(exception.status in setOf(401,403,429)) securityEvents.record(when(exception.status) { 401 -> "AUTHENTICATION_FAILED"; 403 -> "AUTHORIZATION_DENIED"; else -> "RATE_LIMIT_DENIED" })
         val response = ResponseEntity.status(exception.status)
         if (exception.status == 429) response.header("Retry-After", "300")
         return response.body(ApiError(exception.code, exception.message ?: "No se pudo completar la operación."))
@@ -76,8 +77,10 @@ class ApiExceptionHandler {
         .body(ApiError("METHOD_NOT_ALLOWED", "La operación solicitada no está disponible."))
 
     @ExceptionHandler(AccessDeniedException::class)
-    fun forbidden(): ResponseEntity<ApiError> = ResponseEntity.status(403)
-        .body(ApiError("FORBIDDEN", "No tenés permisos para esta operación."))
+    fun forbidden(): ResponseEntity<ApiError> {
+        securityEvents.record("AUTHORIZATION_DENIED")
+        return ResponseEntity.status(403).body(ApiError("FORBIDDEN", "No tenés permisos para esta operación."))
+    }
 }
 
 fun writeSecurityError(response: HttpServletResponse, mapper: ObjectMapper, status: Int) {

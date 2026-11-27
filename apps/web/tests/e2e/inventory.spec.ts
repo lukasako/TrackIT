@@ -3,14 +3,14 @@ import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 const password = 'Inventory-Only42!';
-const suffix = crypto.randomUUID().slice(0, 8);
+const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
 const accounts: Record<string, ApiUser> = {};
 let category: Category;
 let teamAsset: ApiAsset;
 let outsideAsset: ApiAsset;
 const location = { name: 'Sede de pruebas', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección sintética 10', type: 'OFFICE' };
 test.beforeAll(async () => withFixtureAdmin(async (admin) => {
-  for (const role of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE']) accounts[role] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Inventory', lastName: role, email: `inventory-${role.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: role === 'EMPLOYEE' ? accounts.MANAGER.id : null }) });
+  for (const role of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE']) accounts[role] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Inventory', lastName: role.replaceAll("_", " "), email: `inventory-${role.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: role === 'EMPLOYEE' ? accounts.MANAGER.id : null }) });
   category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Catálogo ${suffix}` }) });
   for (let index = 0; index < 22; index++) {
    const asset = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Inventario ${suffix} ${String(index).padStart(2, '0')}`, model: 'Equipo de prueba', categoryId: category.id, serialNumber: `SER-${suffix}-${index}`, condition: 'GOOD', status: 'ACTIVE', location }) });

@@ -7,10 +7,10 @@ import type { RequestDetail } from '../../src/features/requests/api';
 
 test('desktop dialogs separate sections, status changes release assets and narrow screens remain usable', async ({ page }) => {
   await withFixtureAdmin(async admin => {
-    const suffix = crypto.randomUUID().slice(0, 8);
+    const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
     const password = 'Ux-Only42!';
     async function person(role: string, managerId?: string) {
-      return admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Prueba', lastName: `${role} ${suffix}`, email: `ux-${role}-${suffix}@example.invalid`, password, role, managerId, location: { type: 'HOME', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Domicilio sintético' } }) });
+      return admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: 'Prueba', lastName: `${role.replaceAll("_", " ")} ${suffix}`, email: `ux-${role}-${suffix}@example.invalid`, password, role, managerId, location: { type: 'HOME', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Domicilio sintético' } }) });
     }
     const operator = await person('ADMIN');
     const manager = await person('MANAGER');

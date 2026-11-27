@@ -3,12 +3,12 @@ import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser, Page } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { RequestDetail } from '../../src/features/requests/api';
-const password = 'Requests-Only42!'; const suffix = crypto.randomUUID().slice(0, 8);
+const password = 'Requests-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
 const users: Record<string, ApiUser> = {}; let category: Category; let ownAsset: ApiAsset; let otherAsset: ApiAsset; let timeline: RequestDetail; let race: RequestDetail; let selfApproval: RequestDetail;
 test.beforeAll(async () => withFixtureAdmin(async admin => {
   for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'OTHER_MANAGER', 'MANAGER', 'EMPLOYEE', 'OTHER', 'NO_MANAGER']) {
     const role = key === 'OTHER_MANAGER' ? 'MANAGER' : ['OTHER', 'NO_MANAGER'].includes(key) ? 'EMPLOYEE' : key;
-    users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Solicitudes ${suffix}`, lastName: key, email: `request-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : ['MANAGER', 'OTHER'].includes(key) ? users.OTHER_MANAGER.id : null }) });
+    users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Solicitudes ${suffix}`, lastName: key.replaceAll("_", " "), email: `request-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : ['MANAGER', 'OTHER'].includes(key) ? users.OTHER_MANAGER.id : null }) });
   }
   category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Solicitudes ${suffix}` }) });
   for (const key of ['EMPLOYEE', 'OTHER']) {
@@ -96,7 +96,7 @@ test('resource scope stale decisions uncertain comments and paginated history ar
 test('support pauses existing requests for manager approval and follows approval or terminal rejection', async ({ browser }) => {
   await withFixtureAdmin(async admin => {
     for (const [key, role] of [['APPROVAL_MANAGER', 'MANAGER'], ['APPROVAL_SUPPORT', 'IT_SUPPORT'], ['APPROVAL_EMPLOYEE', 'EMPLOYEE']]) {
-      users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Aprobación ${suffix}`, lastName: role, email: `approval-${role.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: role === 'EMPLOYEE' ? users.APPROVAL_MANAGER.id : null }) });
+      users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Aprobación ${suffix}`, lastName: role.replaceAll("_", " "), email: `approval-${role.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: role === 'EMPLOYEE' ? users.APPROVAL_MANAGER.id : null }) });
     }
   });
   const supportContext = await browser.newContext(); const managerContext = await browser.newContext();

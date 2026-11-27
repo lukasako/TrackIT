@@ -4,13 +4,13 @@ import type { ApiUser } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { ApiAssignment } from '../../src/features/assignments/api';
 import type { ProcessDetail } from '../../src/features/employee-lifecycle/api';
-const password = 'Lifecycle-Only42!'; const suffix = crypto.randomUUID().slice(0, 8);
+const password = 'Lifecycle-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
 const users: Record<string, ApiUser> = {}; let category: Category; let asset: ApiAsset; let own: ProcessDetail; let outside: ProcessDetail; let protectedProcess: ProcessDetail;
 const dates = { startDate: '2026-11-01', targetDate: '2026-12-20' };
 test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'OTHER_MANAGER', 'NEW', 'EMPLOYEE', 'OUTSIDE']) {
       const role = key === 'OTHER_MANAGER' ? 'MANAGER' : ['NEW', 'OUTSIDE'].includes(key) ? 'EMPLOYEE' : key;
-      users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Ciclo ${suffix}`, lastName: key, email: `cycle-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : key === 'OUTSIDE' ? users.OTHER_MANAGER.id : null }) });
+      users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Ciclo ${suffix}`, lastName: key.replaceAll("_", " "), email: `cycle-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : key === 'OUTSIDE' ? users.OTHER_MANAGER.id : null }) });
     }
     category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Equipamiento ciclo ${suffix}` }) });
     asset = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Notebook ciclo ${suffix}`, model: 'Modelo sintético', categoryId: category.id, condition: 'GOOD', status: 'ACTIVE', location: { name: 'Sede ciclo', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección sintética 40' } }) });

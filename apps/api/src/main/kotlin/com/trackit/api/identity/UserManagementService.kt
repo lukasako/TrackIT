@@ -81,7 +81,7 @@ class UserManagementService(
         auth.validatePassword(input.password)
         val manager = manager(input.managerId, id, null)
         val location = location(input.locationId, input.location, null)
-        val user = users.saveAndFlush(User(id = id, firstName = requiredText(input.firstName), lastName = requiredText(input.lastName),
+        val user = users.saveAndFlush(User(id = id, firstName = PersonNames.required(input.firstName, "El nombre"), lastName = PersonNames.required(input.lastName, "El apellido"),
             email = email, passwordHash = requireNotNull(passwords.encode(input.password)), phone = text(input.phone),
             employeeId = text(input.employeeId), department = text(input.department), position = text(input.position),
             manager = manager, location = location, createdAt = clock.instant()))
@@ -101,8 +101,8 @@ class UserManagementService(
         val manager = manager(input.managerId, id, user.manager?.id)
         val location = location(input.locationId, input.location, user.location)
         val before = profileFields(user)
-        user.firstName = requiredText(input.firstName)
-        user.lastName = requiredText(input.lastName)
+        user.firstName = PersonNames.required(input.firstName, "El nombre")
+        user.lastName = PersonNames.required(input.lastName, "El apellido")
         user.email = email
         user.phone = text(input.phone)
         user.employeeId = text(input.employeeId)

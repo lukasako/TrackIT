@@ -5,7 +5,7 @@ import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { ApiAssignment } from '../../src/features/assignments/api';
 
 const password = 'Assignments-Only42!';
-const suffix = crypto.randomUUID().slice(0, 8);
+const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
 const accounts: Record<string, ApiUser> = {};
 const assets: ApiAsset[] = [];
 const location = { name: `Depósito ${suffix}`, country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección sintética 30', type: 'WAREHOUSE' };
@@ -18,7 +18,7 @@ async function login(page: BrowserPage, role = 'ADMIN') {
 }
 test.beforeAll(async () => withFixtureAdmin(async (admin) => {
     for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'EMPLOYEE_TWO']) {
-      accounts[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Asignaciones ${suffix}`, lastName: key, email: `assign-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'EMPLOYEE_TWO' ? 'EMPLOYEE' : key, managerId: key.startsWith('EMPLOYEE') ? accounts.MANAGER.id : null }) });
+      accounts[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Asignaciones ${suffix}`, lastName: key.replaceAll("_", " "), email: `assign-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'EMPLOYEE_TWO' ? 'EMPLOYEE' : key, managerId: key.startsWith('EMPLOYEE') ? accounts.MANAGER.id : null }) });
     }
     const category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Asignaciones ${suffix}` }) });
     for (let index = 0; index < 6; index++) assets.push(await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Equipo entregas ${suffix} ${index}`, model: 'Modelo sintético', categoryId: category.id, condition: 'GOOD', status: 'ACTIVE', location }) }));

@@ -5,11 +5,11 @@ import { workbook } from '../xlsxFixture';
 import type { ApiUser, Page } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { ImportBatch, ImportPreview } from '../../src/features/imports/api';
-const password = 'Imports-Only42!'; const suffix = crypto.randomUUID().slice(0, 8); const users: Record<string, ApiUser> = {};
+const password = 'Imports-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit))); const users: Record<string, ApiUser> = {};
 const headers = ['nombre', 'modelo', 'condicion', 'categoria', 'sede', 'serie', 'ram', 'almacenamiento', 'estado', 'comentarios'];
 let category: Category; let locationId: string; let savedBatch = '';
 test.beforeAll(async () => withFixtureAdmin(async admin => {
-  for (const key of ['ADMIN', 'IT_SUPPORT', 'OTHER_ADMIN', 'HR', 'MANAGER', 'EMPLOYEE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Importaciones ${suffix}`, lastName: key, email: `imports-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER_ADMIN' ? 'ADMIN' : key }) });
+  for (const key of ['ADMIN', 'IT_SUPPORT', 'OTHER_ADMIN', 'HR', 'MANAGER', 'EMPLOYEE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Importaciones ${suffix}`, lastName: key.replaceAll("_", " "), email: `imports-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER_ADMIN' ? 'ADMIN' : key }) });
   category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Categoría Excel ${suffix}` }) });
   const seed = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Sede Excel ${suffix}`, model: 'Modelo sintético', categoryId: category.id, status: 'ACTIVE', condition: 'GOOD', location: { name: `Sede Excel ${suffix}`, type: 'OFFICE', country: 'Argentina', province: 'Prueba', city: 'Prueba', address: 'Dirección sintética 10' } }) }); locationId = seed.locationId;
   const form = new FormData(); form.append('file', new Blob([new Uint8Array(workbook([headers, ['Lote propio', 'M', 'GOOD']]))]), 'activos.xlsx'); form.append('categoryId', category.id); form.append('locationId', locationId); savedBatch = (await admin.request<ImportPreview>('/asset-imports/preview', { method: 'POST', body: form })).id;

@@ -6,13 +6,13 @@ import type { ApiAssignment } from '../../src/features/assignments/api';
 import type { ProcessDetail } from '../../src/features/employee-lifecycle/api';
 import type { RequestDetail } from '../../src/features/requests/api';
 import type { Receipt, ShipmentDetail } from '../../src/features/shipments/api';
-const password = 'Shipments-Only42!'; const suffix = crypto.randomUUID().slice(0, 8);
+const password = 'Shipments-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
 const users: Record<string, ApiUser> = {}; const assets: ApiAsset[] = []; let siteId: string; let onboarding: ProcessDetail; let approved: RequestDetail; let foreign: ShipmentDetail; let racing: ShipmentDetail;
 const dates = { startDate: '2026-11-01', targetDate: '2026-12-20' };
 test.beforeAll(async () => withFixtureAdmin(async admin => {
   for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'FLOW', 'EMPLOYEE', 'OTHER', 'PAGING']) {
     const role = ['FLOW', 'OTHER', 'PAGING'].includes(key) ? 'EMPLOYEE' : key;
-    users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Envíos ${suffix}`, lastName: key, email: `shipment-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: ['FLOW', 'EMPLOYEE'].includes(key) ? users.MANAGER.id : null, location: { name: `Domicilio ${key}`, type: 'HOME', country: 'Argentina', province: 'CABA', city: 'CABA', address: `Dirección sintética ${key} 60` } }) });
+    users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Envíos ${suffix}`, lastName: key.replaceAll("_", " "), email: `shipment-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: ['FLOW', 'EMPLOYEE'].includes(key) ? users.MANAGER.id : null, location: { name: `Domicilio ${key}`, type: 'HOME', country: 'Argentina', province: 'CABA', city: 'CABA', address: `Dirección sintética ${key} 60` } }) });
   }
   const category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Envíos ${suffix}` }) });
   for (let index = 0; index < 8; index++) {

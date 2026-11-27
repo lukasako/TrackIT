@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Check, UserRound, X } from "lucide-react";
 
 import { coordinateInputValid } from "../../locations/mapData";
-import { passwordValid, type ApiUser } from "../api";
+import { passwordValid, personNameValid, personNameMessage, type ApiUser } from "../api";
 import { ROLE_LABELS, type Role } from "../../../auth/roles";
 import type { UserFormValues, UserRecord } from "../types";
 
@@ -97,6 +97,11 @@ export function UserFormModal({
 
     if (!form.firstName.trim() || !form.lastName.trim()) {
       setFormError("Ingresá nombre y apellido.");
+      return;
+    }
+
+    if (!personNameValid(form.firstName) || !personNameValid(form.lastName)) {
+      setFormError(`Nombre y apellido: ${personNameMessage}`);
       return;
     }
 
@@ -203,31 +208,31 @@ export function UserFormModal({
                 </p>
               </div>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className={labelClass}>
-                  Nombre
-                  <input
-                    autoFocus
-                    required
-                    maxLength={100}
-                    value={form.firstName}
-                    onChange={(event) =>
-                      updateField("firstName", event.target.value)
-                    }
-                    className={inputClass}
-                  />
-                </label>
-                <label className={labelClass}>
-                  Apellido
-                  <input
-                    required
-                    maxLength={100}
-                    value={form.lastName}
-                    onChange={(event) =>
-                      updateField("lastName", event.target.value)
-                    }
-                    className={inputClass}
-                  />
-                </label>
+                {(["firstName", "lastName"] as const).map((key) => {
+                  const title = key === "firstName" ? "Nombre" : "Apellido";
+                  const invalid = form[key].length > 0 && !personNameValid(form[key]);
+                  return (
+                    <div key={key}>
+                      <label className={labelClass}>
+                        {title}
+                        <input
+                          autoFocus={key === "firstName"}
+                          required
+                          maxLength={100}
+                          autoComplete={key === "firstName" ? "given-name" : "family-name"}
+                          value={form[key]}
+                          aria-invalid={invalid}
+                          aria-describedby={`${key}-guidance`}
+                          onChange={(event) => updateField(key, event.target.value)}
+                          className={inputClass}
+                        />
+                      </label>
+                      <p id={`${key}-guidance`} role={invalid ? "alert" : undefined} className={`mt-1 text-xs ${invalid ? "text-rose-600 dark:text-rose-300" : "text-slate-500 dark:text-slate-400"}`}>
+                        {invalid ? personNameMessage : "Letras, tildes y espacios. Máximo 100 caracteres."}
+                      </p>
+                    </div>
+                  );
+                })}
                 <label className={labelClass}>
                   Correo electrónico
                   <input

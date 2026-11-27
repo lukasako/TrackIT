@@ -506,6 +506,41 @@ class UserManagementIntegrationTest {
         (body["location"] as? Map<*, *>)?.get("id")?.let { locationIds.add(UUID.fromString(it as String)) }
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["Lucas2", "Ana-María", "O’Connor", "José!", "Juan\nPérez", "\u0301Ana", "🙂", "\u200BJuan"])
+    fun `invalid person names cannot be created or edited and preserve existing data`(invalid: String) {
+        val admin = fixture(RoleName.ADMIN)
+        val employee = fixture(RoleName.EMPLOYEE)
+        for (field in listOf("firstName", "lastName")) {
+            val email = "invalid-name-${UUID.randomUUID()}@example.invalid"
+            val created = create(admin, createInput(email, password(), RoleName.EMPLOYEE) + (field to invalid))
+            assertThat(created.statusCode()).isEqualTo(400)
+            assertThat(json(created)["code"]).isEqualTo("INVALID_PERSON_NAME")
+            assertThat(json(created)["message"] as String).contains("solo admite letras y espacios")
+            assertThat(jdbc.queryForObject("select count(*) from trackit.users where email=?", Long::class.java, email)).isZero()
+            val updated = request("PUT", "/api/v1/users/${employee.id}", updateInput(employee) + (field to invalid), admin)
+            assertThat(updated.statusCode()).isEqualTo(400)
+            assertThat(json(updated)["code"]).isEqualTo("INVALID_PERSON_NAME")
+            assertThat(jdbc.queryForObject("select first_name || ' ' || last_name from trackit.users where id=?", String::class.java, employee.id)).isEqualTo("Test User")
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["María José", "Muñoz", "李 明", "अनिता", "Jose\u0301"])
+    fun `creation and editing retain international names without restricting other text fields`(name: String) {
+        val admin = fixture(RoleName.ADMIN)
+        val email = "valid-name-${UUID.randomUUID()}@example.invalid"
+        val response = create(admin, createInput(email, password(), RoleName.EMPLOYEE) + mapOf("firstName" to name, "lastName" to "Muñoz", "department" to "Soporte N2", "employeeId" to "IT-2026", "position" to "Analista N2"))
+        assertThat(response.statusCode()).isEqualTo(201)
+        val id = UUID.fromString(json(response)["id"] as String)
+        userIds.add(id)
+        assertThat(json(response)["firstName"]).isEqualTo(java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFC))
+        val updated = request("PUT", "/api/v1/users/$id", mapOf("firstName" to "Ana", "lastName" to name, "email" to email, "department" to "Soporte N2"), admin)
+        assertThat(updated.statusCode()).isEqualTo(200)
+        assertThat(json(updated)["lastName"]).isEqualTo(java.text.Normalizer.normalize(name, java.text.Normalizer.Form.NFC))
+        assertThat(json(updated)["department"]).isEqualTo("Soporte N2")
+    }
+
     private fun createInput(email: String, password: String, role: RoleName): Map<String, Any?> =
         mapOf("firstName" to "Test", "lastName" to "User", "email" to email, "password" to password, "role" to role.name)
 

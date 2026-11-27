@@ -3,10 +3,10 @@ import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser, Page } from '../../src/features/users/api';
 import type { ApiAsset, Category, HistoryEvent } from '../../src/features/assets/api';
 import type { AssetReference } from '../../src/features/references/api';
-const password = 'References-Only42!'; const suffix = crypto.randomUUID().slice(0, 8); const users: Record<string, ApiUser> = {};
+const password = 'References-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit))); const users: Record<string, ApiUser> = {};
 let asset: ApiAsset; let other: ApiAsset; let seeded: AssetReference;
 test.beforeAll(async () => withFixtureAdmin(async admin => {
-  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Referencias ${suffix}`, lastName: key, email: `reference-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
+  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Referencias ${suffix}`, lastName: key.replaceAll("_", " "), email: `reference-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
   const category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Referencias ${suffix}` }) });
   for (let index = 0; index < 2; index++) {
     const created = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Activo referencias ${suffix} ${index}`, model: 'Modelo sintético', categoryId: category.id, condition: 'GOOD', status: 'ACTIVE', location: { name: 'Sede referencias', country: 'Argentina', province: 'Prueba', city: 'Prueba', address: 'Dirección sintética 10' } }) }); if (index === 0) asset = created; else other = created;

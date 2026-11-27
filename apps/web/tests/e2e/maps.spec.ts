@@ -3,11 +3,11 @@ import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser, Page } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { MapLocationRecord, MapSummary } from '../../src/features/locations/mapData';
-const password = 'Maps-Only42!'; const suffix = crypto.randomUUID().slice(0, 8); const prefix = `Carto ${suffix}`;
+const password = 'Maps-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit))); const prefix = `Carto ${suffix}`;
 const users: Record<string, ApiUser> = {}; const assets: ApiAsset[] = [];
 const location = { name: 'Ubicación sintética', type: 'HOME', country: 'Argentina', province: 'Prueba', city: 'Prueba', address: 'Dirección sintética 10', latitude: -34.6, longitude: -58.4 };
 test.beforeAll(async () => withFixtureAdmin(async admin => {
-  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OTHER']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: prefix, lastName: key, email: `map-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER' ? 'EMPLOYEE' : key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null, location: key === 'EMPLOYEE' || key === 'OTHER' ? location : null }) });
+  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OTHER']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: prefix, lastName: key.replaceAll("_", " "), email: `map-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER' ? 'EMPLOYEE' : key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null, location: key === 'EMPLOYEE' || key === 'OTHER' ? location : null }) });
   const category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: prefix }) });
   for (let index = 0; index < 23; index++) {
     const asset = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `${prefix} equipo ${String(index).padStart(2, '0')}`, model: 'Modelo sintético', categoryId: category.id, status: 'ACTIVE', condition: 'GOOD', location: { ...location, type: 'OFFICE', latitude: index === 2 ? 0 : null, longitude: index === 2 ? 0 : null } }) }); assets.push(asset);

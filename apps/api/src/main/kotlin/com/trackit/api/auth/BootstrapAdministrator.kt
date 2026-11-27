@@ -39,6 +39,8 @@ class BootstrapAdministrator(
 ) {
     @Transactional
     fun create(firstName: String, lastName: String, email: String, password: String): UUID {
+        val validFirstName = com.trackit.api.identity.PersonNames.required(firstName, "El nombre")
+        val validLastName = com.trackit.api.identity.PersonNames.required(lastName, "El apellido")
         val normalized = email.trim().lowercase(Locale.ROOT)
         if (firstName.trim().length !in 1..100 || lastName.trim().length !in 1..100 ||
             validator.validate(LoginInput(normalized, password, ClientType.MOBILE)).isNotEmpty()) {
@@ -48,7 +50,7 @@ class BootstrapAdministrator(
         jdbc.execute("select pg_advisory_xact_lock(7469261)")
         if (users.count() != 0L) throw ApiFailure(409, "BOOTSTRAP_CLOSED", "La inicialización solo está disponible antes de crear usuarios.")
         val role = roles.findByName(RoleName.ADMIN) ?: error("Catálogo de roles incompleto.")
-        val user = users.saveAndFlush(User(firstName = firstName.trim(), lastName = lastName.trim(), email = normalized,
+        val user = users.saveAndFlush(User(firstName = validFirstName, lastName = validLastName, email = normalized,
             passwordHash = requireNotNull(passwords.encode(password))))
         userRoles.saveAndFlush(UserRole(user = user, role = role))
         events.save(AuditLog(actor = user, entityType = AuditEntityType.USER, entityId = user.id,

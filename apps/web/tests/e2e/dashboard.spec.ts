@@ -4,11 +4,11 @@ import type { ApiUser } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { Dashboard } from '../../src/features/dashboard/api';
 const password = 'Dashboard-Only42!';
-const suffix = crypto.randomUUID().slice(0, 8);
+const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
 const users: Record<string, ApiUser> = {};
 let category: Category;
 test.beforeAll(async () => withFixtureAdmin(async admin => {
-  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OUTSIDE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Panel ${suffix}`, lastName: key, department: `Área ${suffix}`, email: `dashboard-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OUTSIDE' ? 'EMPLOYEE' : key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
+  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OUTSIDE']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Panel ${suffix}`, lastName: key.replaceAll("_", " "), department: `Área ${suffix}`, email: `dashboard-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OUTSIDE' ? 'EMPLOYEE' : key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
   category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Panel ${suffix}` }) });
   for (const key of ['EMPLOYEE', 'OUTSIDE']) {
     const asset = await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `Panel ${key} ${suffix}`, model: 'Equipo de prueba', categoryId: category.id, status: 'ACTIVE', condition: 'GOOD', location: { name: 'Sede panel', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección sintética 50' } }) });

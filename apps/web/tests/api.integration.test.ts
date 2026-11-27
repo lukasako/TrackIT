@@ -12,7 +12,7 @@ test(
     const admin = testClient(env.base);
     const owner = await admin.login(env.email, env.password);
     const password = "Fixture-Only42!";
-    const prefix = crypto.randomUUID().slice(0, 8);
+    const prefix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit)));
     const clients = [admin];
     async function create(role: string, name: string, extra: object = {}) {
       return admin.request<ApiUser>("/users", {

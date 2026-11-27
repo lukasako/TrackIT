@@ -4,10 +4,10 @@ import { testClient, testEnvironment, withFixtureAdmin } from '../testApi';
 import type { ApiUser, Page } from '../../src/features/users/api';
 import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { AssignmentReport, ReportRow, RequestReport } from '../../src/features/reports/api';
-const password = 'Reports-Only42!'; const suffix = crypto.randomUUID().slice(0, 8); const prefix = `Reportes ${suffix}`;
+const password = 'Reports-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit))); const prefix = `Reportes ${suffix}`;
 const users: Record<string, ApiUser> = {}; const assets: ApiAsset[] = [];
 test.beforeAll(async () => withFixtureAdmin(async admin => {
-  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OTHER']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: prefix, lastName: key, email: `report-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER' ? 'EMPLOYEE' : key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
+  for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OTHER']) users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: prefix, lastName: key.replaceAll("_", " "), email: `report-${key.toLowerCase()}-${suffix}@example.invalid`, password, role: key === 'OTHER' ? 'EMPLOYEE' : key, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
   const category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: prefix }) });
   for (let index = 0; index < 22; index++) assets.push(await admin.request<ApiAsset>('/assets', { method: 'POST', body: JSON.stringify({ name: `${index === 0 ? '=SUM(1,2) ' : ''}${prefix} ${String(index).padStart(2, '0')}`, model: 'Modelo sintético', categoryId: category.id, status: index === 21 ? 'INACTIVE' : 'ACTIVE', condition: 'GOOD', location: { name: prefix, country: 'Argentina', province: 'Prueba', city: 'Prueba', address: 'Dirección sintética 10' } }) }));
   const first = await admin.request<{ id: string }>('/assignments', { method: 'POST', body: JSON.stringify({ assetId: assets[0].id, userId: users.EMPLOYEE.id }) });

@@ -72,6 +72,17 @@ export function canResetPassword(
     ? target !== "ADMIN"
     : actor === "IT_SUPPORT" && ["HR", "MANAGER", "EMPLOYEE"].includes(target);
 }
+export const normalizePersonName = (value: string) =>
+  value.replace(/^ +| +$/g, "").normalize("NFC");
+
+export const personNameValid = (value: string) => {
+  const name = normalizePersonName(value);
+  return name.length >= 1 && name.length <= 100 &&
+    /^(?:\p{L}\p{M}*)+(?: +(?:\p{L}\p{M}*)+)*(?![\s\S])/u.test(name);
+};
+
+export const personNameMessage = "Solo se permiten letras y espacios, sin números ni símbolos. Se admiten tildes y letras de otros idiomas.";
+
 export const passwordValid = (value: string) =>
   value.length >= 8 &&
   new TextEncoder().encode(value).length <= 72 &&
@@ -97,8 +108,8 @@ export function userInput(
     postalCode: values.postalCode.trim() || null,
   };
   return {
-    firstName: values.firstName.trim(),
-    lastName: values.lastName.trim(),
+    firstName: normalizePersonName(values.firstName),
+    lastName: normalizePersonName(values.lastName),
     email: values.email.trim().toLowerCase(),
     phone: values.phone.trim() || null,
     employeeId: values.employeeId.trim() || null,

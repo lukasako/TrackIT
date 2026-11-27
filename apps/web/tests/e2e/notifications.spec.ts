@@ -5,14 +5,14 @@ import type { ApiAsset, Category } from '../../src/features/assets/api';
 import type { Alert } from '../../src/features/alerts/api';
 import type { Renewal } from '../../src/features/alerts/components/AssetRenewals';
 import type { NotificationRecord } from '../../src/features/notifications/types';
-const password = 'Notifications-Only42!'; const suffix = crypto.randomUUID().slice(0, 8); const users: Record<string, ApiUser> = {};
+const password = 'Notifications-Only42!'; const suffix = crypto.randomUUID().slice(0, 8).replace(/[0-9]/g, digit => String.fromCharCode(97 + Number(digit))); const users: Record<string, ApiUser> = {};
 let category: Category; let assigned: ApiAsset; let outside: ApiAsset; let renewalAsset: ApiAsset;
 const dueDate = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
 const updatedDate = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
 test.beforeAll(async () => withFixtureAdmin(async admin => {
   for (const key of ['ADMIN', 'IT_SUPPORT', 'HR', 'MANAGER', 'EMPLOYEE', 'OTHER']) {
     const role = key === 'OTHER' ? 'EMPLOYEE' : key;
-    users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Avisos ${suffix}`, lastName: key, email: `notice-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
+    users[key] = await admin.request<ApiUser>('/users', { method: 'POST', body: JSON.stringify({ firstName: `Avisos ${suffix}`, lastName: key.replaceAll("_", " "), email: `notice-${key.toLowerCase()}-${suffix}@example.invalid`, password, role, managerId: key === 'EMPLOYEE' ? users.MANAGER.id : null }) });
   }
   category = await admin.request<Category>('/asset-categories', { method: 'POST', body: JSON.stringify({ name: `Stock avisos ${suffix}` }) });
   const assetInput = { name: `Activo avisos ${suffix}`, model: 'Modelo sintético', categoryId: category.id, status: 'ACTIVE', condition: 'GOOD', location: { name: 'Sede avisos', country: 'Argentina', province: 'CABA', city: 'CABA', address: 'Dirección sintética 80' } };
